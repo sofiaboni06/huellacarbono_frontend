@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, Lock, Mail, Droplets, Leaf, BarChart3 } from 'lucide-react'
-import ReCAPTCHA from 'react-google-recaptcha' // <-- Faltaba este import
+import ReCAPTCHA from 'react-google-recaptcha' 
 import Modal from '../../components/common/Modal'
 import { api } from '../../services/api'
 import { guardarSesion } from '../../services/sesion'
