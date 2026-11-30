@@ -6,6 +6,7 @@ import { AvisoProvider, MarcoAplicacion } from './components/layout/PlantillaVis
 import { NotificacionesProvider } from './context/NotificacionesContext'
 import { PerfilProvider, usePerfil } from './context/PerfilContext'
 import { PreferenciasProvider } from './context/PreferenciasContext'
+import { ProyectoProvider } from './context/ProyectoContext'
 import Login from './pages/Login/Login'
 import Landing from './pages/Landing/Landing'
 import Inicio from './pages/Inicio/Inicio'
@@ -23,13 +24,7 @@ import Usuarios from './pages/Gestion/Usuarios/Usuarios'
 import Perfiles from './pages/Gestion/Perfiles/Perfiles'
 import RolesPermisos from './pages/Gestion/RolesPermisos/RolesPermisos'
 import UnidadesMedida from './pages/Gestion/UnidadesMedida/UnidadesMedida'
-import Catalogos from './pages/Gestion/Catalogos/Catalogos'
-import Centros from './pages/Gestion/Centros/Centros'
-import Organizaciones from './pages/Gestion/Organizaciones/Organizaciones'
-import OrganizacionDetalle from './pages/Gestion/Organizaciones/OrganizacionDetalle'
-import ProcesosSede from './pages/Gestion/Organizaciones/ProcesosSede'
-import Equipo from './pages/Equipo/Equipo'
-import './pages/Inicio/DashboardVerde.css'
+import DatosActividad from './pages/DatosActividad/DatosActividad'
 
 /**
  * Rutas de la aplicación.
@@ -52,9 +47,11 @@ import './pages/Inicio/DashboardVerde.css'
  *  /gestion/organizaciones   → organizaciones, municipios y sedes
  *  /gestion/catalogos        → catálogos de cálculo
  *  /gestion/unidades-medida  → unidades de medida
+ *  /datos-actividad          → registro de datos de actividad
  *
- * Los proveedores globales (perfil, notificaciones y preferencias visuales)
- * viven aquí para que el estado esté compartido en todas las vistas.
+ * Los proveedores globales (perfil, notificaciones, preferencias visuales y
+ * proyecto seleccionado) viven aquí para que el estado esté compartido en
+ * todas las vistas.
  */
 function RutaPrivada({ children }: { children: ReactNode }) {
   if (!leerToken()) return <Navigate to="/login" replace />
@@ -86,7 +83,8 @@ function App() {
         <PerfilProvider>
           <NotificacionesProvider>
             <AvisoProvider>
-              <Routes>
+              <ProyectoProvider>
+                <Routes>
                 <Route path="/login" element={<Login />} />
                 <Route element={<RutaPrivada><MarcoAplicacion /></RutaPrivada>}>
                   <Route path="/inicio" element={<Inicio />} />
@@ -103,22 +101,18 @@ function App() {
                     <Route path="preferencias" element={<SeccionPreferencias />} />
                   </Route>
 
-                  <Route path="/gestion" element={<EntradaGestion />} />
-                  <Route path="/gestion/usuarios" element={<RutaConPermiso><Usuarios /></RutaConPermiso>} />
-                  <Route path="/gestion/centros" element={<RutaConPermiso><Centros /></RutaConPermiso>} />
-                  <Route path="/gestion/perfiles" element={<RutaConPermiso><Perfiles /></RutaConPermiso>} />
-                  <Route path="/gestion/roles-permisos" element={<RutaConPermiso><RolesPermisos /></RutaConPermiso>} />
-                  <Route path="/gestion/organizaciones" element={<RutaConPermiso><Organizaciones /></RutaConPermiso>} />
-                  <Route path="/gestion/catalogos" element={<RutaConPermiso><Catalogos /></RutaConPermiso>} />
-                  <Route path="/gestion/unidades-medida" element={<RutaConPermiso><UnidadesMedida /></RutaConPermiso>} />
-                  <Route path="/gestion/organizaciones/:id/sedes/:sedeId" element={<RutaConPermiso><ProcesosSede /></RutaConPermiso>} />
-                  <Route path="/gestion/organizaciones/:id" element={<RutaConPermiso><OrganizacionDetalle /></RutaConPermiso>} />
-                </Route>
+                <Route path="/gestion" element={<Navigate to="/gestion/usuarios" replace />} />
+                <Route path="/gestion/usuarios" element={<Usuarios />} />
+                <Route path="/gestion/perfiles" element={<Perfiles />} />
+                <Route path="/gestion/roles-permisos" element={<RolesPermisos />} />
+                <Route path="/gestion/unidades-medida" element={<UnidadesMedida />} />
+                <Route path="/datos-actividad" element={<DatosActividad />} />
 
                 <Route path="/" element={<Landing />} />
                 <Route path="/equipo" element={<Equipo />} />
                 <Route path="*" element={<Navigate to="/login" replace />} />
-              </Routes>
+                </Routes>
+              </ProyectoProvider>
             </AvisoProvider>
           </NotificacionesProvider>
         </PerfilProvider>

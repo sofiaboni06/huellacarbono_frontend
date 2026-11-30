@@ -1,0 +1,989 @@
+/* ==========================================================================
+   Calculadora de huella — capa "premium"
+   --------------------------------------------------------------------------
+   SOLO estilos. Pégalo AL FINAL de tu CSS principal de la vista de cálculos
+   (o impórtalo de último: @import './calculos-premium.css';) para que
+   sobrescriba lo anterior sin tocar JSX ni lógica.
+   Mantiene la paleta: esmeralda #22b573, azul #1677f2, tinta #12324a.
+   ========================================================================== */
+
+.hv-vista.cal {
+  --p-verde: #22b573;
+  --p-verde-osc: #15804b;
+  --p-verde-suave: rgba(34, 181, 115, 0.1);
+  --p-azul: #1677f2;
+  --p-tinta: #12324a;
+  --p-texto: #365063;
+  --p-muted: #6a8091;
+  --p-linea: rgba(22, 48, 68, 0.09);
+  --p-radio: 18px;
+  --p-sombra: 0 1px 2px rgba(18, 50, 74, 0.05), 0 10px 30px rgba(20, 58, 44, 0.07);
+  --p-sombra-alta: 0 2px 4px rgba(18, 50, 74, 0.06), 0 18px 40px rgba(20, 58, 44, 0.12);
+  --p-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------ Tarjeta principal ------------------------ */
+.hv-vista.cal .cal-carbono {
+  gap: 16px;
+}
+
+.hv-vista.cal .cal-carbono .cal-form-principal {
+  padding: clamp(22px, 2.6vw, 36px);
+  border-radius: 26px;
+  box-shadow: var(--p-sombra);
+}
+
+/* ------------------------------ Guía rápida ------------------------------ */
+.hv-vista.cal .cal-guia-barra {
+  padding: 12px 16px;
+  border-radius: 16px;
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.hv-vista.cal .cal-guia-barra-texto {
+  font-size: 13px;
+  color: var(--p-muted);
+}
+
+.hv-vista.cal .cal-guia-barra-texto strong {
+  color: var(--p-tinta);
+}
+
+.hv-vista.cal .cal-guia-contenido {
+  animation: p-despliegue 0.35s var(--p-ease);
+}
+
+.hv-vista.cal .cal-guia-pasos li {
+  background: #fff;
+  border-color: var(--p-linea);
+  transition: transform 0.2s var(--p-ease), box-shadow 0.2s var(--p-ease);
+}
+
+.hv-vista.cal .cal-guia-pasos li:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--p-sombra);
+}
+
+/* ------------------------------ Stepper ---------------------------------- */
+.hv-vista.cal .cal-pasos--carbono {
+  padding-bottom: 22px;
+  margin-bottom: 26px;
+  border-bottom-color: var(--p-linea);
+}
+
+.hv-vista.cal .cal-paso-boton {
+  padding: 5px 10px 5px 5px;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.hv-vista.cal .cal-paso-boton:not(:disabled):hover {
+  background: var(--p-verde-suave);
+}
+
+.hv-vista.cal .cal-paso-numero {
+  width: 30px;
+  height: 30px;
+  transition: transform 0.3s var(--p-ease), background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hv-vista.cal .cal-paso.activo .cal-paso-numero {
+  transform: scale(1.1);
+  animation: p-pulso 2.4s ease-out infinite;
+}
+
+.hv-vista.cal .cal-paso.hecho .cal-paso-numero {
+  animation: p-pop 0.4s var(--p-ease);
+}
+
+.hv-vista.cal .cal-paso-etiqueta {
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.hv-vista.cal .cal-conector {
+  height: 3px;
+  position: relative;
+  overflow: hidden;
+  background: var(--p-linea);
+}
+
+.hv-vista.cal .cal-conector::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--p-verde);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--p-ease);
+}
+
+.hv-vista.cal .cal-conector.hecho {
+  background: var(--p-linea);
+}
+
+.hv-vista.cal .cal-conector.hecho::after {
+  transform: scaleX(1);
+}
+
+/* ------------------------------ Contexto activo -------------------------- */
+.hv-vista.cal .cal-contexto {
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.hv-vista.cal .cal-contexto-chip {
+  padding: 5px 11px;
+  font-size: 12px;
+  background: #fff;
+  border-color: var(--p-linea);
+  color: var(--p-texto);
+  animation: p-chip 0.35s var(--p-ease) backwards;
+}
+
+.hv-vista.cal .cal-contexto-chip:nth-child(2) { animation-delay: 0.05s; }
+.hv-vista.cal .cal-contexto-chip:nth-child(3) { animation-delay: 0.1s; }
+.hv-vista.cal .cal-contexto-chip:nth-child(4) { animation-delay: 0.15s; }
+
+/* ------------------------------ Secciones (cambio de paso) --------------- */
+.hv-vista.cal .cal-seccion {
+  animation: p-paso 0.45s var(--p-ease);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.hv-vista.cal .cal-seccion > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.hv-vista.cal .cal-bloque-cabecera {
+  margin-bottom: 0;
+  gap: 4px;
+}
+
+.hv-vista.cal .cal-bloque-cabecera h2 {
+  font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+  letter-spacing: -0.03em;
+}
+
+.hv-vista.cal .cal-bloque-cabecera p,
+.hv-vista.cal .cal-ayuda {
+  color: var(--p-muted);
+  font-size: 14px;
+}
+
+/* ------------------------------ Textos de guía: menos ruido ---------------
+   Las notas largas se ven en 2 líneas y se despliegan al pasar el cursor
+   o al enfocar (sin tocar el JSX). */
+.hv-vista.cal .cal-nota-guia {
+  position: relative;
+  padding: 10px 14px 10px 16px;
+  border-left-width: 3px;
+  border-radius: 0 12px 12px 0;
+  font-size: 12.5px;
+  color: var(--p-muted);
+  background: linear-gradient(90deg, var(--p-verde-suave), transparent 85%);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  cursor: help;
+  transition: color 0.2s ease;
+}
+
+.hv-vista.cal .cal-nota-guia:hover,
+.hv-vista.cal .cal-nota-guia:focus-within {
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  color: var(--p-texto);
+}
+
+.hv-vista.cal .cal-nota-guia--formula {
+  background: linear-gradient(90deg, rgba(22, 119, 242, 0.08), transparent 85%);
+}
+
+/* ------------------------------ Campos ----------------------------------- */
+.hv-vista.cal .cal-carbono-campos {
+  gap: 18px 20px;
+}
+
+.hv-vista.cal .vst-campo > label {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--p-texto);
+  margin-bottom: 6px;
+  transition: color 0.2s ease;
+}
+
+.hv-vista.cal .vst-campo:focus-within > label {
+  color: var(--p-verde-osc);
+}
+
+.hv-vista.cal .vst-input,
+.hv-vista.cal .vst-select,
+.hv-vista.cal .vst-textarea {
+  min-height: 46px;
+  border-radius: 14px;
+  border: 1px solid rgba(22, 48, 68, 0.12);
+  box-shadow: 0 1px 2px rgba(18, 50, 74, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.25s var(--p-ease), transform 0.2s var(--p-ease),
+    background-color 0.2s ease;
+}
+
+.hv-vista.cal .vst-input:hover:not(:disabled),
+.hv-vista.cal .vst-select:hover:not(:disabled) {
+  border-color: rgba(34, 181, 115, 0.55);
+}
+
+.hv-vista.cal .vst-input:focus,
+.hv-vista.cal .vst-select:focus,
+.hv-vista.cal .vst-textarea:focus {
+  border-color: var(--p-verde);
+  box-shadow: 0 0 0 4px rgba(34, 181, 115, 0.15);
+  outline: none;
+}
+
+.hv-vista.cal .vst-select:disabled,
+.hv-vista.cal .vst-input:disabled {
+  background-color: #f1f6f4;
+  color: #8aa0b0;
+  cursor: not-allowed;
+}
+
+/* ------------------------------ Selector de alcance ---------------------- */
+.hv-vista.cal .cal-alcances legend,
+.hv-vista.cal .cal-parametros legend {
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.hv-vista.cal .cal-alcances-opciones {
+  gap: 12px;
+}
+
+.hv-vista.cal .cal-alcance {
+  position: relative;
+  padding: 16px 18px;
+  border-radius: var(--p-radio);
+  border: 1px solid var(--p-linea);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(18, 50, 74, 0.04);
+  transition: transform 0.25s var(--p-ease), box-shadow 0.25s var(--p-ease), border-color 0.2s ease,
+    background 0.25s ease;
+}
+
+.hv-vista.cal .cal-alcance strong {
+  font-size: 15px;
+  color: var(--p-tinta);
+}
+
+.hv-vista.cal .cal-alcance span {
+  font-size: 12.5px;
+  color: var(--p-muted);
+}
+
+.hv-vista.cal .cal-alcance:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: var(--p-sombra-alta);
+  border-color: rgba(34, 181, 115, 0.5);
+}
+
+.hv-vista.cal .cal-alcance:active:not(:disabled) {
+  transform: translateY(-1px) scale(0.99);
+}
+
+.hv-vista.cal .cal-alcance.activo {
+  border-color: var(--p-verde);
+  background: linear-gradient(145deg, rgba(34, 181, 115, 0.14), rgba(34, 181, 115, 0.03));
+  box-shadow: 0 0 0 1px var(--p-verde) inset, 0 12px 28px rgba(34, 181, 115, 0.16);
+}
+
+.hv-vista.cal .cal-alcance.activo::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--p-verde)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E")
+    center / 12px no-repeat;
+  animation: p-pop 0.35s var(--p-ease);
+}
+
+/* ------------------------------ Formularios de registro ------------------ */
+.hv-vista.cal .cal-papeles,
+.hv-vista.cal .cal-papeles-form {
+  gap: 22px;
+}
+
+.hv-vista.cal .cal-papeles-form > * {
+  animation: p-despliegue 0.4s var(--p-ease) backwards;
+}
+
+.hv-vista.cal .cal-papeles-form > *:nth-child(2) { animation-delay: 0.04s; }
+.hv-vista.cal .cal-papeles-form > *:nth-child(3) { animation-delay: 0.08s; }
+.hv-vista.cal .cal-papeles-form > *:nth-child(4) { animation-delay: 0.12s; }
+.hv-vista.cal .cal-papeles-form > *:nth-child(5) { animation-delay: 0.16s; }
+
+.hv-vista.cal .cal-papeles-form .cal-subtitulo {
+  margin-top: 4px;
+  padding-top: 18px;
+  border-top: 1px solid var(--p-linea);
+  font-size: 15px;
+}
+
+.hv-vista.cal .cal-parametros {
+  padding: 18px 20px 20px;
+  border-radius: var(--p-radio);
+  border: 1px solid var(--p-linea);
+  background: linear-gradient(180deg, #f8fbfa, #f3f9f6);
+}
+
+/* Estado de la fuente / factor: línea discreta con icono */
+.hv-vista.cal .cal-estado-linea {
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--p-verde-suave);
+  animation: p-despliegue 0.35s var(--p-ease);
+}
+
+.hv-vista.cal .cal-estado-linea--alerta {
+  background: rgba(245, 158, 11, 0.1);
+}
+
+/* Ficha plegable */
+.hv-vista.cal .cal-pliegue {
+  border-radius: 14px;
+  border-color: var(--p-linea);
+  overflow: hidden;
+  transition: box-shadow 0.25s var(--p-ease), border-color 0.2s ease;
+}
+
+.hv-vista.cal .cal-pliegue:hover {
+  border-color: rgba(34, 181, 115, 0.4);
+}
+
+.hv-vista.cal .cal-pliegue[open] {
+  box-shadow: var(--p-sombra);
+}
+
+.hv-vista.cal .cal-pliegue summary {
+  padding: 12px 16px;
+  font-weight: 600;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s ease;
+}
+
+.hv-vista.cal .cal-pliegue summary::-webkit-details-marker {
+  display: none;
+}
+
+.hv-vista.cal .cal-pliegue summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--p-verde-osc);
+  border-bottom: 2px solid var(--p-verde-osc);
+  transform: rotate(-45deg);
+  transition: transform 0.3s var(--p-ease);
+}
+
+.hv-vista.cal .cal-pliegue[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.hv-vista.cal .cal-pliegue summary:hover {
+  background: var(--p-verde-suave);
+}
+
+.hv-vista.cal .cal-pliegue[open] > :not(summary) {
+  animation: p-despliegue 0.35s var(--p-ease);
+}
+
+.hv-vista.cal .cal-ficha-fuente dt {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+
+/* Opciones de decisión (radios) */
+.hv-vista.cal .cal-decision-opciones label {
+  border-radius: 14px;
+  border-color: var(--p-linea);
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s var(--p-ease);
+}
+
+.hv-vista.cal .cal-decision-opciones label:hover {
+  border-color: rgba(34, 181, 115, 0.55);
+  transform: translateY(-1px);
+}
+
+.hv-vista.cal .cal-decision-opciones label:has(input:checked) {
+  border-color: var(--p-verde);
+  background: var(--p-verde-suave);
+}
+
+.hv-vista.cal .cal-decision-opciones input {
+  accent-color: var(--p-verde);
+}
+
+/* ------------------------------ Cajas informativas ----------------------- */
+.hv-vista.cal .cal-resumen-paso,
+.hv-vista.cal .cal-aviso-caja {
+  margin-top: 0;
+  border-radius: 16px;
+  padding: 14px 18px;
+  animation: p-despliegue 0.4s var(--p-ease);
+}
+
+.hv-vista.cal .cal-resumen-paso {
+  background: linear-gradient(135deg, rgba(34, 181, 115, 0.12), rgba(34, 181, 115, 0.04));
+  border-color: rgba(34, 181, 115, 0.22);
+}
+
+.hv-vista.cal .cal-vacio-caja {
+  border-radius: 16px;
+  padding: 28px 22px;
+  justify-content: center;
+  text-align: left;
+  background: repeating-linear-gradient(135deg, #f8fbfa, #f8fbfa 10px, #f4f9f6 10px, #f4f9f6 20px);
+}
+
+/* ------------------------------ Botones ---------------------------------- */
+.hv-vista.cal .hv-btn {
+  border-radius: 14px;
+  font-weight: 650;
+  transition: transform 0.2s var(--p-ease), box-shadow 0.25s var(--p-ease), background 0.2s ease,
+    border-color 0.2s ease, color 0.2s ease;
+}
+
+.hv-vista.cal .hv-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.hv-vista.cal .hv-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.hv-vista.cal .hv-btn:focus-visible {
+  outline: 3px solid rgba(34, 181, 115, 0.4);
+  outline-offset: 2px;
+}
+
+.hv-vista.cal .hv-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.hv-vista.cal .hv-btn-primario {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 22px rgba(22, 119, 242, 0.28);
+}
+
+.hv-vista.cal .hv-btn-primario:hover:not(:disabled) {
+  box-shadow: 0 16px 30px rgba(22, 119, 242, 0.36);
+}
+
+/* Brillo que cruza el botón primario al pasar el cursor */
+.hv-vista.cal .hv-btn-primario::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--p-ease);
+  pointer-events: none;
+}
+
+.hv-vista.cal .hv-btn-primario:hover:not(:disabled)::after {
+  transform: translateX(120%);
+}
+
+.hv-vista.cal .hv-btn svg {
+  transition: transform 0.25s var(--p-ease);
+}
+
+.hv-vista.cal .hv-btn:hover:not(:disabled) svg:last-child {
+  transform: translateX(3px);
+}
+
+.hv-vista.cal .cal-acciones {
+  margin-top: 4px;
+  padding-top: 20px;
+  border-top: 1px solid var(--p-linea);
+}
+
+/* ------------------------------ Resultado -------------------------------- */
+.hv-vista.cal div.cal-resultado {
+  padding: 22px 24px;
+  border-radius: 22px;
+  border-color: rgba(34, 181, 115, 0.25);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(34, 181, 115, 0.22), transparent 55%),
+    linear-gradient(135deg, rgba(34, 181, 115, 0.1), rgba(34, 181, 115, 0.02));
+  box-shadow: 0 16px 36px rgba(34, 181, 115, 0.12);
+  animation: p-resultado 0.6s var(--p-ease);
+}
+
+.hv-vista.cal .cal-resultado-icono {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, #22b573, #15804b);
+  animation: p-pop 0.6s var(--p-ease) 0.15s backwards;
+}
+
+.hv-vista.cal .cal-resultado-etiqueta {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12.5px;
+}
+
+.hv-vista.cal .cal-resultado-valor {
+  font-size: clamp(28px, 3.4vw, 40px);
+  letter-spacing: -0.04em;
+  animation: p-despliegue 0.7s var(--p-ease) 0.2s backwards;
+}
+
+.hv-vista.cal .cal-indicadores {
+  gap: 12px;
+  margin-top: 0;
+}
+
+.hv-vista.cal .cal-indicador {
+  padding: 16px 18px;
+  border-radius: var(--p-radio);
+  background: #fff;
+  border-color: var(--p-linea);
+  box-shadow: 0 1px 2px rgba(18, 50, 74, 0.04);
+  transition: transform 0.25s var(--p-ease), box-shadow 0.25s var(--p-ease);
+  animation: p-despliegue 0.5s var(--p-ease) backwards;
+}
+
+.hv-vista.cal .cal-indicador:nth-child(2) { animation-delay: 0.06s; }
+.hv-vista.cal .cal-indicador:nth-child(3) { animation-delay: 0.12s; }
+.hv-vista.cal .cal-indicador:nth-child(4) { animation-delay: 0.18s; }
+
+.hv-vista.cal .cal-indicador:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--p-sombra);
+}
+
+.hv-vista.cal .cal-indicador dt {
+  font-size: 12.5px;
+  color: var(--p-muted);
+}
+
+.hv-vista.cal .cal-indicador dd {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.hv-vista.cal .cal-indicador--total {
+  background: linear-gradient(145deg, rgba(34, 181, 115, 0.12), #fff);
+}
+
+/* Desgloses con barras que crecen */
+.hv-vista.cal .cal-desgloses {
+  margin: 0;
+  gap: 14px;
+}
+
+.hv-vista.cal .cal-desglose {
+  padding: 18px 20px;
+  border-radius: var(--p-radio);
+  border-color: var(--p-linea);
+  box-shadow: 0 1px 2px rgba(18, 50, 74, 0.04);
+}
+
+.hv-vista.cal .cal-desglose-barra {
+  height: 8px;
+  background: rgba(22, 48, 68, 0.06);
+}
+
+.hv-vista.cal .cal-desglose-barra span {
+  background: linear-gradient(90deg, #1fa368, #4fd493);
+  transform-origin: left;
+  animation: p-barra 0.9s var(--p-ease) 0.2s backwards;
+}
+
+/* ------------------------------ Tablas ----------------------------------- */
+.hv-vista.cal .cal-historial-tabla-envoltura {
+  border-radius: var(--p-radio);
+  border-color: var(--p-linea);
+  box-shadow: 0 1px 2px rgba(18, 50, 74, 0.04);
+}
+
+.hv-vista.cal .cal-historial-tabla thead th {
+  padding: 13px 18px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12.5px;
+  background: #f1f8f4;
+}
+
+.hv-vista.cal .cal-historial-tabla tbody th,
+.hv-vista.cal .cal-historial-tabla tbody td {
+  padding: 14px 18px;
+}
+
+.hv-vista.cal .cal-historial-tabla tbody tr {
+  transition: background 0.2s ease;
+}
+
+.hv-vista.cal .cal-historial-tabla tbody tr:hover {
+  background: rgba(34, 181, 115, 0.07);
+}
+
+.hv-vista.cal .cal-estado {
+  padding: 4px 12px;
+  font-weight: 650;
+}
+
+.hv-vista.cal .cal-omitidos {
+  gap: 8px;
+  padding-left: 0;
+  list-style: none;
+}
+
+.hv-vista.cal .cal-omitidos li {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+/* ------------------------------ Plan de reducción ------------------------ */
+.hv-vista.cal .cal-carbono-resultado {
+  margin-top: 8px;
+  padding-top: 26px;
+  border-top-color: var(--p-linea);
+}
+
+/* ------------------------------ Periodos --------------------------------- */
+.hv-vista.cal .cal-periodos {
+  padding: 20px;
+  border-radius: var(--p-radio);
+  border-color: var(--p-linea);
+  background: linear-gradient(180deg, #f8fbfa, #f3f9f6);
+  animation: p-despliegue 0.4s var(--p-ease);
+}
+
+/* ------------------------------ Barras de desplazamiento ----------------- */
+.hv-vista.cal .cal-historial-tabla-envoltura {
+  scrollbar-color: rgba(22, 48, 68, 0.25) transparent;
+}
+
+.hv-vista.cal .cal-historial-tabla-envoltura::-webkit-scrollbar-thumb {
+  background: rgba(22, 48, 68, 0.25);
+}
+
+/* ------------------------------ Animaciones ------------------------------ */
+@keyframes p-paso {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes p-despliegue {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes p-chip {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes p-pop {
+  0%   { transform: scale(0.4); opacity: 0; }
+  70%  { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes p-pulso {
+  0%   { box-shadow: 0 0 0 0 rgba(22, 119, 242, 0.35); }
+  70%  { box-shadow: 0 0 0 10px rgba(22, 119, 242, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(22, 119, 242, 0); }
+}
+
+@keyframes p-barra {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes p-resultado {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ------------------------------ Responsive ------------------------------- */
+@media (max-width: 680px) {
+  .hv-vista.cal .cal-carbono .cal-form-principal {
+    padding: 20px 16px 22px;
+    border-radius: 22px;
+  }
+
+  .hv-vista.cal .cal-paso-etiqueta {
+    display: none;
+  }
+
+  .hv-vista.cal .cal-paso.activo .cal-paso-etiqueta {
+    display: inline;
+  }
+
+  .hv-vista.cal .cal-alcance {
+    padding: 14px 16px;
+  }
+
+  .hv-vista.cal .cal-nota-guia {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}
+
+/* ------------------------------ Accesibilidad ---------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .hv-vista.cal *,
+  .hv-vista.cal *::before,
+  .hv-vista.cal *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   PARTE 2 — Animación al desplegar + lista desplegable (select) personalizada
+   ========================================================================== */
+
+.hv-vista.cal {
+  interpolate-size: allow-keywords; /* permite animar height:auto en Chrome/Edge */
+}
+
+/* ---- Entrada de todo lo que aparece al elegir una opción ----------------- */
+@keyframes p-entra {
+  0%   { opacity: 0; transform: translateY(-12px) scale(0.985); filter: blur(3px); }
+  60%  { filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+
+.hv-vista.cal .cal-papeles-form .vst-campo,
+.hv-vista.cal .cal-carbono-campos > .vst-campo,
+.hv-vista.cal .cal-ficha-fuente,
+.hv-vista.cal .cal-parametros,
+.hv-vista.cal .cal-estado-linea,
+.hv-vista.cal .cal-aviso-caja,
+.hv-vista.cal .cal-resumen-paso,
+.hv-vista.cal .cal-pliegue,
+.hv-vista.cal .cal-periodos,
+.hv-vista.cal .cal-ayuda {
+  animation: p-entra 0.55s var(--p-ease) backwards;
+}
+
+.hv-vista.cal .cal-papeles-form .vst-campo:nth-child(2),
+.hv-vista.cal .cal-carbono-campos > .vst-campo:nth-child(2) { animation-delay: 0.07s; }
+.hv-vista.cal .cal-papeles-form .vst-campo:nth-child(3),
+.hv-vista.cal .cal-carbono-campos > .vst-campo:nth-child(3) { animation-delay: 0.14s; }
+.hv-vista.cal .cal-papeles-form .vst-campo:nth-child(4),
+.hv-vista.cal .cal-carbono-campos > .vst-campo:nth-child(4) { animation-delay: 0.21s; }
+
+/* Aviso verde de "factor aprobado": entra con un destello */
+.hv-vista.cal .cal-estado-linea {
+  animation: p-entra 0.55s var(--p-ease) 0.1s backwards, p-destello 1.2s ease-out 0.2s;
+}
+
+@keyframes p-destello {
+  0%   { box-shadow: 0 0 0 0 rgba(34, 181, 115, 0.45); }
+  100% { box-shadow: 0 0 0 14px rgba(34, 181, 115, 0); }
+}
+
+/* ---- Pliegues (<details>): abrir y cerrar con altura animada ------------- */
+@supports selector(::details-content) {
+  .hv-vista.cal .cal-pliegue::details-content {
+    block-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: block-size 0.45s var(--p-ease), opacity 0.3s ease, content-visibility 0.45s allow-discrete;
+  }
+
+  .hv-vista.cal .cal-pliegue[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
+  .hv-vista.cal .cal-pliegue[open] > :not(summary) {
+    animation: none;
+  }
+}
+
+/* ---- Lista desplegable personalizada (Chrome / Edge 135+) ----------------
+   Los navegadores que no lo soportan siguen mostrando la lista nativa. */
+@supports (appearance: base-select) {
+  .hv-vista.cal select.vst-select,
+  .hv-vista.cal select.vst-select::picker(select) {
+    appearance: base-select;
+  }
+
+  /* Botón del select */
+  .hv-vista.cal select.vst-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background-image: none;
+    padding: 0 14px;
+    cursor: pointer;
+  }
+
+  .hv-vista.cal select.vst-select::picker-icon {
+    content: '';
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid #4d6578;
+    border-bottom: 2px solid #4d6578;
+    transform: rotate(45deg) translate(-2px, -2px);
+    transition: transform 0.35s var(--p-ease), border-color 0.2s ease;
+  }
+
+  .hv-vista.cal select.vst-select:open::picker-icon {
+    transform: rotate(225deg) translate(-2px, -2px);
+    border-color: var(--p-verde-osc);
+  }
+
+  .hv-vista.cal select.vst-select:open {
+    border-color: var(--p-verde);
+    box-shadow: 0 0 0 4px rgba(34, 181, 115, 0.15);
+  }
+
+  /* Panel de opciones */
+  .hv-vista.cal select.vst-select::picker(select) {
+    min-inline-size: anchor-size(width);
+    max-inline-size: min(560px, 92vw);
+    max-block-size: 340px;
+    margin-block: 8px;
+    padding: 6px;
+    border: 1px solid rgba(22, 48, 68, 0.1);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 4px 8px rgba(18, 50, 74, 0.05), 0 24px 48px rgba(20, 58, 44, 0.18);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(22, 48, 68, 0.25) transparent;
+
+    /* animación de apertura y cierre */
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+    transform-origin: top center;
+    transition:
+      opacity 0.25s ease,
+      transform 0.35s var(--p-ease),
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
+  }
+
+  .hv-vista.cal select.vst-select:open::picker(select) {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .hv-vista.cal select.vst-select:open::picker(select) {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.97);
+    }
+  }
+
+  /* Opciones */
+  .hv-vista.cal select.vst-select option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.35;
+    white-space: normal;
+    color: var(--p-texto);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, padding-left 0.25s var(--p-ease);
+  }
+
+  .hv-vista.cal select.vst-select option:hover,
+  .hv-vista.cal select.vst-select option:focus-visible {
+    background: var(--p-verde-suave);
+    color: var(--p-tinta);
+    padding-left: 18px;
+    outline: none;
+  }
+
+  .hv-vista.cal select.vst-select option:checked {
+    background: rgba(34, 181, 115, 0.15);
+    color: var(--p-verde-osc);
+    font-weight: 650;
+  }
+
+  .hv-vista.cal select.vst-select option:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Opción vacía ("Selecciona…") en tono suave */
+  .hv-vista.cal select.vst-select option[value=''] {
+    color: var(--p-muted);
+    font-style: italic;
+  }
+
+  /* Check al final de la opción elegida */
+  .hv-vista.cal select.vst-select option::checkmark {
+    order: 2;
+    margin-left: auto;
+    content: '';
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--p-verde)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E")
+      center / 10px no-repeat;
+  }
+
+  /* Entrada escalonada de las primeras opciones */
+  .hv-vista.cal select.vst-select:open option {
+    animation: p-opcion 0.35s var(--p-ease) backwards;
+  }
+
+  .hv-vista.cal select.vst-select:open option:nth-child(2) { animation-delay: 0.03s; }
+  .hv-vista.cal select.vst-select:open option:nth-child(3) { animation-delay: 0.06s; }
+  .hv-vista.cal select.vst-select:open option:nth-child(4) { animation-delay: 0.09s; }
+  .hv-vista.cal select.vst-select:open option:nth-child(5) { animation-delay: 0.12s; }
+  .hv-vista.cal select.vst-select:open option:nth-child(6) { animation-delay: 0.15s; }
+  .hv-vista.cal select.vst-select:open option:nth-child(n + 7) { animation-delay: 0.18s; }
+}
+
+@keyframes p-opcion {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Fallback: navegadores sin base-select (Firefox / Safari) */
+@supports not (appearance: base-select) {
+  .hv-vista.cal select.vst-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0 40px 0 14px;
+  }
+
+  .hv-vista.cal select.vst-select option {
+    padding: 8px 12px;
+  }
+}

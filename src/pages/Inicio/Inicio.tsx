@@ -270,9 +270,12 @@ function InicioContenido() {
             />
             </div>
             <p className="ini-cita-clara">
-              Un planeta más verde,
-              <br />
-              está en tus manos.
+              <span className="ini-cita-clara__linea">
+                Un planeta más verde,
+              </span>
+              <span className="ini-cita-clara__linea ini-cita-clara__linea--destacada">
+                está en tus manos
+              </span>
             </p>
           </div>
 

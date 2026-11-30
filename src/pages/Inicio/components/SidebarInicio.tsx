@@ -6,7 +6,7 @@ import {
   Building2,
   Calculator,
   ChevronDown,
-  Cloud,
+  ClipboardList,
   Contact,
   Droplets,
   HelpCircle,
@@ -26,7 +26,6 @@ import type { LucideIcon } from 'lucide-react'
 import { usePerfil } from '../../../context/PerfilContext'
 import { PERMISOS_CATALOGO } from '../../../services/acceso'
 import { useClickOutside } from '../../../hooks/useClickOutside'
-import plantaNavbar from '../../../assets/images/planta-navbar.png'
 import './SidebarInicio.css'
 
 interface EnlaceLateral {
@@ -36,11 +35,25 @@ interface EnlaceLateral {
   permiso?: string
 }
 
-/** Opciones del desplegable «Cálculo». */
-const CALCULOS: { id: 'carbono' | 'hidrica' | 'historial'; to: string; etiqueta: string; Icono: LucideIcon }[] = [
-  { id: 'carbono', to: '/calculos?tipo=carbono', etiqueta: 'Huella de Carbono', Icono: Cloud },
-  { id: 'hidrica', to: '/calculos?tipo=hidrica', etiqueta: 'Huella Hídrica', Icono: Droplets },
-  { id: 'historial', to: '/calculos?tipo=historial', etiqueta: 'Historial', Icono: History },
+/** Secciones con ruta propia en la aplicación. */
+const ENLACES: EnlaceLateral[] = [
+  { to: '/inicio', etiqueta: 'Inicio', Icono: Home },
+  { to: '/calculos', etiqueta: 'Cálculos', Icono: Calculator },
+  {
+    to: '/datos-actividad',
+    etiqueta: 'Datos de actividad',
+    Icono: ClipboardList,
+    permiso: 'dato_actividad.ver',
+  },
+  { to: '/reportes', etiqueta: 'Reportes', Icono: FileText },
+  { to: '/configuracion', etiqueta: 'Configuración', Icono: Settings },
+  { to: '/ayuda', etiqueta: 'Ayuda', Icono: HelpCircle },
+  {
+    to: '/gestion/unidades-medida',
+    etiqueta: 'Unidades de Medida',
+    Icono: Ruler,
+    permiso: 'unidad_medida.ver',
+  },
 ]
 
 /** Secciones del desplegable «Gestión» (rutas existentes). */
@@ -272,7 +285,6 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
       </nav>
 
       <div className="ini-lateral-planta">
-        <img src={plantaNavbar} alt="" />
         <Link to="/calculos?tipo=carbono" className="ini-lateral-lema" onClick={onCerrar}>
           <strong>Pequeñas acciones, grandes cambios.</strong>
           <span>Cuidemos el planeta →</span>

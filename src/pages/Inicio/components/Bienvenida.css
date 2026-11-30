@@ -490,3 +490,169 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   Bienvenida del Dashboard — versión premium (solo CSS, sin tocar el TSX)
+   Pégalo AL FINAL de Bienvenida.css para que sobrescriba los estilos base.
+   ========================================================================== */
+
+.ini-bienvenida {
+  --b-verde: #15a36a;
+  --b-verde-osc: #15804b;
+  --b-azul: #1677f2;
+  --b-tinta: #0f2d44;
+  --b-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  gap: clamp(14px, 1.8vw, 26px);
+}
+
+/* ---- Halo suave detrás del texto: da legibilidad sobre la foto ----------- */
+.ini-bienvenida-texto {
+  position: relative;
+  isolation: isolate;
+}
+
+.ini-bienvenida-texto::before {
+  content: '';
+  position: absolute;
+  inset: -34px -70px -26px -44px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0) 100%);
+  filter: blur(8px);
+  pointer-events: none;
+  animation: b-halo 1.2s ease backwards;
+}
+
+/* ---- Título -------------------------------------------------------------- */
+.ini-bienvenida-saludo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 0;
+  font-size: clamp(30px, 3.6vw, 48px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: var(--b-tinta);
+  animation: b-sube 0.8s var(--b-ease) backwards;
+}
+
+/* ---- Nombre: degradado vivo + subrayado que se dibuja -------------------- */
+.ini-bienvenida-nombre {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 6px;
+  font-weight: 800;
+  color: var(--b-azul); /* respaldo si no hay background-clip */
+  background: linear-gradient(100deg, #15a36a 0%, #1677f2 45%, #22b573 90%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: b-brillo 7s ease-in-out infinite;
+}
+
+.ini-bienvenida-nombre::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(21, 163, 106, 0.55), rgba(22, 119, 242, 0.15));
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: b-linea 0.9s var(--b-ease) 0.55s forwards;
+}
+
+/* ---- Icono: pastilla de vidrio con el brote moviéndose suave ------------- */
+.ini-bienvenida-mano {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, 3.4vw, 48px);
+  height: clamp(38px, 3.4vw, 48px);
+  margin-left: 0;
+  vertical-align: middle;
+  border-radius: 50%;
+  color: var(--b-verde-osc);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(214, 245, 230, 0.8));
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 20px rgba(21, 163, 106, 0.22), inset 0 1px 0 #fff;
+  animation: b-pop 0.7s var(--b-ease) 0.35s backwards;
+}
+
+.ini-bienvenida-mano svg {
+  width: 55%;
+  height: 55%;
+  transform-origin: 50% 100%;
+  animation: b-brote 4.5s ease-in-out 1.2s infinite;
+}
+
+/* ---- Subtítulo ----------------------------------------------------------- */
+.ini-bienvenida-subtitulo {
+  max-width: 46ch;
+  margin-top: 12px;
+  font-size: clamp(14px, 1.15vw, 16px);
+  font-weight: 450;
+  line-height: 1.55;
+  color: #44607a;
+  animation: b-sube 0.8s var(--b-ease) 0.12s backwards;
+}
+
+/* ---- Selector de periodo/organización (a la derecha o debajo) ------------ */
+.ini-bienvenida > :last-child {
+  animation: b-sube 0.8s var(--b-ease) 0.24s backwards;
+}
+
+/* ---- Animaciones --------------------------------------------------------- */
+@keyframes b-sube {
+  from { opacity: 0; transform: translateY(18px); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes b-halo {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes b-linea {
+  to { transform: scaleX(1); }
+}
+
+@keyframes b-pop {
+  0%   { opacity: 0; transform: scale(0.4) rotate(-20deg); }
+  70%  { opacity: 1; transform: scale(1.12) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes b-brillo {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+@keyframes b-brote {
+  0%, 100% { transform: rotate(0); }
+  35%      { transform: rotate(-7deg); }
+  70%      { transform: rotate(5deg); }
+}
+
+/* ---- Móvil --------------------------------------------------------------- */
+@media (max-width: 560px) {
+  .ini-bienvenida-texto::before {
+    inset: -20px -20px -16px -20px;
+  }
+
+  .ini-bienvenida-saludo {
+    gap: 0 10px;
+  }
+}
+
+/* Solo se pausan los movimientos continuos; las entradas se mantienen */
+@media (prefers-reduced-motion: reduce) {
+  .ini-bienvenida-nombre,
+  .ini-bienvenida-mano svg {
+    animation: none;
+  }
+}
