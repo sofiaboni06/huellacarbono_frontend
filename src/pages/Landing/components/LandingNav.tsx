@@ -19,25 +19,45 @@ export default function LandingNav({ activa, fija }: Props) {
     <header className="ld-nav ld-nav--fija" data-fija={fija ? 'si' : 'no'}>
       <div className="ld-nav__interno">
         
-        {/* Contenedor de los Logos */}
-        <a href="#" className="ld-nav__logo" onClick={cerrar} style={{ display: 'flex', alignItems: 'center', gap: '16px', textDecoration: 'none' }}>
+               {/* Contenedor de los Logos */}
+                {/* Contenedor de los Logos */}
+        <a 
+          href="#" 
+          className="ld-nav__logo" 
+          onClick={cerrar} 
+          style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: '30px', 
+            textDecoration: 'none',
+            marginLeft: '2px', // 👈 Esto empuja los logos a la derecha
+            marginRight: '80px' // 👈 Esto los separa del menú
+          }} 
+        >
           
           {/* Logo 1: GEOVA */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <img src={logoHuella} alt="Logo GEOVA" style={{ height: '50px', width: 'auto' }} />
-            <span style={{ fontSize: '1.4rem', fontWeight: '700', color: '#ffffff' }}>
+            <span style={{ fontSize: '1.4rem', fontWeight: '700', color: '#ffffff', letterSpacing: '1px' }}>
               GEOVA
             </span>
           </div>
 
           {/* Separador Vertical */}
-          <div style={{ width: '1.5px', height: '35px', backgroundColor: 'rgba(15, 23, 42, 0.15)' }}></div>
+          <div 
+            style={{ 
+              width: '1.5px', 
+              height: '35px', 
+              backgroundColor: 'rgba(255, 255, 255, 0.3)', 
+              margin: '0 8px' 
+            }}
+          ></div>
 
-          {/* Logo 2: Fábrica de Software (Ruta desde la carpeta public) */}
+          {/* Logo 2: Fábrica de Software */}
           <img 
             src={logoFabrica} 
             alt="Fábrica de Software" 
-            style={{ height: '60px', width: 'auto' }} 
+            style={{ height: '50px', width: 'auto' }} // 👈 QUITA EL MARGEN DE AQUÍ
           />
           
         </a>

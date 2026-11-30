@@ -26,7 +26,6 @@ import type { LucideIcon } from 'lucide-react'
 import { usePerfil } from '../../../context/PerfilContext'
 import { PERMISOS_CATALOGO } from '../../../services/acceso'
 import { useClickOutside } from '../../../hooks/useClickOutside'
-import plantaNavbar from '../../../assets/images/planta-navbar.png'
 import './SidebarInicio.css'
 
 interface EnlaceLateral {
@@ -272,7 +271,6 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
       </nav>
 
       <div className="ini-lateral-planta">
-        <img src={plantaNavbar} alt="" />
         <Link to="/calculos?tipo=carbono" className="ini-lateral-lema" onClick={onCerrar}>
           <strong>Pequeñas acciones, grandes cambios.</strong>
           <span>Cuidemos el planeta →</span>

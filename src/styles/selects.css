@@ -1,0 +1,181 @@
+/* ==========================================================================
+   Listas desplegables (<select>) — estilo premium GLOBAL
+   --------------------------------------------------------------------------
+   Aplica a todos los <select> de la app, no solo a la vista de cálculos.
+   Uso: guárdalo como src/styles/selects.css e impórtalo en src/main.tsx
+        DESPUÉS de index.css:
+          import './index.css'
+          import './styles/selects.css'
+   Chrome/Edge 135+ muestran el panel personalizado. Firefox/Safari conservan
+   la lista nativa (el navegador no permite estilizarla).
+   ========================================================================== */
+
+:root {
+  --sel-verde: #22b573;
+  --sel-verde-osc: #15804b;
+  --sel-verde-suave: rgba(34, 181, 115, 0.1);
+  --sel-tinta: #12324a;
+  --sel-texto: #365063;
+  --sel-muted: #6a8091;
+  --sel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@supports (appearance: base-select) {
+  /* Excluye listas múltiples o con tamaño (no son desplegables) */
+  select:not([multiple]):not([size]),
+  select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+  }
+
+  /* ---- Botón cerrado ---------------------------------------------------- */
+  select:not([multiple]):not([size]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background-image: none; /* quita flechas antiguas hechas con background */
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.25s var(--sel-ease);
+  }
+
+  select:not([multiple]):not([size])::picker-icon {
+    content: '';
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    opacity: 0.65;
+    transform: rotate(45deg) translate(-2px, -2px);
+    transition: transform 0.35s var(--sel-ease), opacity 0.2s ease, color 0.2s ease;
+  }
+
+  select:not([multiple]):not([size]):open::picker-icon {
+    transform: rotate(225deg) translate(-2px, -2px);
+    opacity: 1;
+    color: var(--sel-verde-osc);
+  }
+
+  select:not([multiple]):not([size]):open {
+    border-color: var(--sel-verde);
+    box-shadow: 0 0 0 4px rgba(34, 181, 115, 0.15);
+  }
+
+  /* ---- Panel de opciones ------------------------------------------------ */
+  select:not([multiple]):not([size])::picker(select) {
+    min-inline-size: anchor-size(width);
+    max-inline-size: min(560px, 92vw);
+    max-block-size: 340px;
+    margin-block: 8px;
+    padding: 6px;
+    border: 1px solid rgba(22, 48, 68, 0.1);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.97);
+    color: var(--sel-texto);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 4px 8px rgba(18, 50, 74, 0.05), 0 24px 48px rgba(20, 58, 44, 0.18);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(22, 48, 68, 0.25) transparent;
+
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+    transform-origin: top center;
+    transition:
+      opacity 0.25s ease,
+      transform 0.35s var(--sel-ease),
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
+  }
+
+  select:not([multiple]):not([size]):open::picker(select) {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    select:not([multiple]):not([size]):open::picker(select) {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.97);
+    }
+  }
+
+  /* ---- Opciones --------------------------------------------------------- */
+  select:not([multiple]):not([size]) option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: normal;
+    color: var(--sel-texto);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, padding-left 0.25s var(--sel-ease);
+  }
+
+  select:not([multiple]):not([size]) option:hover,
+  select:not([multiple]):not([size]) option:focus-visible {
+    background: var(--sel-verde-suave);
+    color: var(--sel-tinta);
+    padding-left: 18px;
+    outline: none;
+  }
+
+  select:not([multiple]):not([size]) option:checked {
+    background: rgba(34, 181, 115, 0.15);
+    color: var(--sel-verde-osc);
+    font-weight: 650;
+  }
+
+  select:not([multiple]):not([size]) option:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  select:not([multiple]):not([size]) option[value=''] {
+    color: var(--sel-muted);
+    font-style: italic;
+  }
+
+  select:not([multiple]):not([size]) option::checkmark {
+    order: 2;
+    margin-left: auto;
+    content: '';
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--sel-verde)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E")
+      center / 10px no-repeat;
+  }
+
+  /* Grupos (<optgroup>) */
+  select:not([multiple]):not([size]) optgroup {
+    padding: 8px 6px 2px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--sel-muted);
+  }
+
+  /* Entrada escalonada de las opciones al abrir */
+  select:not([multiple]):not([size]):open option {
+    animation: sel-opcion 0.35s var(--sel-ease) backwards;
+  }
+
+  select:not([multiple]):not([size]):open option:nth-child(2) { animation-delay: 0.03s; }
+  select:not([multiple]):not([size]):open option:nth-child(3) { animation-delay: 0.06s; }
+  select:not([multiple]):not([size]):open option:nth-child(4) { animation-delay: 0.09s; }
+  select:not([multiple]):not([size]):open option:nth-child(5) { animation-delay: 0.12s; }
+  select:not([multiple]):not([size]):open option:nth-child(6) { animation-delay: 0.15s; }
+  select:not([multiple]):not([size]):open option:nth-child(n + 7) { animation-delay: 0.18s; }
+}
+
+@keyframes sel-opcion {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: none; }
+}

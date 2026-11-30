@@ -301,3 +301,52 @@
     animation: none;
   }
 }
+
+/* =====================================================
+   FRASE INSTITUCIONAL — HUELLAVERDE
+   Estilo natural, elegante y tecnológico
+===================================================== */
+
+.ini-cita-clara {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+
+  width: max-content;
+  max-width: none;
+  margin: 0;
+
+  font-family: var(--hv-font);
+  font-size: clamp(21px, 2vw, 27px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.8px;
+  text-align: right;
+}
+
+.ini-cita-clara__linea {
+  display: block;
+  white-space: nowrap;
+  color: #effff5;
+
+  text-shadow:
+    0 2px 8px rgba(0, 35, 24, 0.35),
+    0 4px 18px rgba(0, 35, 24, 0.25);
+}
+
+.ini-cita-clara__linea--destacada {
+  background: linear-gradient(
+    100deg,
+    #d5ffe5,
+    #78e9b0 50%,
+    #b5f58b
+  );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  filter: drop-shadow(0 2px 5px rgba(0, 45, 28, 0.4));
+}
