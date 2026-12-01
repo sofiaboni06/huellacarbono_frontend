@@ -1,0 +1,55 @@
+.cal-familia {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.cal-familia-ruta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--hv-muted);
+}
+
+.cal-familia-ruta b {
+  color: var(--hv-ink);
+  font-weight: 700;
+}
+
+.cal-familia-hijos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cal-familia-hijo {
+  padding: 8px 14px;
+  border: 1px solid rgba(15, 42, 68, 0.12);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--hv-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.cal-familia-hijo:hover {
+  border-color: rgba(22, 119, 242, 0.45);
+  color: #1060cf;
+}
+
+.cal-familia-hijo.activo {
+  border-color: transparent;
+  background: linear-gradient(180deg, #1677f2 0%, #1060cf 100%);
+  color: #fff;
+}
+
+.cal-familia-hijo:focus-visible {
+  outline: 2px solid #1677f2;
+  outline-offset: 2px;
+}

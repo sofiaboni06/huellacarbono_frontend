@@ -110,6 +110,10 @@ export interface ParametrosCalculo {
   unidadDensidadId?: number
   poderCalorifico?: string
   unidadPoderCalorificoId?: number
+  cargaOrganica?: 'DQO' | 'DBO'
+  concentracion?: string
+  b0?: string
+  mcf?: string
   tipoProceso?: 'NATURAL_TRONA'
   purezaProducto?: string
   tipoCarbonato?: 'CALIZA' | 'DOLOMITA'

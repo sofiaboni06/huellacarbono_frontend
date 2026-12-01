@@ -10,9 +10,9 @@
   padding-bottom: 4px;
 }
 
-/* Nueve columnas: más ancho que el mínimo genérico, con scroll horizontal. */
+/* Once columnas: organización y sede van junto a la actividad. */
 .gst-tabla--datos {
-  min-width: 1120px;
+  min-width: 1320px;
 }
 
 /* Actividad: la columna protagonista de la tabla. */

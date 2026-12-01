@@ -15,6 +15,8 @@ interface TablaPermisosProps {
   onCambiar: (moduloId: string, accion: Accion, valor: boolean) => void
   deshabilitado?: boolean
   puedeMarcar?: (moduloId: string, accion: Accion) => boolean
+  /** Filas visibles. El administrador del centro no reparte usuarios ni perfiles. */
+  modulos?: { id: string; nombre: string }[]
 }
 
 /**
@@ -29,6 +31,7 @@ export default function TablaPermisos({
   onCambiar,
   deshabilitado = false,
   puedeMarcar,
+  modulos = MODULOS,
 }: TablaPermisosProps) {
   return (
     <div className="gst-tabla-envoltura">
@@ -47,7 +50,7 @@ export default function TablaPermisos({
           </tr>
         </thead>
         <tbody>
-          {MODULOS.map((modulo) => {
+          {modulos.map((modulo) => {
             const fila = matriz[modulo.id]
             return (
               <tr key={modulo.id}>

@@ -4,6 +4,7 @@ import PlantillaVista from '../../components/layout/PlantillaVista'
 import AsistenteCalculo from './components/AsistenteCalculo'
 import CalculoCarbono from './components/CalculoCarbono'
 import HistorialCalculos from './components/HistorialCalculos'
+import MarcoCarbono from './components/MarcoCarbono'
 import { resolverVistaCalculos } from './vistaCalculos'
 import type { VistaCalculos } from './vistaCalculos'
 import './Calculos.css'
@@ -40,6 +41,7 @@ export default function Calculos() {
     <PlantillaVista titulo={`HuellaVerde — ${encabezado.titulo}`} className="cal">
       <div className="cal-panel">
         <PageHeader titulo={encabezado.titulo} subtitulo={encabezado.subtitulo} />
+        {vista === 'hidrica' ? null : <MarcoCarbono />}
 
         {vista === 'historial' ? (
           <HistorialCalculos />

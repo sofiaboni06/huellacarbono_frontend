@@ -263,6 +263,14 @@
   border-bottom: 0;
 }
 
+.gst-tabla tbody tr.gst-fila--elegida {
+  background: color-mix(in srgb, var(--hv-green-600) 14%, transparent);
+}
+
+.gst-tabla tbody tr.gst-fila--elegible {
+  cursor: pointer;
+}
+
 .gst-tabla tbody tr.gst-fila--inactiva td:not(:last-child) {
   opacity: 0.66;
 }

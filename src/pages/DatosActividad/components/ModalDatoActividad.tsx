@@ -198,9 +198,13 @@ export default function ModalDatoActividad({
               <option value="">{guia.activityId}</option>
               {catalogos.actividades.map((actividad) => (
                 <option key={actividad.id} value={actividad.id}>
-                  {actividad.processName
-                    ? `${actividad.name} — ${actividad.processName}`
-                    : actividad.name}
+                  {[
+                    actividad.name,
+                    actividad.processName,
+                    actividad.sedeName ? `sede ${actividad.sedeName}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' — ')}
                 </option>
               ))}
             </select>

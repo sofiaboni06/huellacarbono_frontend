@@ -31,6 +31,8 @@ export default function TablaDatosActividad({
         <thead>
           <tr>
             <th scope="col">Actividad</th>
+            <th scope="col">Organización</th>
+            <th scope="col">Sede</th>
             <th scope="col">Qué se copia</th>
             <th scope="col">Cantidad</th>
             <th scope="col">Unidad</th>
@@ -48,6 +50,8 @@ export default function TablaDatosActividad({
                 <span className="dad-actividad">{dato.activityName}</span>
                 {dato.processName && <small className="dad-proceso">{dato.processName}</small>}
               </td>
+              <td>{dato.organizationName || '—'}</td>
+              <td>{dato.sedeName || '—'}</td>
               <td>
                 <span className="dad-que-se-copia">{dato.whatToCopy}</span>
               </td>

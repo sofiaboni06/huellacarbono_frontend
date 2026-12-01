@@ -186,6 +186,49 @@ body:has(.hv-inicio) {
   font-weight: 600;
 }
 
+.hv-inicio .ini-lateral-padre > .ini-lateral-subenlace,
+.hv-inicio .ini-lateral-padre > .ini-lateral-subenlace.activo {
+  background: transparent;
+  color: var(--hv-texto-secundario);
+}
+
+.hv-inicio .ini-lateral-padre > .ini-lateral-subenlace:hover,
+.hv-inicio .ini-lateral-padre > .ini-lateral-subenlace.activo:hover {
+  background: color-mix(in srgb, var(--hv-cristal) 72%, var(--hv-vidrio));
+  color: var(--hv-noche);
+}
+
+.hv-inicio .ini-lateral-padre > .ini-lateral-subenlace.activo {
+  background: color-mix(in srgb, var(--hv-blue) 12%, var(--hv-vidrio));
+  color: var(--hv-azul-intenso);
+  font-weight: 650;
+}
+
+.hv-inicio .ini-lateral-nietos {
+  margin: 2px 0 4px 10px;
+  border-left-color: color-mix(in srgb, var(--hv-azul-agua) 45%, var(--hv-vidrio));
+}
+
+.hv-inicio .ini-lateral-nieto {
+  color: var(--hv-noche);
+  font-weight: 600;
+}
+
+.hv-inicio .ini-lateral-nieto svg {
+  color: var(--hv-azul-intenso);
+}
+
+.hv-inicio .ini-lateral-nieto:hover {
+  background: color-mix(in srgb, var(--hv-cristal) 72%, var(--hv-vidrio));
+  color: var(--hv-noche);
+}
+
+.hv-inicio .ini-lateral-nieto.activo {
+  background: color-mix(in srgb, var(--hv-blue) 12%, var(--hv-vidrio));
+  color: var(--hv-azul-intenso);
+  font-weight: 700;
+}
+
 .hv-inicio .ini-lateral-nav {
   scrollbar-color: var(--hv-gris-azul) transparent;
 }

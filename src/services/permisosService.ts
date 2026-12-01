@@ -9,8 +9,49 @@ const ACCIONES: Accion[] = ['consultar', 'crear', 'editar', 'eliminar']
 const CODIGOS: Record<string, Partial<Record<Accion, string>>> = {
   usuarios: { consultar: 'usuario.ver', crear: 'usuario.crear', editar: 'usuario.editar' },
   perfiles: { consultar: 'rol.ver', crear: 'rol.crear', editar: 'rol.editar' },
-  roles: { consultar: 'rol.ver', crear: 'rol.crear', editar: 'rol.editar' },
+  organizaciones: {
+    consultar: 'organizacion.ver',
+    crear: 'organizacion.crear',
+    editar: 'organizacion.editar',
+  },
+  sedes: { consultar: 'sede.ver', crear: 'sede.crear', editar: 'sede.editar' },
+  procesos: { consultar: 'proceso.ver', crear: 'proceso.crear', editar: 'proceso.editar' },
+  actividades: { consultar: 'actividad.ver', crear: 'actividad.crear', editar: 'actividad.editar' },
+  periodos: { consultar: 'periodo.ver', crear: 'periodo.crear', editar: 'periodo.editar' },
+  calculo: { consultar: 'calculo_carbono.ver', crear: 'calculo_carbono.crear' },
+  papeles: {
+    consultar: 'dato_actividad_carbono.ver',
+    crear: 'dato_actividad_carbono.crear',
+    editar: 'dato_actividad_carbono.editar',
+  },
+  datos: {
+    consultar: 'dato_actividad.ver',
+    crear: 'dato_actividad.crear',
+    editar: 'dato_actividad.editar',
+    eliminar: 'dato_actividad.eliminar',
+  },
+  unidades: {
+    consultar: 'unidad_medida.ver',
+    crear: 'unidad_medida.crear',
+    editar: 'unidad_medida.editar',
+    eliminar: 'unidad_medida.eliminar',
+  },
+  factores: {
+    consultar: 'factor_emision.ver',
+    crear: 'factor_emision.crear',
+    editar: 'factor_emision.editar',
+  },
 }
+
+/** El administrador del centro reparte el trabajo del centro, no la administración general. */
+const SOLO_PLATAFORMA = new Set([
+  'usuario.ver',
+  'usuario.crear',
+  'usuario.editar',
+  'rol.ver',
+  'rol.crear',
+  'rol.editar',
+])
 
 const cache = new Map<string, MatrizPermisos>()
 
@@ -56,8 +97,11 @@ export function permisosGuardados(perfilId: string): MatrizPermisos {
   return clonarMatriz(cache.get(perfilId) ?? matrizVacia())
 }
 
-export function accionGuardable(moduloId: string, accion: Accion): boolean {
-  return Boolean(CODIGOS[moduloId]?.[accion])
+export function accionGuardable(moduloId: string, accion: Accion, soloCentro = false): boolean {
+  const codigo = CODIGOS[moduloId]?.[accion]
+  if (!codigo) return false
+  if (soloCentro && SOLO_PLATAFORMA.has(codigo)) return false
+  return true
 }
 
 /** Enciende o apaga todas las casillas que comparten el mismo código. */
@@ -82,11 +126,15 @@ export function cambiarMatriz(
 }
 
 /** Marca solo las casillas que el servidor puede guardar. */
-export function marcarMatriz(matriz: MatrizPermisos, valor: boolean): MatrizPermisos {
+export function marcarMatriz(
+  matriz: MatrizPermisos,
+  valor: boolean,
+  soloCentro = false,
+): MatrizPermisos {
   const siguiente = clonarMatriz(matriz)
   for (const modulo of MODULOS) {
     for (const accion of ACCIONES) {
-      siguiente[modulo.id][accion] = valor && accionGuardable(modulo.id, accion)
+      siguiente[modulo.id][accion] = valor && accionGuardable(modulo.id, accion, soloCentro)
     }
   }
   return siguiente
@@ -114,8 +162,11 @@ export async function guardarPermisos(perfilId: string, matriz: MatrizPermisos):
   return cargarPermisos(perfilId)
 }
 
-export function contarPermisos(matriz: MatrizPermisos): number {
-  return MODULOS.reduce((total, modulo) => {
+export function contarPermisos(
+  matriz: MatrizPermisos,
+  modulos: { id: string }[] = MODULOS,
+): number {
+  return modulos.reduce((total, modulo) => {
     const fila = matriz[modulo.id]
     if (!fila) return total
     return total + ACCIONES.reduce((suma, accion) => suma + (fila[accion] ? 1 : 0), 0)

@@ -95,8 +95,8 @@ function App() {
                 <Route path="/login" element={<Login />} />
                 <Route element={<RutaPrivada><MarcoAplicacion /></RutaPrivada>}>
                   <Route path="/inicio" element={<Inicio />} />
-                  <Route path="/calculos" element={<Calculos />} />
-                  <Route path="/reportes" element={<Reportes />} />
+                  <Route path="/calculos" element={<RutaConPermiso><Calculos /></RutaConPermiso>} />
+                  <Route path="/reportes" element={<RutaConPermiso><Reportes /></RutaConPermiso>} />
                   <Route path="/configuracion" element={<Configuracion />} />
                   <Route path="/ayuda" element={<Ayuda />} />
                   <Route path="/guias" element={<Guias />} />
@@ -118,7 +118,7 @@ function App() {
                   <Route path="/gestion/unidades-medida" element={<RutaConPermiso><UnidadesMedida /></RutaConPermiso>} />
                   <Route path="/gestion/organizaciones/:id/sedes/:sedeId" element={<RutaConPermiso><ProcesosSede /></RutaConPermiso>} />
                   <Route path="/gestion/organizaciones/:id" element={<RutaConPermiso><OrganizacionDetalle /></RutaConPermiso>} />
-                  <Route path="/datos-actividad" element={<DatosActividad />} />
+                  <Route path="/datos-actividad" element={<RutaConPermiso><DatosActividad /></RutaConPermiso>} />
                 </Route>
 
                 <Route path="/" element={<Landing />} />

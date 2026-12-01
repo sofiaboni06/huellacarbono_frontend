@@ -163,6 +163,10 @@ export interface DatoActividad {
   activityId: number
   activityName: string
   processName: string | null
+  /** Organización dueña del periodo y de la sede de la actividad. */
+  organizationName: string
+  /** Sede donde ocurre la actividad. */
+  sedeName: string | null
   periodId: number
   periodName: string
   emissionSourceId: number

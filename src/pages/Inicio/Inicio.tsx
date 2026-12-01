@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { Car, Droplets, Factory, LayoutGrid, Leaf, Lightbulb, Trash2, Trees, Zap } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { usePerfil } from '../../context/PerfilContext'
 import Bienvenida from './components/Bienvenida'
 import TarjetaIndicador from './components/TarjetaIndicador'
 import PanelEvolucion from './components/PanelEvolucion'
@@ -120,6 +121,10 @@ function estiloFuente(nombre: string): { Icono: LucideIcon; color: string } {
 }
 
 function InicioContenido() {
+  const { puede, permisosListos } = usePerfil()
+  const veCalculo = permisosListos && puede('calculo_carbono.ver')
+  const esGeneral = permisosListos && puede('centro.ver')
+  const administraCentro = permisosListos && puede('usuario.ver')
   const [aviso, setAviso] = useState('')
   const [organizaciones, setOrganizaciones] = useState<Organizacion[]>([])
   const [organizacionId, setOrganizacionId] = useState('')
@@ -145,6 +150,7 @@ function InicioContenido() {
   }, [])
 
   useEffect(() => {
+    if (!veCalculo) return
     void listarOrganizacionesCalculo()
       .then((lista) => {
         setOrganizaciones(lista)
@@ -152,7 +158,7 @@ function InicioContenido() {
         setOrganizacionId((guia ?? lista[0])?.id ?? '')
       })
       .catch(() => avisar('No se pudieron cargar las organizaciones.'))
-  }, [avisar])
+  }, [avisar, veCalculo])
 
   useEffect(() => {
     if (!organizacionId) return
@@ -279,6 +285,8 @@ function InicioContenido() {
             </p>
           </div>
 
+          {veCalculo ? (
+          <>
           <section className="ini-rejilla ini-rejilla--indicadores" aria-label="Indicadores principales">
             {indicadores.map((item) => (
               <TarjetaIndicador key={item.id} {...item} />
@@ -343,7 +351,7 @@ function InicioContenido() {
                   <Lightbulb size={17} strokeWidth={2.3} aria-hidden="true" />
                   Recomendaciones
                 </h2>
-                <Link to="/calculos">Ver más →</Link>
+                {veCalculo ? <Link to="/calculos">Ver más →</Link> : null}
               </header>
               <div className="ini-recomendacion-cuerpo">
                 <img src={headerBanner} alt="" />
@@ -353,13 +361,28 @@ function InicioContenido() {
                     {accion?.indicador ||
                       'Apaga los dispositivos cuando no los uses y opta por energías renovables.'}
                   </p>
-                  <Link className="ini-recomendacion-boton" to="/calculos">
-                    Saber más →
-                  </Link>
+                  {veCalculo ? (
+                    <Link className="ini-recomendacion-boton" to="/calculos">
+                      Saber más →
+                    </Link>
+                  ) : null}
                 </div>
               </div>
             </article>
           </section>
+          </>
+          ) : permisosListos ? (
+          <section className="ini-tarjeta" aria-label="Acceso según el perfil">
+            <h2>La calculadora no está en tu perfil</h2>
+            <p className="ini-panel-vacio">
+              {esGeneral
+                ? 'Crea un administrador para cada centro. Esa persona arma los perfiles de su centro y decide quién puede calcular. La calculadora solo aparece con el permiso de cálculo.'
+                : administraCentro
+                  ? 'En Gestión creas los perfiles de tu centro, marcas los permisos y se los asignas a los analistas. La calculadora y el informe solo aparecen si el perfil tiene el permiso de cálculo.'
+                  : 'Quien administra tu centro tiene que marcar Consultar o Crear en Cálculo de carbono. Hasta entonces no ves la calculadora ni este resumen.'}
+            </p>
+          </section>
+          ) : null}
 
       {aviso ? (
         <div className="ini-aviso" role="status" aria-live="polite">

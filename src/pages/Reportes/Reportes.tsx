@@ -15,6 +15,7 @@ import type {
 } from '../../services/estadisticasCarbonoService'
 import { depurarSeleccion } from './estadisticasFormato'
 import AccionInformePdf from './components/AccionInformePdf'
+import MarcoCarbono from '../Calculos/components/MarcoCarbono'
 import FiltrosEstadisticas from './components/FiltrosEstadisticas'
 import GraficaActividadesOperativas from './components/GraficaActividadesOperativas'
 import GraficaAlcancesPeriodo from './components/GraficaAlcancesPeriodo'
@@ -223,6 +224,7 @@ export default function Reportes() {
   return (
     <PlantillaVista titulo="HuellaVerde — Estadísticas de huella de carbono" className="est">
       <div className="est-layout">
+        <MarcoCarbono />
         <header className="est-encabezado">
           <div className="est-encabezado-texto">
             <span className="est-etiqueta">

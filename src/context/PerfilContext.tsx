@@ -17,6 +17,8 @@ interface PerfilContextValue {
   ultimoAcceso: string
   permisos: string[]
   permisosListos: boolean
+  centroNombre: string
+  regionalNombre: string
   puede: (codigo: string) => boolean
   guardarPerfil: (datos: PerfilEditable) => void
 }
@@ -42,6 +44,8 @@ function desdeSesion(): {
   ultimoAcceso: string
   permisos: string[]
   permisosListos: boolean
+  centroNombre: string
+  regionalNombre: string
   usuarioId: string
 } {
   const usuario = leerUsuario()
@@ -52,6 +56,8 @@ function desdeSesion(): {
       ultimoAcceso: 'Sin registros',
       permisos: [],
       permisosListos: false,
+      centroNombre: '',
+      regionalNombre: '',
       usuarioId: '',
     }
   }
@@ -67,6 +73,8 @@ function desdeSesion(): {
     ultimoAcceso: fechaLegible(usuario.ultimoAcceso),
     permisos: usuario.permisos ?? [],
     permisosListos: Array.isArray(usuario.permisos),
+    centroNombre: usuario.centroNombre ?? '',
+    regionalNombre: usuario.regionalNombre ?? '',
     usuarioId: usuario.id,
   }
 }
@@ -80,6 +88,8 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
   const [ultimoAcceso, setUltimoAcceso] = useState(inicial.ultimoAcceso)
   const [permisos, setPermisos] = useState<string[]>(inicial.permisos)
   const [permisosListos, setPermisosListos] = useState(inicial.permisosListos)
+  const [centroNombre, setCentroNombre] = useState(inicial.centroNombre)
+  const [regionalNombre, setRegionalNombre] = useState(inicial.regionalNombre)
   const [usuarioId, setUsuarioId] = useState(inicial.usuarioId)
 
   const aplicar = useCallback(() => {
@@ -88,6 +98,8 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
     setRol(siguiente.rol)
     setUltimoAcceso(siguiente.ultimoAcceso)
     setPermisos(siguiente.permisos)
+    setCentroNombre(siguiente.centroNombre)
+    setRegionalNombre(siguiente.regionalNombre)
     setUsuarioId(siguiente.usuarioId)
     if (siguiente.permisosListos) setPermisosListos(true)
     if (!leerToken()) setPermisosListos(false)
@@ -115,8 +127,8 @@ export function PerfilProvider({ children }: { children: ReactNode }) {
   const puede = useCallback((codigo: string) => tienePermiso(permisos, codigo), [permisos])
 
   const value = useMemo<PerfilContextValue>(
-    () => ({ perfil, rol, ultimoAcceso, permisos, permisosListos, puede, guardarPerfil }),
-    [perfil, rol, ultimoAcceso, permisos, permisosListos, puede, guardarPerfil],
+    () => ({ perfil, rol, ultimoAcceso, permisos, permisosListos, centroNombre, regionalNombre, puede, guardarPerfil }),
+    [perfil, rol, ultimoAcceso, permisos, permisosListos, centroNombre, regionalNombre, puede, guardarPerfil],
   )
 
   return <PerfilContext.Provider value={value}>{children}</PerfilContext.Provider>

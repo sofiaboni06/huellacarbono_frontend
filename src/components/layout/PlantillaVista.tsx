@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import { Landmark } from 'lucide-react'
 import SidebarInicio from '../../pages/Inicio/components/SidebarInicio'
 import BarraSuperior from '../../pages/Inicio/components/BarraSuperior'
+import { usePerfil } from '../../context/PerfilContext'
 import headerSaludo from '../../assets/images/header-hojas.jpg'
 import { usePreferencias } from '../../context/PreferenciasContext'
 import '../../styles/variables.css'
@@ -52,6 +54,21 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
   const valor = useMemo<AvisoValor>(() => ({ avisar, mensaje }), [avisar, mensaje])
 
   return <AvisoContext.Provider value={valor}>{children}</AvisoContext.Provider>
+}
+
+/** El administrador general no opera un centro: solo asigna. Los encargados sí ven el suyo. */
+function ApartadoCentro() {
+  const { rol, centroNombre, regionalNombre, permisosListos } = usePerfil()
+  if (!permisosListos || rol === 'ADMINISTRADOR' || !centroNombre) return null
+
+  return (
+    <p className="vst-centro">
+      <Landmark size={15} strokeWidth={2.2} aria-hidden="true" />
+      <span>Centro de formación</span>
+      <strong>{centroNombre}</strong>
+      {regionalNombre ? <em>{regionalNombre}</em> : null}
+    </p>
+  )
 }
 
 const ClaseVistaContext = createContext<(clase: string) => void>(() => undefined)
@@ -113,6 +130,7 @@ export function MarcoAplicacion() {
             onAlternarLateral={() => setLateralAbierto((valor) => !valor)}
           />
           <main className={esInicio ? 'ini-contenido' : 'vst-contenido'}>
+            <ApartadoCentro />
             <Outlet />
           </main>
         </div>

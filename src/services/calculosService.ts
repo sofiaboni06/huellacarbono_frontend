@@ -627,6 +627,7 @@ export interface AccionReduccion {
   estrategia: string
   indicador: string
   meta: string
+  metaPorcentaje: string
 }
 
 export interface InformeCarbono {
@@ -712,24 +713,23 @@ export async function obtenerInformeCarbono(id: string): Promise<InformeCarbono>
 
 export async function listarReduccion(id: string): Promise<AccionReduccion[]> {
   const respuesta = await api<{
-    data: { acciones: (Omit<AccionReduccion, 'id' | 'fuenteEmisionId'> & { id: number; fuenteEmisionId: number | null })[] }
+    data: { acciones: AccionReduccionApi[] }
   }>(`/calculos-carbono/${id}/reduccion`)
-  return respuesta.data.acciones.map((accion) => ({
-    id: String(accion.id),
-    fuenteEmisionId: accion.fuenteEmisionId ? String(accion.fuenteEmisionId) : '',
-    fuenteNombre: accion.fuenteNombre ?? '',
-    estrategia: accion.estrategia,
-    indicador: accion.indicador,
-    meta: accion.meta,
-  }))
+  return respuesta.data.acciones.map((accion) => aAccion(accion))
 }
 
 export async function guardarReduccion(
   id: string,
-  acciones: { fuenteEmisionId?: string; estrategia: string; indicador: string; meta: string }[],
+  acciones: {
+    fuenteEmisionId?: string
+    estrategia: string
+    indicador: string
+    meta: string
+    metaPorcentaje?: string
+  }[],
 ): Promise<AccionReduccion[]> {
   const respuesta = await api<{
-    data: { acciones: (Omit<AccionReduccion, 'id' | 'fuenteEmisionId'> & { id: number; fuenteEmisionId: number | null })[] }
+    data: { acciones: AccionReduccionApi[] }
   }>(`/calculos-carbono/${id}/reduccion`, {
     method: 'PUT',
     body: JSON.stringify({
@@ -738,15 +738,31 @@ export async function guardarReduccion(
         estrategia: accion.estrategia,
         indicador: accion.indicador,
         meta: accion.meta,
+        ...(accion.metaPorcentaje ? { metaPorcentaje: accion.metaPorcentaje } : {}),
       })),
     }),
   })
-  return respuesta.data.acciones.map((accion) => ({
+  return respuesta.data.acciones.map((accion) => aAccion(accion))
+}
+
+type AccionReduccionApi = {
+  id: number
+  fuenteEmisionId: number | null
+  fuenteNombre: string | null
+  estrategia: string
+  indicador: string
+  meta: string
+  metaPorcentaje?: string | null
+}
+
+function aAccion(accion: AccionReduccionApi): AccionReduccion {
+  return {
     id: String(accion.id),
     fuenteEmisionId: accion.fuenteEmisionId ? String(accion.fuenteEmisionId) : '',
     fuenteNombre: accion.fuenteNombre ?? '',
     estrategia: accion.estrategia,
     indicador: accion.indicador,
     meta: accion.meta,
-  }))
+    metaPorcentaje: accion.metaPorcentaje ?? '',
+  }
 }

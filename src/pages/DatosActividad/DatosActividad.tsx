@@ -6,6 +6,7 @@ import PageHeader from '../../components/common/PageHeader'
 import Button from '../../components/common/Button'
 import Modal from '../../components/common/Modal'
 import TablaDatosActividad from './components/TablaDatosActividad'
+import MarcoCarbono from '../Calculos/components/MarcoCarbono'
 import ModalDatoActividad, { type CatalogosFormulario } from './components/ModalDatoActividad'
 import { erroresDeApi, type ErroresDato } from './erroresApi'
 import { ErrorApi } from '../../services/api'
@@ -216,6 +217,8 @@ export default function DatosActividad() {
       const candidatos = [
         dato.activityName,
         dato.processName ?? '',
+        dato.organizationName,
+        dato.sedeName ?? '',
         dato.whatToCopy,
         dato.quantity,
         dato.unitSymbol,
@@ -361,6 +364,7 @@ export default function DatosActividad() {
 
   return (
     <PlantillaVista titulo="Datos de actividad" className="gst gst-datos">
+      <MarcoCarbono />
       <PageHeader
         titulo="Datos de actividad"
         subtitulo="Registra las cantidades de actividad reportadas en cada documento."
@@ -399,7 +403,7 @@ export default function DatosActividad() {
 
         <div className="gst-filtros">
           <label className="gst-filtro">
-            <span>Proyecto</span>
+            <span>Organización</span>
             <select
               className="vst-select"
               value={proyecto?.id ?? ''}
@@ -443,7 +447,7 @@ export default function DatosActividad() {
               <option value="todos">Todas</option>
               {catalogos.actividades.map((actividad) => (
                 <option key={actividad.id} value={actividad.id}>
-                  {actividad.name}
+                  {actividad.sedeName ? `${actividad.name} · ${actividad.sedeName}` : actividad.name}
                 </option>
               ))}
             </select>
@@ -683,6 +687,14 @@ export default function DatosActividad() {
         ) : consulta?.datos ? (
           <>
             <dl className="dad-detalle">
+              <div>
+                <dt>Organización</dt>
+                <dd>{consulta.datos.organizationName || '—'}</dd>
+              </div>
+              <div>
+                <dt>Sede</dt>
+                <dd>{consulta.datos.sedeName ?? '—'}</dd>
+              </div>
               <div>
                 <dt>Actividad</dt>
                 <dd>{consulta.datos.activityName}</dd>

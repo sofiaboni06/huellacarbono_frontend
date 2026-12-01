@@ -709,8 +709,11 @@ body:has(.hv-vista.cal) {
   gap: 14px;
 }
 
-.cal-plan-tabla {
-  min-width: 640px;
+.cal-meta-input {
+  width: 6.5rem;
+}
+
+.cal-plan-tabla {  min-width: 640px;
 }
 
 .cal-plan-tabla.cal-historial-tabla tbody td {

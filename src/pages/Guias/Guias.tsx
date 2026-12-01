@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { BookOpen, Download, FileText, ArrowRight } from 'lucide-react'
 import PageHeader from '../../components/common/PageHeader'
 import PlantillaVista from '../../components/layout/PlantillaVista'
+import MarcoCarbono from '../Calculos/components/MarcoCarbono'
+import { usePerfil } from '../../context/PerfilContext'
 import {
   BLOQUES_GUIA,
   CHEQUEO,
@@ -21,9 +23,12 @@ const ETIQUETA: Record<Cobertura, string> = {
 
 export default function Guias() {
   const [pestana, setPestana] = useState<Pestana>('proceso')
+  const { puede, permisosListos } = usePerfil()
+  const veCalculo = permisosListos && (puede('calculo_carbono.ver') || puede('calculo_carbono.crear'))
 
   return (
     <PlantillaVista titulo="HuellaVerde — Guías" className="gui">
+      <MarcoCarbono />
       <PageHeader
         titulo="Guías de cálculo"
         subtitulo="Material del product owner y el cruce con el proceso que ya recorre la calculadora de huella de carbono."
@@ -84,10 +89,12 @@ export default function Guias() {
               cuatro pantallas. Abajo queda qué parte ya está y qué conviene mirar antes de dar el
               proceso por cerrado.
             </p>
+            {veCalculo ? (
             <Link to="/calculos?tipo=carbono" className="gui-ir">
               Abrir la calculadora
               <ArrowRight size={15} strokeWidth={2.3} aria-hidden="true" />
             </Link>
+            ) : null}
           </section>
 
           <ol className="gui-cruce">

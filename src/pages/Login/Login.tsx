@@ -115,6 +115,7 @@ export default function Login() {
             roles: { name: string }[]
             permissions?: string[]
             lastAccessAt: string | null
+            centro?: { nombre: string; regional?: { nombre: string } | null } | null
           }
         }
       }>('/auth/login', {
@@ -135,6 +136,8 @@ export default function Login() {
         rol: cuenta.roles[0]?.name ?? '',
         ultimoAcceso: cuenta.lastAccessAt ?? '',
         permisos: cuenta.permissions ?? [],
+        centroNombre: cuenta.centro?.nombre ?? '',
+        regionalNombre: cuenta.centro?.regional?.nombre ?? '',
       })
       navigate('/inicio')
     } catch (error) {

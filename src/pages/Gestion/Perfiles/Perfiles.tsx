@@ -115,7 +115,11 @@ export default function Perfiles() {
     <PlantillaVista titulo="Gestión de Perfiles" className="gst gst-perfiles">
       <PageHeader
         titulo="Gestión de Perfiles"
-        subtitulo="Administra los perfiles y sus autorizaciones dentro de la plataforma."
+        subtitulo={
+          puede('centro.ver')
+            ? 'Los perfiles de trabajo los crea el administrador de cada centro. Aquí quedan los perfiles generales.'
+            : 'Los perfiles que creas pertenecen solo a tu centro. Después les asignas permisos y se los das a los analistas.'
+        }
         acciones={
           puedeCrear ? (
             <Button onClick={abrirAlta}>

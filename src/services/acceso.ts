@@ -9,6 +9,9 @@ export const PERMISOS_CATALOGO = [
 
 /** Código que abre cada vista de gestión. El resto de la app no tiene permiso en la API. */
 const CODIGO_POR_RUTA: { prefijo: string; codigo: string | readonly string[] }[] = [
+  { prefijo: '/calculos', codigo: ['calculo_carbono.ver', 'calculo_carbono.crear'] },
+  { prefijo: '/reportes', codigo: 'calculo_carbono.ver' },
+  { prefijo: '/datos-actividad', codigo: 'dato_actividad.ver' },
   { prefijo: '/gestion/usuarios', codigo: 'usuario.ver' },
   { prefijo: '/gestion/centros', codigo: 'centro.ver' },
   { prefijo: '/gestion/perfiles', codigo: 'rol.ver' },
@@ -42,6 +45,8 @@ export function puedeEntrar(permisos: string[], codigo: string | readonly string
 
 /** Primera vista de gestión que el rol puede abrir. */
 export function destinoGestion(permisos: string[]): string {
-  const vista = CODIGO_POR_RUTA.find((item) => cubre(permisos, item.codigo))
+  const vista = CODIGO_POR_RUTA.find(
+    (item) => item.prefijo.startsWith('/gestion') && cubre(permisos, item.codigo),
+  )
   return vista?.prefijo ?? '/inicio'
 }

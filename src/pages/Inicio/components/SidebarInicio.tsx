@@ -25,6 +25,8 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { usePerfil } from '../../../context/PerfilContext'
+import { HIJOS_CARBONO, hijoCarbonoActivo } from '../../Calculos/familiaCarbono'
+import type { HijoCarbono } from '../../Calculos/familiaCarbono'
 import { PERMISOS_CATALOGO } from '../../../services/acceso'
 import { useClickOutside } from '../../../hooks/useClickOutside'
 import './SidebarInicio.css'
@@ -36,12 +38,13 @@ interface EnlaceLateral {
   permiso?: string
 }
 
-/** Opciones del desplegable «Cálculo». */
-const CALCULOS: { id: 'carbono' | 'hidrica' | 'historial'; to: string; etiqueta: string; Icono: LucideIcon }[] = [
-  { id: 'carbono', to: '/calculos?tipo=carbono', etiqueta: 'Huella de Carbono', Icono: Cloud },
-  { id: 'hidrica', to: '/calculos?tipo=hidrica', etiqueta: 'Huella Hídrica', Icono: Droplets },
-  { id: 'historial', to: '/calculos?tipo=historial', etiqueta: 'Historial', Icono: History },
-]
+const ICONO_HIJO: Record<HijoCarbono['id'], LucideIcon> = {
+  procedimiento: ClipboardList,
+  datos: ClipboardList,
+  reportes: BarChart3,
+  historial: History,
+  guias: BookOpen,
+}
 
 /** Secciones del desplegable «Gestión» (rutas existentes). */
 const GESTION: EnlaceLateral[] = [
@@ -67,7 +70,13 @@ interface SidebarInicioProps {
  */
 export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps) {
   const { puede } = usePerfil()
+  const verCalculo = puede('calculo_carbono.ver') || puede('calculo_carbono.crear')
   const verCatalogos = PERMISOS_CATALOGO.some((codigo) => puede(codigo))
+  const hijosCarbono = HIJOS_CARBONO.filter((hijo) => {
+    if (!hijo.permiso) return true
+    const codigos = Array.isArray(hijo.permiso) ? hijo.permiso : [hijo.permiso]
+    return codigos.some((codigo) => puede(codigo))
+  })
   const gestion = GESTION.filter((enlace) => {
     if (enlace.to === '/gestion/catalogos') return verCatalogos
     if (enlace.permiso) return puede(enlace.permiso)
@@ -75,15 +84,18 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
   })
   const { pathname, search } = useLocation()
 
-  const [calculoAbierto, setCalculoAbierto] = useState(() => pathname.startsWith('/calculos'))
-  const [gestionAbierta, setGestionAbierta] = useState(() => pathname.startsWith('/gestion'))
-
-  const enCalculos = pathname.startsWith('/calculos')
+  const hijoActivo = hijoCarbonoActivo(pathname, search)
+  const enCarbono = hijoActivo !== null
+  const enCalculadora = pathname.startsWith('/calculos') || enCarbono
   const enGestion = pathname.startsWith('/gestion')
 
+  const [calculoAbierto, setCalculoAbierto] = useState(enCalculadora)
+  const [carbonoAbierto, setCarbonoAbierto] = useState(enCarbono)
+  const [gestionAbierta, setGestionAbierta] = useState(enGestion)
+
   const cerrarCalculo = useCallback(() => {
-    if (!enCalculos) setCalculoAbierto(false)
-  }, [enCalculos])
+    if (!enCalculadora) setCalculoAbierto(false)
+  }, [enCalculadora])
   const cerrarGestion = useCallback(() => {
     if (!enGestion) setGestionAbierta(false)
   }, [enGestion])
@@ -94,13 +106,12 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
   const [rutaPrevia, setRutaPrevia] = useState(rutaActual)
   if (rutaPrevia !== rutaActual) {
     setRutaPrevia(rutaActual)
-    setCalculoAbierto(pathname.startsWith('/calculos'))
+    setCalculoAbierto(enCalculadora)
+    setCarbonoAbierto(enCarbono)
     setGestionAbierta(pathname.startsWith('/gestion'))
   }
 
-  const tipoCalculo = new URLSearchParams(search).get('tipo')
-  const tipoActivo: 'carbono' | 'hidrica' | 'historial' =
-    tipoCalculo === 'hidrica' || tipoCalculo === 'historial' ? tipoCalculo : 'carbono'
+  const enHidrica = pathname.startsWith('/calculos') && new URLSearchParams(search).get('tipo') === 'hidrica'
 
   return (
     <aside className={`ini-lateral ${abierto ? 'abierto' : ''}`} aria-label="Menú lateral">
@@ -139,10 +150,11 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
             </NavLink>
           </li>
 
+          {verCalculo ? (
           <li className="ini-lateral-grupo" ref={refCalculo}>
             <button
               type="button"
-              className={`ini-lateral-enlace ini-lateral-gestion ${enCalculos ? 'activo' : ''}`}
+              className={`ini-lateral-enlace ini-lateral-gestion ${enCalculadora ? 'activo' : ''}`}
               onClick={() => {
                 setGestionAbierta(false)
                 setCalculoAbierto((v) => !v)
@@ -161,27 +173,66 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
             </button>
 
             {calculoAbierto ? (
-              <div className="ini-lateral-submenu" role="menu" aria-label="Opciones de cálculo">
-                {CALCULOS.map(({ id, to, etiqueta, Icono }) => (
-                  <NavLink
-                    key={id}
-                    to={to}
-                    role="menuitem"
-                    className={`ini-lateral-subenlace ${enCalculos && tipoActivo === id ? 'activo' : ''}`}
-                    onClick={() => {
-                      setCalculoAbierto(false)
-                      onCerrar()
-                    }}
+              <div className="ini-lateral-submenu" role="menu" aria-label="Calculadora">
+                <div className="ini-lateral-padre">
+                  <button
+                    type="button"
+                    className={`ini-lateral-subenlace ${enCarbono ? 'activo' : ''}`}
+                    aria-expanded={carbonoAbierto}
+                    onClick={() => setCarbonoAbierto((abiertoAhora) => !abiertoAhora)}
                   >
-                    <Icono size={15} strokeWidth={2.1} aria-hidden="true" />
-                    <span>{etiqueta}</span>
-                  </NavLink>
-                ))}
+                    <Cloud size={15} strokeWidth={2.1} aria-hidden="true" />
+                    <span>Carbono</span>
+                    <ChevronDown
+                      size={13}
+                      strokeWidth={2.4}
+                      aria-hidden="true"
+                      className={`ini-lateral-flecha ${carbonoAbierto ? 'girada' : ''}`}
+                    />
+                  </button>
+                  {carbonoAbierto ? (
+                    <div className="ini-lateral-nietos" role="group" aria-label="Procedimientos de carbono">
+                      {hijosCarbono.map((hijo) => {
+                        const Icono = ICONO_HIJO[hijo.id]
+                        return (
+                          <Link
+                            key={hijo.id}
+                            to={hijo.to}
+                            role="menuitem"
+                            className={`ini-lateral-nieto ${hijoActivo === hijo.id ? 'activo' : ''}`}
+                            aria-current={hijoActivo === hijo.id ? 'page' : undefined}
+                            onClick={() => {
+                              setCalculoAbierto(false)
+                              onCerrar()
+                            }}
+                          >
+                            <Icono size={14} strokeWidth={2.1} aria-hidden="true" />
+                            <span>{hijo.etiqueta}</span>
+                          </Link>
+                        )
+                      })}
+                    </div>
+                  ) : null}
+                </div>
+                <Link
+                  to="/calculos?tipo=hidrica"
+                  role="menuitem"
+                  className={`ini-lateral-subenlace ${enHidrica ? 'activo' : ''}`}
+                  aria-current={enHidrica ? 'page' : undefined}
+                  onClick={() => {
+                    setCalculoAbierto(false)
+                    onCerrar()
+                  }}
+                >
+                  <Droplets size={15} strokeWidth={2.1} aria-hidden="true" />
+                  <span>Huella hídrica</span>
+                </Link>
               </div>
             ) : null}
           </li>
+          ) : null}
 
-          {puede('dato_actividad.ver') ? (
+          {puede('dato_actividad.ver') && !verCalculo ? (
             <li>
               <NavLink
                 to="/datos-actividad"
@@ -194,17 +245,7 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
             </li>
           ) : null}
 
-          <li>
-            <NavLink
-              to="/reportes"
-              className={({ isActive }) => `ini-lateral-enlace ${isActive ? 'activo' : ''}`}
-              onClick={onCerrar}
-            >
-              <BarChart3 size={17} strokeWidth={2.1} aria-hidden="true" />
-              <span>Reportes</span>
-            </NavLink>
-          </li>
-
+          {!verCalculo ? (
           <li>
             <NavLink
               to="/guias"
@@ -215,6 +256,7 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
               <span>Guías</span>
             </NavLink>
           </li>
+          ) : null}
 
           <li>
             <NavLink
@@ -285,10 +327,17 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
       </nav>
 
       <div className="ini-lateral-planta">
-        <Link to="/calculos?tipo=carbono" className="ini-lateral-lema" onClick={onCerrar}>
-          <strong>Pequeñas acciones, grandes cambios.</strong>
-          <span>Cuidemos el planeta →</span>
-        </Link>
+        {verCalculo ? (
+          <Link to="/calculos?tipo=carbono" className="ini-lateral-lema" onClick={onCerrar}>
+            <strong>Pequeñas acciones, grandes cambios.</strong>
+            <span>Cuidemos el planeta →</span>
+          </Link>
+        ) : (
+          <div className="ini-lateral-lema">
+            <strong>Pequeñas acciones, grandes cambios.</strong>
+            <span>Cuidemos el planeta</span>
+          </div>
+        )}
       </div>
     </aside>
   )

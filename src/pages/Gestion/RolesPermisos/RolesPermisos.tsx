@@ -66,6 +66,18 @@ export default function RolesPermisos() {
   const avisar = useAviso()
   const { puede } = usePerfil()
   const puedeEditar = puede('rol.editar')
+  const esGeneral = puede('centro.ver')
+  const modulos = useMemo(
+    () =>
+      esGeneral
+        ? MODULOS
+        : MODULOS.filter((modulo) =>
+            (['consultar', 'crear', 'editar', 'eliminar'] as Accion[]).some((accion) =>
+              accionGuardable(modulo.id, accion, true),
+            ),
+          ),
+    [esGeneral],
+  )
 
   const [perfiles, setPerfiles] = useState<Perfil[]>([])
   const [perfilId, setPerfilId] = useState('')
@@ -125,7 +137,7 @@ export default function RolesPermisos() {
   )
 
   const hayCambios = !iguales(matriz, guardado)
-  const marcados = contarPermisos(matriz)
+  const marcados = contarPermisos(matriz, modulos)
 
   /** Marca o desmarca una casilla y las que comparten su código. */
   const cambiar = useCallback((moduloId: string, accion: Accion, valor: boolean) => {
@@ -134,7 +146,7 @@ export default function RolesPermisos() {
 
   /** Marca o desmarca las casillas que el servidor puede guardar. */
   function marcarTodo(valor: boolean) {
-    setMatriz((prev) => marcarMatriz(prev, valor))
+    setMatriz((prev) => marcarMatriz(prev, valor, !esGeneral))
   }
 
   /** Descarta los cambios vuelve a la última matriz guardada. */
@@ -225,10 +237,9 @@ export default function RolesPermisos() {
       <section className="vst-tarjeta gst-tabla-tarjeta" aria-label="Matriz de permisos">
         <div className="gst-barra gst-barra--acciones">
           <p className="gst-ayuda">
-            Consultar usuarios abre la vista Usuarios. Consultar roles abre Perfiles y Roles y
-            permisos, que comparten el mismo permiso. Crear y editar muestran los botones de esas
-            vistas. Inicio, Cálculo e Informe siguen visibles al entrar: el servidor todavía no
-            tiene un permiso para ocultarlos. Eliminar tampoco se puede asignar.
+            {esGeneral
+              ? 'Cada casilla es un permiso del servidor. Si no marcas Consultar ni Crear en Cálculo de carbono, esa persona no ve la calculadora ni el informe.'
+              : 'Marca solo el trabajo de tu centro. Si no marcas Consultar ni Crear en Cálculo de carbono, el analista no ve la calculadora. Usuarios, perfiles y la administración de la plataforma quedan en tu perfil de administrador.'}
           </p>
           <div className="gst-accesos-rapidos">
             <button
@@ -266,16 +277,17 @@ export default function RolesPermisos() {
           <>
             <TablaPermisos
               matriz={matriz}
+              modulos={modulos}
               onCambiar={cambiar}
               deshabilitado={bloqueado}
-              puedeMarcar={accionGuardable}
+              puedeMarcar={(moduloId, accion) => accionGuardable(moduloId, accion, !esGeneral)}
             />
 
             <div className="gst-resumen">
               <div className="gst-resumen-datos">
                 <span className="gst-resumen-contador">
                   <ShieldCheck size={14} aria-hidden="true" />
-                  {marcados} de {MODULOS.length * 4} permisos activos
+                  {marcados} de {modulos.length * 4} permisos activos
                 </span>
                 {hayCambios ? (
                   <span className="gst-sucio">Cambios sin guardar</span>

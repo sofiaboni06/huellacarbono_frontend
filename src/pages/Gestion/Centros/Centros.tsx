@@ -30,6 +30,7 @@ export default function Centros() {
   const [cargando, setCargando] = useState(true)
   const [regionalModal, setRegionalModal] = useState<Regional | null | undefined>(undefined)
   const [centroModal, setCentroModal] = useState<CentroFormacion | null | undefined>(undefined)
+  const [regionalFiltro, setRegionalFiltro] = useState('')
 
   const recargar = useCallback(async () => {
     try {
@@ -104,6 +105,12 @@ export default function Centros() {
     }
   }
 
+  const centrosDeRegional = regionalFiltro
+    ? centros
+        .filter((centro) => centro.regionalId === regionalFiltro)
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+    : []
+
   return (
     <PlantillaVista titulo="Centros de formación" className="gst gst-usuarios">
       <PageHeader
@@ -137,6 +144,8 @@ export default function Centros() {
             filas={regionales.map((regional) => ({
               id: regional.id,
               inactiva: !regional.activo,
+              elegida: regional.id === regionalFiltro,
+              onElegir: () => setRegionalFiltro(regional.id),
               celdas: [
                 regional.codigo,
                 regional.nombre,
@@ -165,20 +174,41 @@ export default function Centros() {
             </Button>
           ) : null}
         </div>
-        {cargando ? null : centros.length === 0 ? (
+        <label className="gst-filtro" style={{ marginBottom: 12 }}>
+          <span>Regional</span>
+          <select
+            className="vst-select"
+            value={regionalFiltro}
+            onChange={(evento) => setRegionalFiltro(evento.target.value)}
+            aria-label="Filtrar centros por regional"
+          >
+            <option value="">Selecciona una regional…</option>
+            {[...regionales]
+              .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+              .map((regional) => (
+                <option key={regional.id} value={regional.id}>
+                  {regional.nombre}
+                </option>
+              ))}
+          </select>
+        </label>
+        {cargando ? null : !regionalFiltro ? (
           <div className="gst-vacio">
-            <p>Todavía no hay centros de formación.</p>
+            <p>Elige una regional para ver sus centros de formación.</p>
+          </div>
+        ) : centrosDeRegional.length === 0 ? (
+          <div className="gst-vacio">
+            <p>Esta regional no tiene centros de formación.</p>
           </div>
         ) : (
           <TablaSimple
-            columnas={['Código', 'Centro', 'Regional', 'Estado', 'Acciones']}
-            filas={centros.map((centro) => ({
+            columnas={['Código', 'Centro', 'Estado', 'Acciones']}
+            filas={centrosDeRegional.map((centro) => ({
               id: centro.id,
               inactiva: !centro.activo,
               celdas: [
                 centro.codigo,
                 centro.nombre,
-                centro.regionalNombre,
                 centro.activo ? 'Activo' : 'Inactivo',
               ],
               acciones: puedeEditarCentro ? (
@@ -205,6 +235,7 @@ export default function Centros() {
       <ModalCentro
         abierto={centroModal !== undefined}
         centro={centroModal ?? null}
+        regionalInicial={regionalFiltro}
         regionales={regionales.filter((item) => item.activo || item.id === centroModal?.regionalId)}
         onCerrar={() => setCentroModal(undefined)}
         onGuardar={guardarCentro}
@@ -225,7 +256,7 @@ function Acciones({
   onAlternar: () => void
 }) {
   return (
-    <span className="gst-acciones">
+    <span className="gst-acciones" onClick={(evento) => evento.stopPropagation()}>
       <button type="button" className="gst-accion" title={`Editar ${nombre}`} aria-label={`Editar ${nombre}`} onClick={onEditar}>
         <Pencil size={15} />
       </button>
@@ -247,7 +278,14 @@ function TablaSimple({
   filas,
 }: {
   columnas: string[]
-  filas: { id: string; inactiva: boolean; celdas: string[]; acciones: React.ReactNode }[]
+  filas: {
+    id: string
+    inactiva: boolean
+    elegida?: boolean
+    onElegir?: () => void
+    celdas: string[]
+    acciones: React.ReactNode
+  }[]
 }) {
   return (
     <div className="gst-tabla-envoltura">
@@ -261,7 +299,15 @@ function TablaSimple({
         </thead>
         <tbody>
           {filas.map((fila) => (
-            <tr key={fila.id} className={fila.inactiva ? 'gst-fila--inactiva' : ''}>
+            <tr
+              key={fila.id}
+              className={[
+                fila.inactiva ? 'gst-fila--inactiva' : '',
+                fila.onElegir ? 'gst-fila--elegible' : '',
+                fila.elegida ? 'gst-fila--elegida' : '',
+              ].filter(Boolean).join(' ')}
+              onClick={fila.onElegir}
+            >
               {fila.celdas.map((celda) => (
                 <td key={celda}>{celda}</td>
               ))}
@@ -330,12 +376,14 @@ function ModalCatalogo({
 function ModalCentro({
   abierto,
   centro,
+  regionalInicial,
   regionales,
   onCerrar,
   onGuardar,
 }: {
   abierto: boolean
   centro: CentroFormacion | null
+  regionalInicial: string
   regionales: Regional[]
   onCerrar: () => void
   onGuardar: (datos: { regionalId: string; codigo: string; nombre: string }) => Promise<boolean>
@@ -350,12 +398,12 @@ function ModalCentro({
   useEffect(() => {
     if (!abierto) return
     setDatos({
-      regionalId: centro?.regionalId ?? regionales[0]?.id ?? '',
+      regionalId: centro?.regionalId || regionalInicial || '',
       codigo: centro?.codigo ?? '',
       nombre: centro?.nombre ?? '',
     })
     setEnviando(false)
-  }, [abierto, centro, regionales])
+  }, [abierto, centro, regionalInicial])
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault()

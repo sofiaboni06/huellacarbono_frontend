@@ -26,14 +26,14 @@ interface EnlaceNav {
   to: string
   etiqueta: string
   Icono: typeof Home
-  codigo?: string
+  codigo?: string | readonly string[]
 }
 
 /** Enlaces independientes de la navegación principal. */
 const ENLACES: EnlaceNav[] = [
   { to: '/inicio', etiqueta: 'Inicio', Icono: Home },
-  { to: '/calculos', etiqueta: 'Cálculo', Icono: Calculator },
-  { to: '/reportes', etiqueta: 'Informe', Icono: FileText },
+  { to: '/calculos', etiqueta: 'Cálculo', Icono: Calculator, codigo: ['calculo_carbono.ver', 'calculo_carbono.crear'] },
+  { to: '/reportes', etiqueta: 'Informe', Icono: FileText, codigo: 'calculo_carbono.ver' },
 ]
 
 /** Secciones del desplegable «Gestión». Cada una exige el permiso de consulta. */
@@ -90,8 +90,14 @@ export default function NavbarInicio() {
   }
 
   const nombreCompleto = `${perfil.nombre} ${perfil.apellidos}`.trim()
+  const permite = (codigo?: string | readonly string[]) => {
+    if (!codigo) return true
+    const lista = typeof codigo === 'string' ? [codigo] : codigo
+    return lista.some((item) => permisos.includes(item))
+  }
+  const enlacesVisibles = permisosListos ? ENLACES.filter((enlace) => permite(enlace.codigo)) : ENLACES.filter((enlace) => !enlace.codigo)
   const gestionVisible = permisosListos
-    ? GESTION.filter((enlace) => (enlace.codigo ? permisos.includes(enlace.codigo) : true))
+    ? GESTION.filter((enlace) => permite(enlace.codigo))
     : []
 
   return (
@@ -119,7 +125,7 @@ export default function NavbarInicio() {
           className={`ini-nav-links ${menuMovil ? 'abierto' : ''}`}
           aria-label="Navegación principal"
         >
-          {ENLACES.map(({ to, etiqueta, Icono }) => (
+          {enlacesVisibles.map(({ to, etiqueta, Icono }) => (
             <NavLink
               key={to}
               to={to}

@@ -18,8 +18,10 @@ interface Props {
 }
 
 export default function Bienvenida(props: Props) {
-  const { perfil } = usePerfil()
+  const { perfil, puede, permisosListos } = usePerfil()
   const nombre = perfil.nombre.trim() || 'de nuevo'
+  const veCalculo =
+    permisosListos && (puede('calculo_carbono.ver') || puede('calculo_carbono.crear'))
 
   return (
     <section className="ini-bienvenida" aria-label="Bienvenida">
@@ -30,9 +32,13 @@ export default function Bienvenida(props: Props) {
             <Sprout size={26} strokeWidth={1.8} />
           </span>
         </h1>
-        <p className="ini-bienvenida-subtitulo">Aquí tienes un resumen de tu impacto ambiental.</p>
+        <p className="ini-bienvenida-subtitulo">
+          {veCalculo
+            ? 'Aquí tienes un resumen de tu impacto ambiental.'
+            : 'Tu perfil no incluye el cálculo de la huella.'}
+        </p>
       </div>
-      <SelectorOrganizacion {...props} />
+      {veCalculo ? <SelectorOrganizacion {...props} /> : null}
     </section>
   )
 }

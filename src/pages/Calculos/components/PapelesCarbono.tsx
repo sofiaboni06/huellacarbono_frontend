@@ -65,6 +65,10 @@ const PARAMETROS_VACIOS = {
   abatimiento: '',
   purezaAcido: '',
   purezaCarbonato: '',
+  cargaOrganica: '',
+  concentracion: '',
+  b0: '',
+  mcf: '',
   tipoProcesoAcero: '',
   combustible: '',
   fraccionBiocombustible: '',
@@ -150,6 +154,7 @@ const PLANTAS_NITRICAS = [
  * El metro cúbico estándar (m³st) es volumen: 1 m³st = 1 m³.
  */
 const MAGNITUDES_ENERGETICAS = ['masa', 'volumen', 'energia']
+const FUENTES_AGUA_RESIDUAL = ['A4-17', 'A4-18', 'A4-19', 'A4-20']
 
 function normalizar(texto: string) {
   return texto
@@ -456,6 +461,14 @@ export default function PapelesCarbono({
   const magnitudElegida = magnitudDe(formulario.unidadId)
   const porDistancia = esMovil && magnitudElegida === 'distancia'
   const requiereConversion = unidadesConvertibles.some((item) => item.id === formulario.unidadId)
+  const esAguaResidual = FUENTES_AGUA_RESIDUAL.includes(fuente?.codigo ?? '')
+  const factorEnEnergia = magnitudesFactor.has('energia')
+  const factorEnMasa = magnitudesFactor.has('masa')
+  const factorEnVolumen = magnitudesFactor.has('volumen')
+  const volumenAMasa = requiereConversion && magnitudElegida === 'volumen' && factorEnMasa && !factorEnVolumen
+  const volumenAEnergia =
+    requiereConversion && magnitudElegida === 'volumen' && factorEnEnergia && !factorEnVolumen
+  const masaAEnergia = requiereConversion && magnitudElegida === 'masa' && factorEnEnergia && !factorEnMasa
 
   /* ---------- Cambios con limpieza de dependientes ---------- */
 
@@ -566,8 +579,47 @@ export default function PapelesCarbono({
         return `El parámetro ${nombre} debe ser un decimal mayor que cero (hasta 12 decimales).`
       }
     }
-    if (requiereConversion && !parametros.densidad && !parametros.poderCalorifico) {
+    if (parametros.densidad.trim() && magnitudDe(unidadParaGuardar) !== 'volumen') {
+      return `La cantidad está en ${simboloUnidad || 'kilogramos'}. La densidad convierte litros, galones o m³ a kilogramos. Cambia la unidad del dato a L · Litro.`
+    }
+    const magnitudPoder = magnitudDe(parametros.unidadPoderCalorificoId)
+    if (volumenAEnergia) {
+      const conPoderVolumetrico =
+        magnitudPoder === 'poder calorifico volumetrico' && parametros.poderCalorifico.trim()
+      const conCadena =
+        parametros.densidad.trim() &&
+        parametros.unidadDensidadId &&
+        parametros.poderCalorifico.trim() &&
+        magnitudPoder === 'poder calorifico masico'
+      if (!conPoderVolumetrico && !conCadena) {
+        return 'El factor está en energía y el dato en volumen. Escribe la densidad y el poder calorífico en MJ/kg. Si el poder calorífico ya viene en MJ/m³, basta con ese.'
+      }
+    } else if (volumenAMasa && (!parametros.densidad.trim() || !parametros.unidadDensidadId)) {
+      return 'El factor está en kilogramos y el dato en volumen. Escribe la densidad del combustible.'
+    } else if (
+      masaAEnergia &&
+      (!parametros.poderCalorifico.trim() || magnitudPoder !== 'poder calorifico masico')
+    ) {
+      return 'El factor está en energía y el dato en kilogramos. Escribe el poder calorífico en MJ/kg.'
+    } else if (requiereConversion && !parametros.densidad && !parametros.poderCalorifico) {
       return 'Esta unidad no coincide con la del factor: registra la densidad o el poder calorífico documentado.'
+    }
+    if (esAguaResidual) {
+      if (parametros.cargaOrganica !== 'DQO' && parametros.cargaOrganica !== 'DBO') {
+        return 'Indica si la carga orgánica es DQO o DBO.'
+      }
+      if (!RE_PARAMETRO.test(parametros.concentracion.trim()) || !/[1-9]/.test(parametros.concentracion)) {
+        return 'La concentración debe ser un decimal mayor que cero, en mg/L.'
+      }
+      if (!RE_PARAMETRO.test(parametros.b0.trim()) || !/[1-9]/.test(parametros.b0)) {
+        return 'B₀ debe ser un decimal mayor que cero.'
+      }
+      if (!/^(?:0(?:\.\d{1,12})?|1(?:\.0{1,12})?)$/.test(parametros.mcf.trim()) || !/[1-9]/.test(parametros.mcf)) {
+        return 'El MCF debe ser una fracción mayor que 0 y hasta 1.'
+      }
+      if (magnitudElegida && magnitudElegida !== 'volumen') {
+        return 'El caudal se registra en una unidad de volumen, por ejemplo m³.'
+      }
     }
 
     for (const campo of campos) {
@@ -647,6 +699,12 @@ export default function PapelesCarbono({
     if (parametros.poderCalorifico && parametros.unidadPoderCalorificoId) {
       salida.poderCalorifico = parametros.poderCalorifico.trim()
       salida.unidadPoderCalorificoId = Number(parametros.unidadPoderCalorificoId)
+    }
+    if (esAguaResidual) {
+      salida.cargaOrganica = parametros.cargaOrganica as 'DQO' | 'DBO'
+      salida.concentracion = parametros.concentracion.trim()
+      salida.b0 = parametros.b0.trim()
+      salida.mcf = parametros.mcf.trim()
     }
     for (const campo of campos) {
       const valor = extras[campo.campo]
@@ -1114,7 +1172,11 @@ export default function PapelesCarbono({
 
               <div className="vst-campo">
                 <label htmlFor="papel-cantidad">
-                  {porDistancia ? 'Distancia recorrida *' : 'Cantidad del dato de actividad *'}
+                  {porDistancia
+                    ? 'Distancia recorrida *'
+                    : esAguaResidual
+                      ? 'Caudal del vertimiento *'
+                      : 'Cantidad del dato de actividad *'}
                 </label>
                 <span className={simboloUnidad ? 'cal-unidad-envoltura' : undefined}>
                   <input
@@ -1548,13 +1610,102 @@ export default function PapelesCarbono({
             </fieldset>
           ) : null}
 
-          {fuente && esCombustion && !porDistancia ? (
-            <details className="cal-pliegue" {...(requiereConversion ? { open: true } : {})}>
-              <summary>{requiereConversion ? 'Conversión de unidad *' : 'Densidad o poder calorífico (opcional)'}</summary>
+          {fuente && esAguaResidual ? (
+            <fieldset className="cal-parametros">
+              <legend>Carga orgánica del vertimiento *</legend>
               <p className="cal-ayuda">
-                {requiereConversion
-                  ? 'La unidad elegida no coincide con la del factor. Registra la densidad o el poder calorífico documentado del combustible para que el backend pueda convertirla.'
-                  : 'Solo si cuentas con valores documentados del combustible. Cada parámetro requiere valor y unidad.'}
+                El caudal va en la cantidad, en m³. La concentración (mg/L) lo pasa a kilogramos de DQO o DBO.
+                El metano es esa carga × B₀ × MCF. El factor, en kg de CH₄, lo convierte después a CO₂e.
+              </p>
+              <div className="cal-carbono-campos cal-carbono-campos--cuatro">
+                <div className="vst-campo">
+                  <label htmlFor="par-carga">Carga orgánica *</label>
+                  <select
+                    id="par-carga"
+                    className="vst-select"
+                    value={parametros.cargaOrganica}
+                    onChange={(evento) => cambiarParametro('cargaOrganica', evento.target.value)}
+                  >
+                    <option value="">Selecciona</option>
+                    <option value="DQO">DQO</option>
+                    <option value="DBO">DBO</option>
+                  </select>
+                </div>
+                <div className="vst-campo">
+                  <label htmlFor="par-concentracion">Concentración (mg/L) *</label>
+                  <input
+                    id="par-concentracion"
+                    className="vst-input"
+                    inputMode="decimal"
+                    value={parametros.concentracion}
+                    onChange={(evento) => cambiarParametro('concentracion', evento.target.value.replace(',', '.'))}
+                    placeholder="Ej. 1500"
+                  />
+                </div>
+                <div className="vst-campo">
+                  <label htmlFor="par-b0">B₀ (kg CH₄ / kg carga) *</label>
+                  <input
+                    id="par-b0"
+                    className="vst-input"
+                    inputMode="decimal"
+                    value={parametros.b0}
+                    onChange={(evento) => cambiarParametro('b0', evento.target.value.replace(',', '.'))}
+                    placeholder="Ej. 0.25"
+                  />
+                </div>
+                <div className="vst-campo">
+                  <label htmlFor="par-mcf">MCF (0 a 1) *</label>
+                  <input
+                    id="par-mcf"
+                    className="vst-input"
+                    inputMode="decimal"
+                    value={parametros.mcf}
+                    onChange={(evento) => cambiarParametro('mcf', evento.target.value.replace(',', '.'))}
+                    placeholder="Ej. 0.8"
+                  />
+                </div>
+              </div>
+            </fieldset>
+          ) : null}
+
+          {fuente && esCombustion && !porDistancia ? (
+            <details
+              className="cal-pliegue"
+              {...(requiereConversion ||
+              (parametros.densidad.trim() && magnitudDe(unidadParaGuardar) !== 'volumen')
+                ? { open: true }
+                : {})}
+            >
+              <summary>
+                {volumenAEnergia
+                  ? 'Densidad y poder calorífico *'
+                  : volumenAMasa
+                    ? 'Densidad *'
+                    : masaAEnergia
+                      ? 'Poder calorífico *'
+                      : requiereConversion
+                        ? 'Conversión de unidad *'
+                        : 'Densidad o poder calorífico (opcional)'}
+              </summary>
+              {parametros.densidad.trim() && magnitudDe(unidadParaGuardar) !== 'volumen' ? (
+                <p className="cal-aviso-caja cal-aviso-caja--alerta" role="alert">
+                  <AlertTriangle size={18} aria-hidden="true" />
+                  <span>
+                    La cantidad está en {simboloUnidad || 'kg'}. La densidad convierte litros, galones o m³ a
+                    kilogramos. Cambia la unidad del dato a L · Litro.
+                  </span>
+                </p>
+              ) : null}
+              <p className="cal-ayuda">
+                {volumenAEnergia
+                  ? 'El dato está en volumen y el factor en energía. La densidad pasa el volumen a kilogramos y el poder calorífico en MJ/kg pasa esos kilogramos a energía. Si el poder calorífico ya está en MJ/m³, escribe solo ese.'
+                  : volumenAMasa
+                    ? 'El dato está en litros, galones o m³ y el factor está por kilogramo. La densidad dice cuántos kilogramos pesa cada litro o cada m³.'
+                    : masaAEnergia
+                      ? 'El dato ya está en kilogramos y el factor está por energía. El poder calorífico en MJ/kg pasa el peso a TJ.'
+                      : requiereConversion
+                        ? 'La unidad elegida no coincide con la del factor. Registra la densidad o el poder calorífico documentado del combustible.'
+                        : 'Solo si cuentas con valores documentados del combustible. Cada parámetro requiere valor y unidad.'}
               </p>
               <div className="cal-carbono-campos cal-carbono-campos--cuatro">
                 <div className="vst-campo">

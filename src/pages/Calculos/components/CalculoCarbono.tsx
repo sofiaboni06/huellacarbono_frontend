@@ -24,6 +24,7 @@ import {
   diagnosticoDeError,
   mensajeUsuarioCalculo,
   mensajeUsuarioRequisito,
+  guardarReduccion,
   listarOrganizacionesCalculo,
   listarReduccion,
   listarCalculosCarbono,
@@ -138,11 +139,20 @@ const PASOS: { n: PasoCarbono; titulo: string; detalle: string; nota: string }[]
 function PlanReduccion({
   calculoId,
   acciones,
+  onActualizadas,
 }: {
   calculoId: string
   acciones: AccionReduccion[]
+  onActualizadas: (acciones: AccionReduccion[]) => void
 }) {
   const avisar = useAviso()
+  const [metas, setMetas] = useState<Record<string, string>>({})
+  const [calculando, setCalculando] = useState(false)
+  const [errorMeta, setErrorMeta] = useState('')
+
+  useEffect(() => {
+    setMetas(Object.fromEntries(acciones.map((fila) => [fila.id, fila.metaPorcentaje])))
+  }, [acciones])
 
   async function descargar() {
     try {
@@ -161,7 +171,7 @@ function PlanReduccion({
         <h3>Plan de reducción de emisiones</h3>
         <p>
           {acciones.length
-            ? 'El sistema armó estas acciones con las fuentes que más aportan a la huella. Ya quedan incluidas en el informe PDF.'
+            ? 'La recomendación es siempre disminuir la emisión de cada fuente. Escribe el porcentaje en Meta a reducir y el sistema calcula los kg CO₂e que se evitan.'
             : 'No hay recomendaciones porque ninguna fuente entró en la suma. Elige la metodología que tiene factores para estos consumos y vuelve a calcular.'}
         </p>
       </header>
@@ -172,22 +182,76 @@ function PlanReduccion({
             <thead>
               <tr>
                 <th>Fuente</th>
-                <th>Estrategia</th>
-                <th>Indicador</th>
-                <th>Meta</th>
+                <th>Recomendación</th>
+                <th>Meta a reducir</th>
+                <th>Efecto</th>
               </tr>
             </thead>
             <tbody>
               {acciones.map((fila) => (
                 <tr key={fila.id}>
                   <td>{fila.fuenteNombre || 'Fuente'}</td>
-                  <td>{fila.estrategia}</td>
-                  <td>{fila.indicador}</td>
-                  <td>{fila.meta}</td>
+                  <td>Reducir la emisión de {fila.fuenteNombre || 'esta fuente'}.</td>
+                  <td>
+                    <span className="cal-unidad-envoltura">
+                      <input
+                        className="vst-input cal-meta-input"
+                        inputMode="decimal"
+                        aria-label={`Meta a reducir de ${fila.fuenteNombre || 'la fuente'}`}
+                        value={metas[fila.id] ?? ''}
+                        placeholder="Ej. 10"
+                        onChange={(evento) => {
+                          setErrorMeta('')
+                          setMetas((actual) => ({
+                            ...actual,
+                            [fila.id]: evento.target.value.replace(',', '.'),
+                          }))
+                        }}
+                      />
+                      <span className="cal-unidad">%</span>
+                    </span>
+                  </td>
+                  <td>{fila.metaPorcentaje ? fila.meta : 'Escribe el porcentaje y calcula.'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          {errorMeta ? <p className="cal-ayuda">{errorMeta}</p> : null}
+          <div className="cal-papeles-acciones">
+            <Button
+              variante="contorno"
+              disabled={calculando}
+              onClick={() => {
+                const incompleta = acciones.some((fila) => !metas[fila.id]?.trim())
+                if (incompleta) {
+                  setErrorMeta('Escribe el porcentaje a reducir de cada fuente.')
+                  return
+                }
+                setCalculando(true)
+                setErrorMeta('')
+                void guardarReduccion(
+                  calculoId,
+                  acciones.map((fila) => ({
+                    fuenteEmisionId: fila.fuenteEmisionId || undefined,
+                    estrategia: fila.estrategia,
+                    indicador: fila.indicador,
+                    meta: fila.meta,
+                    metaPorcentaje: metas[fila.id].trim(),
+                  })),
+                )
+                  .then((siguientes) => {
+                    onActualizadas(siguientes)
+                    avisar('El sistema calculó los kg CO₂e que se evitan con esa meta.')
+                  })
+                  .catch((error: unknown) => {
+                    setErrorMeta(error instanceof ErrorApi ? error.message : 'No se pudo calcular la meta.')
+                  })
+                  .finally(() => setCalculando(false))
+              }}
+            >
+              {calculando ? 'Calculando…' : 'Calcular la meta'}
+            </Button>
+          </div>
         </div>
       ) : null}
 
@@ -1057,7 +1121,12 @@ export default function CalculoCarbono() {
               <TablaTrazabilidad lineas={resultado.lineas} />
             </div>
 
-            <PlanReduccion key={resultado.id} calculoId={resultado.id} acciones={acciones} />
+            <PlanReduccion
+              key={resultado.id}
+              calculoId={resultado.id}
+              acciones={acciones}
+              onActualizadas={setAcciones}
+            />
 
             <div className="cal-acciones cal-acciones--entre">
               <Button variante="contorno" onClick={() => setPaso(3)}>

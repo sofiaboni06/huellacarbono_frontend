@@ -9,6 +9,9 @@ export interface UsuarioSesion {
   ultimoAcceso: string
   /** Códigos que el rol tiene asignados, por ejemplo `usuario.ver`. */
   permisos?: string[]
+  /** Vacío si el usuario no pertenece a un centro. El administrador general no tiene. */
+  centroNombre?: string
+  regionalNombre?: string
 }
 
 const CLAVE_TOKEN = 'hv:token'
@@ -62,6 +65,7 @@ export async function sincronizarPermisos(): Promise<void> {
     data: {
       permissions?: string[]
       roles?: { name: string }[]
+      centro?: { nombre: string; regional?: { nombre: string } | null } | null
     }
   }>('/account/profile')
 
@@ -71,5 +75,7 @@ export async function sincronizarPermisos(): Promise<void> {
     ...actual,
     rol: respuesta.data.roles?.[0]?.name ?? actual.rol,
     permisos: respuesta.data.permissions ?? [],
+    centroNombre: respuesta.data.centro?.nombre ?? '',
+    regionalNombre: respuesta.data.centro?.regional?.nombre ?? '',
   })
 }

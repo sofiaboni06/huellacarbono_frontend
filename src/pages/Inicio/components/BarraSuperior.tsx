@@ -15,28 +15,35 @@ interface SeccionBuscable {
   to: string
   /** Palabras clave para la búsqueda (se normalizan sin acentos). */
   claves: string
+  codigo?: string | readonly string[]
 }
 
 /** Secciones reales de la plataforma que el buscador puede abrir. */
 const SECCIONES: SeccionBuscable[] = [
   { titulo: 'Inicio', to: '/inicio', claves: 'inicio dashboard panel resumen' },
-  { titulo: 'Cálculos', to: '/calculos', claves: 'calculos huella hidrica carbono asistente' },
+  {
+    titulo: 'Cálculos',
+    to: '/calculos',
+    claves: 'calculos huella hidrica carbono asistente',
+    codigo: ['calculo_carbono.ver', 'calculo_carbono.crear'],
+  },
   {
     titulo: 'Datos de actividad',
     to: '/datos-actividad',
     claves: 'datos actividad registro medicion cantidad documento fuente alcance',
+    codigo: 'dato_actividad.ver',
   },
-  { titulo: 'Reportes', to: '/reportes', claves: 'reportes informes pdf descargas analitica' },
+  { titulo: 'Reportes', to: '/reportes', claves: 'reportes informes pdf descargas analitica', codigo: 'calculo_carbono.ver' },
   { titulo: 'Configuración', to: '/configuracion', claves: 'configuracion preferencias tema idioma' },
   { titulo: 'Ayuda', to: '/ayuda', claves: 'ayuda faq preguntas guias contacto' },
   { titulo: 'Mi perfil', to: '/perfil', claves: 'perfil usuario datos personales' },
   { titulo: 'Notificaciones', to: '/perfil/notificaciones', claves: 'notificaciones historial avisos' },
   { titulo: 'Seguridad', to: '/perfil/seguridad', claves: 'seguridad contrasena password clave' },
   { titulo: 'Preferencias', to: '/perfil/preferencias', claves: 'preferencias notificaciones ajustes' },
-  { titulo: 'Gestión de usuarios', to: '/gestion/usuarios', claves: 'gestion usuarios administrar' },
-  { titulo: 'Gestión de perfiles', to: '/gestion/perfiles', claves: 'gestion perfiles administrar' },
-  { titulo: 'Roles y permisos', to: '/gestion/roles-permisos', claves: 'roles permisos gestion seguridad' },
-  { titulo: 'Organizaciones', to: '/gestion/organizaciones', claves: 'organizaciones sedes departamentos municipios empresas' },
+  { titulo: 'Gestión de usuarios', to: '/gestion/usuarios', claves: 'gestion usuarios administrar', codigo: 'usuario.ver' },
+  { titulo: 'Gestión de perfiles', to: '/gestion/perfiles', claves: 'gestion perfiles administrar', codigo: 'rol.ver' },
+  { titulo: 'Roles y permisos', to: '/gestion/roles-permisos', claves: 'roles permisos gestion seguridad', codigo: 'rol.ver' },
+  { titulo: 'Organizaciones', to: '/gestion/organizaciones', claves: 'organizaciones sedes departamentos municipios empresas', codigo: 'organizacion.ver' },
 ]
 
 /** Quita acentos y pasa a minúsculas para comparar búsquedas. */
@@ -63,7 +70,7 @@ export default function BarraSuperior({
 }: BarraSuperiorProps) {
   const navigate = useNavigate()
   const { noLeidas } = useNotificaciones()
-  const { perfil } = usePerfil()
+  const { perfil, puede } = usePerfil()
 
   const buscadorRef = useRef<HTMLInputElement>(null)
   const [consulta, setConsulta] = useState('')
@@ -81,11 +88,14 @@ export default function BarraSuperior({
   const resultados = useMemo(() => {
     const texto = normalizar(consulta.trim())
     if (!texto) return []
-    return SECCIONES.filter(
-      (seccion) =>
-        normalizar(seccion.titulo).includes(texto) || normalizar(seccion.claves).includes(texto),
-    ).slice(0, 6)
-  }, [consulta])
+    return SECCIONES.filter((seccion) => {
+      if (seccion.codigo) {
+        const codigos = typeof seccion.codigo === 'string' ? [seccion.codigo] : seccion.codigo
+        if (!codigos.some((codigo) => puede(codigo))) return false
+      }
+      return normalizar(seccion.titulo).includes(texto) || normalizar(seccion.claves).includes(texto)
+    }).slice(0, 6)
+  }, [consulta, puede])
 
   const ir = (to: string) => {
     setConsulta('')

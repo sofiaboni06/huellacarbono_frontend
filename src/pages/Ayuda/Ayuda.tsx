@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import Button from '../../components/common/Button'
 import PageHeader from '../../components/common/PageHeader'
 import PlantillaVista, { useAviso } from '../../components/layout/PlantillaVista'
+import { usePerfil } from '../../context/PerfilContext'
 import { GUIAS_USO, PREGUNTAS_FRECUENTES } from '../../data/demo'
 import './Ayuda.css'
 
@@ -17,6 +18,9 @@ const CONTACTO = [
 export default function Ayuda() {
   const navigate = useNavigate()
   const avisar = useAviso()
+  const { puede, permisosListos } = usePerfil()
+  const veCalculo = permisosListos && (puede('calculo_carbono.ver') || puede('calculo_carbono.crear'))
+  const veInforme = permisosListos && puede('calculo_carbono.ver')
 
   const [consulta, setConsulta] = useState('')
   const [abiertas, setAbiertas] = useState<string[]>([])
@@ -53,6 +57,7 @@ export default function Ayuda() {
           aria-label="Buscar en el centro de ayuda"
           onChange={(e) => setConsulta(e.target.value)}
         />
+        
         {consulta ? (
           <button
             type="button"
@@ -171,6 +176,7 @@ export default function Ayuda() {
         <section className="vst-tarjeta ayu-secciones" aria-labelledby="ayu-secciones-titulo">
           <h2 id="ayu-secciones-titulo">Secciones de la plataforma</h2>
 
+          {veCalculo ? (
           <button type="button" className="ayu-seccion" onClick={() => navigate('/calculos')}>
             <span className="ayu-seccion-texto">
               <b>Cálculos</b>
@@ -178,14 +184,17 @@ export default function Ayuda() {
             </span>
             <span aria-hidden="true">→</span>
           </button>
+          ) : null}
 
+          {veInforme ? (
           <button type="button" className="ayu-seccion" onClick={() => navigate('/reportes')}>
             <span className="ayu-seccion-texto">
               <b>Reportes</b>
-              <small>Visualiza la evolución y descarga los documentos en PDF.</small>
+              <small>Estadísticas de la huella de carbono, dentro de Calculadora · Carbono.</small>
             </span>
             <span aria-hidden="true">→</span>
           </button>
+          ) : null}
 
           <button type="button" className="ayu-seccion" onClick={() => navigate('/configuracion')}>
             <span className="ayu-seccion-texto">
