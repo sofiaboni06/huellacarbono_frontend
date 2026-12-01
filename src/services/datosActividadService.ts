@@ -18,7 +18,7 @@
  * `quantity` viaja siempre como cadena: convertirla a `Number` perdería
  * precisión de DECIMAL(24, 8) y el backend la rechaza con 422.
  */
-import { pedir } from './apiCliente'
+import { api } from './api'
 import type {
   ActividadCatalogo,
   AlcanceEmisionCatalogo,
@@ -29,6 +29,31 @@ import type {
   Proyecto,
   UnidadMedida,
 } from './tipos'
+
+/**
+ * Opciones de una petición de este servicio. Todas pasan por `api()` (el único
+ * cliente HTTP de la aplicación): mismo token Bearer, misma URL base y mismo
+ * manejo de errores (`ErrorApi`, cierre de sesión ante 401).
+ */
+interface OpcionesPeticion {
+  metodo?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  query?: Record<string, string | number | undefined>
+  cuerpo?: unknown
+}
+
+/** Llama a `api()` con la ruta y la consulta indicadas y devuelve `data` de la envoltura `{ data }`. */
+async function pedir<T>(ruta: string, { metodo = 'GET', query, cuerpo }: OpcionesPeticion = {}): Promise<T> {
+  const parametros = new URLSearchParams()
+  for (const [clave, valor] of Object.entries(query ?? {})) {
+    if (valor !== undefined && valor !== '') parametros.set(clave, String(valor))
+  }
+  const consulta = parametros.toString()
+  const respuesta = await api<{ data?: T } | undefined>(`/${ruta}${consulta ? `?${consulta}` : ''}`, {
+    method: metodo,
+    body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+  })
+  return (respuesta && typeof respuesta === 'object' && 'data' in respuesta ? respuesta.data : respuesta) as T
+}
 
 /** Filtros del listado. Todos opcionales salvo `projectId` (obligatorio). */
 export interface FiltrosDatosActividad {

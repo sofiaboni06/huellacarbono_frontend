@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
-import { ErrorApi } from '../services/apiCliente'
+import { ErrorApi } from '../services/api'
 import { listarProyectos } from '../services/datosActividadService'
-import { haySesion } from '../services/sesionService'
+import { leerToken } from '../services/sesion'
 import type { Proyecto } from '../services/tipos'
 
 /**
@@ -12,7 +12,7 @@ import type { Proyecto } from '../services/tipos'
  *
  * Vive en la raíz de la aplicación para que cualquier vista lea y escriba la
  * misma selección. El identificador elegido se recuerda en `localStorage`
- * (mismo patrón que `sesionService`); si el proyecto guardado ya no está
+ * (la sesión vive en `services/sesion.ts`); si el proyecto guardado ya no está
  * disponible se vuelve al primer proyecto activo.
  */
 const CLAVE = 'huellaverde.proyecto'
@@ -32,6 +32,11 @@ interface ProyectoContextValue {
 }
 
 const ProyectoContext = createContext<ProyectoContextValue | null>(null)
+
+/** Hay sesión si existe el token Bearer que guarda `services/sesion.ts`. */
+function haySesion(): boolean {
+  return leerToken() !== ''
+}
 
 /** Guardia de almacenamiento: en modo privado degrada a memoria. */
 function leerIdGuardado(): number | null {

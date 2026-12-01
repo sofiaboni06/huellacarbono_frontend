@@ -7,6 +7,7 @@ import {
   Calculator,
   ChevronDown,
   ClipboardList,
+  Cloud,
   Contact,
   Droplets,
   HelpCircle,
@@ -35,25 +36,11 @@ interface EnlaceLateral {
   permiso?: string
 }
 
-/** Secciones con ruta propia en la aplicación. */
-const ENLACES: EnlaceLateral[] = [
-  { to: '/inicio', etiqueta: 'Inicio', Icono: Home },
-  { to: '/calculos', etiqueta: 'Cálculos', Icono: Calculator },
-  {
-    to: '/datos-actividad',
-    etiqueta: 'Datos de actividad',
-    Icono: ClipboardList,
-    permiso: 'dato_actividad.ver',
-  },
-  { to: '/reportes', etiqueta: 'Reportes', Icono: FileText },
-  { to: '/configuracion', etiqueta: 'Configuración', Icono: Settings },
-  { to: '/ayuda', etiqueta: 'Ayuda', Icono: HelpCircle },
-  {
-    to: '/gestion/unidades-medida',
-    etiqueta: 'Unidades de Medida',
-    Icono: Ruler,
-    permiso: 'unidad_medida.ver',
-  },
+/** Opciones del desplegable «Cálculo». */
+const CALCULOS: { id: 'carbono' | 'hidrica' | 'historial'; to: string; etiqueta: string; Icono: LucideIcon }[] = [
+  { id: 'carbono', to: '/calculos?tipo=carbono', etiqueta: 'Huella de Carbono', Icono: Cloud },
+  { id: 'hidrica', to: '/calculos?tipo=hidrica', etiqueta: 'Huella Hídrica', Icono: Droplets },
+  { id: 'historial', to: '/calculos?tipo=historial', etiqueta: 'Historial', Icono: History },
 ]
 
 /** Secciones del desplegable «Gestión» (rutas existentes). */
@@ -193,6 +180,19 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
               </div>
             ) : null}
           </li>
+
+          {puede('dato_actividad.ver') ? (
+            <li>
+              <NavLink
+                to="/datos-actividad"
+                className={({ isActive }) => `ini-lateral-enlace ${isActive ? 'activo' : ''}`}
+                onClick={onCerrar}
+              >
+                <ClipboardList size={17} strokeWidth={2.1} aria-hidden="true" />
+                <span>Datos de actividad</span>
+              </NavLink>
+            </li>
+          ) : null}
 
           <li>
             <NavLink

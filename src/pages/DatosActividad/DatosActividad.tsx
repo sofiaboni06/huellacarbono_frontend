@@ -8,8 +8,8 @@ import Modal from '../../components/common/Modal'
 import TablaDatosActividad from './components/TablaDatosActividad'
 import ModalDatoActividad, { type CatalogosFormulario } from './components/ModalDatoActividad'
 import { erroresDeApi, type ErroresDato } from './erroresApi'
-import { ErrorApi } from '../../services/apiCliente'
-import { tienePermiso } from '../../services/sesionService'
+import { ErrorApi } from '../../services/api'
+import { usePerfil } from '../../context/PerfilContext'
 import { useProyecto } from '../../context/ProyectoContext'
 import {
   actualizarDatoActividad,
@@ -100,11 +100,12 @@ export default function DatosActividad() {
   const [confirmacion, setConfirmacion] = useState<DatoActividad | null>(null)
   const [eliminando, setEliminando] = useState(false)
 
-  // Permisos devueltos por el login (`dato_actividad.*`).
-  const puedeVer = tienePermiso('dato_actividad.ver')
-  const puedeCrear = tienePermiso('dato_actividad.crear')
-  const puedeEditar = tienePermiso('dato_actividad.editar')
-  const puedeEliminar = tienePermiso('dato_actividad.eliminar')
+  // Permisos del rol (`dato_actividad.*`), del mismo contexto que usan las demás vistas.
+  const { puede } = usePerfil()
+  const puedeVer = puede('dato_actividad.ver')
+  const puedeCrear = puede('dato_actividad.crear')
+  const puedeEditar = puede('dato_actividad.editar')
+  const puedeEliminar = puede('dato_actividad.eliminar')
 
   // Numeración de peticiones: al cambiar de proyecto, la respuesta de la
   // petición anterior llega después y se descarta en lugar de pisar los datos.
