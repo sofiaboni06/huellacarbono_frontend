@@ -6,17 +6,18 @@ import type { InformeCarbono } from '../services/calculosService'
 type EstiloLinea = 'titulo' | 'subtitulo' | 'texto' | 'fuerte' | 'nota'
 export interface LineaPdf { texto: string; estilo?: EstiloLinea }
 
-const W = 595.28
-const H = 841.89
-const M = 50
-const AZUL = '#4b9fc0'
-const AZUL_CLARO = '#eef8fb'
-const AZUL_LINEA = '#c8e6f1'
-const TINTA = '#263f50'
+// Exportadas para el informe de Estadísticas (`pdfEstadisticas.ts`), que usa el mismo diseño.
+export const W = 595.28
+export const H = 841.89
+export const M = 50
+export const AZUL = '#4b9fc0'
+export const AZUL_CLARO = '#eef8fb'
+export const AZUL_LINEA = '#c8e6f1'
+export const TINTA = '#263f50'
 
 type Logo = { name: string; width: number; height: number; bytes: Uint8Array }
 
-function color(hex: string): [number, number, number] {
+export function color(hex: string): [number, number, number] {
   const valor = hex.replace('#', '')
   return [0, 2, 4].map((i) => parseInt(valor.slice(i, i + 2), 16) / 255) as [number, number, number]
 }
@@ -63,7 +64,7 @@ async function cargarLogo(url: string, name: string, fondo = '#ffffff'): Promise
   return { name, width: canvas.width, height: canvas.height, bytes: new Uint8Array(await blob.arrayBuffer()) }
 }
 
-class Paginas {
+export class Paginas {
   actual: string[] = []
   paginas: string[] = []
   y = 0
@@ -324,10 +325,17 @@ function construirPaginas(informe: InformeCarbono) {
 
 /** Genera el informe multipágina con datos del cálculo indicado. */
 export async function crearInformePdf(informe: InformeCarbono): Promise<Blob> {
+  return ensamblarPdf(construirPaginas(informe))
+}
+
+/**
+ * Convierte las páginas dibujadas con `Paginas` en el archivo PDF final, con sus
+ * logos y fuentes. Lo comparten el informe de cálculo y el de Estadísticas.
+ */
+export async function ensamblarPdf(paginas: string[]): Promise<Blob> {
   const logos = await Promise.all([
     cargarLogo(fabricaLogo, 'Fabrica', AZUL), cargarLogo(senaLogo, 'Sena'), cargarLogo(geovaLogo, 'Geova'),
   ])
-  const paginas = construirPaginas(informe)
   const objectBodies: Uint8Array[] = []
   const addObject = (body: Uint8Array) => { objectBodies.push(body); return objectBodies.length + 2 }
   const fontRegular = addObject(bytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'))
