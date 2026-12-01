@@ -1,441 +1,300 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import type { CSSProperties, ReactNode } from 'react'
-import {
-  ArrowDownToLine,
-  ArrowRight,
-  Calendar,
-  Car,
-  ChartColumn,
-  Check,
-  Droplets,
-  Factory,
-  FileText,
-  Leaf,
-  Play,
-  TrendingDown,
-  TrendingUp,
-  Trash2,
-  TreePine,
-  Utensils,
-  Zap,
-} from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
-import Button from '../../components/common/Button'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { AlertTriangle, ChartColumn } from 'lucide-react'
 import PlantillaVista, { useAviso } from '../../components/layout/PlantillaVista'
 import { ErrorApi } from '../../services/api'
-import { listarOrganizacionesCalculo, obtenerInformeCarbono, resumenCarbono } from '../../services/calculosService'
-import type { ResumenCarbono } from '../../services/calculosService'
-import type { Organizacion } from '../../services/organizacionesService'
-import { crearInformePdf, descargarArchivo } from '../../utils/generarPdf'
-import GraficaEvolucion from './components/GraficaEvolucion'
-import GraficaDonut from './components/GraficaDonut'
+import {
+  listarOrganizacionesEstadisticas,
+  obtenerEstadisticasCarbono,
+  obtenerOpcionesEstadisticas,
+} from '../../services/estadisticasCarbonoService'
+import type {
+  EstadisticasCarbono,
+  FiltrosEstadisticas as Filtros,
+  OpcionesEstadisticas,
+  OrganizacionEstadisticas,
+} from '../../services/estadisticasCarbonoService'
+import { depurarSeleccion } from './estadisticasFormato'
+import AccionInformePdf from './components/AccionInformePdf'
+import FiltrosEstadisticas from './components/FiltrosEstadisticas'
+import GraficaActividadesOperativas from './components/GraficaActividadesOperativas'
+import GraficaAlcancesPeriodo from './components/GraficaAlcancesPeriodo'
+import GraficaCategoriasEmision from './components/GraficaCategoriasEmision'
+import GraficaDistribucionAlcances from './components/GraficaDistribucionAlcances'
+import GraficaEvolucionEmisiones from './components/GraficaEvolucionEmisiones'
+import GraficaFuentes from './components/GraficaFuentes'
+import IndicadoresCarbono from './components/IndicadoresCarbono'
+import TablaResultados from './components/TablaResultados'
+import './components/Estadisticas.css'
 import './Reportes.css'
 
-const COLORES = ['#22b573', '#3b82f6', '#a855f7', '#f59e0b', '#14b8a6', '#ef4444']
+/** Última organización elegida en esta vista (solo Reportes; no es un contexto global). */
+const CLAVE_ORGANIZACION = 'hv:reportes:organizacion'
 
-/** Icono sugerido por el nombre real de cada fuente; respaldo genérico si no coincide. */
-const ICONOS_FUENTE: { claves: string[]; Icono: LucideIcon }[] = [
-  {
-    claves: [
-      'transporte',
-      'vehículo',
-      'vehiculo',
-      'carro',
-      'camión',
-      'camion',
-      'flota',
-      'flete',
-      'gasolina',
-      'diésel',
-      'diesel',
-      'combustible',
-      'viaje',
-    ],
-    Icono: Car,
-  },
-  { claves: ['energía', 'energia', 'eléctric', 'electric', 'kwh', 'luz', 'gas natural'], Icono: Zap },
-  { claves: ['alimentación', 'alimentacion', 'alimento', 'comida', 'catering', 'café', 'cafe'], Icono: Utensils },
-  { claves: ['agua', 'hídric', 'hidric', 'potable', 'acueducto'], Icono: Droplets },
-  { claves: ['residuo', 'basura', 'desecho', 'recolección', 'recoleccion'], Icono: Trash2 },
-  { claves: ['proceso', 'producción', 'produccion', 'maquinaria', 'industrial', 'fábrica', 'fabrica'], Icono: Factory },
-]
-
-function iconoFuente(nombre: string): LucideIcon {
-  const texto = nombre.toLowerCase()
-  return ICONOS_FUENTE.find((item) => item.claves.some((clave) => texto.includes(clave)))?.Icono ?? Leaf
-}
-
-function formato(valor: string | number, decimales = 1): string {
-  const numero = Number(valor)
-  if (!Number.isFinite(numero)) return '0'
-  return numero.toLocaleString('es-CO', {
-    maximumFractionDigits: decimales,
-    minimumFractionDigits: numero % 1 === 0 ? 0 : 1,
-  })
-}
-
-/** Variación real entre el periodo seleccionado y el inmediatamente anterior. */
-function cambio(actual: number, anterior: number | null): { texto: string; baja: boolean } | null {
-  if (anterior === null || anterior === 0 || !Number.isFinite(actual)) return null
-  const delta = ((actual - anterior) / Math.abs(anterior)) * 100
-  if (!Number.isFinite(delta) || delta === 0) return null
-  return {
-    texto: `${Math.abs(delta).toLocaleString('es-CO', { maximumFractionDigits: 0 })}%`,
-    baja: delta < 0,
+function leerOrganizacionGuardada(): number | null {
+  try {
+    const valor = Number(sessionStorage.getItem(CLAVE_ORGANIZACION))
+    return Number.isInteger(valor) && valor > 0 ? valor : null
+  } catch {
+    return null
   }
 }
 
-function TarjetaInforme({
-  activo,
-  onGenerar,
-  controles,
-}: {
-  activo: boolean
-  onGenerar: () => void
-  controles?: ReactNode
-}) {
-  return (
-    <article className="rep-reporte">
-      <span className="rep-reporte-icono" aria-hidden="true">
-        <FileText size={22} strokeWidth={2} />
-      </span>
-      <div className="rep-reporte-texto">
-        <h3>Informe de huella de carbono</h3>
-        <p>Organización, periodo, factores, resultados, toneladas, intensidad y plan de reducción.</p>
-        <span className="rep-reporte-formato">PDF</span>
-      </div>
-      <div className="rep-reporte-acciones">
-        {controles}
-        <Button variante={activo ? 'primario' : 'contorno'} className="rep-reporte-boton" onClick={onGenerar}>
-          {activo ? (
-            <>
-              <Check size={15} strokeWidth={2.6} aria-hidden="true" />
-              Generado
-            </>
-          ) : (
-            <>
-              <ArrowDownToLine size={15} strokeWidth={2.3} aria-hidden="true" />
-              Descargar
-            </>
-          )}
-        </Button>
-      </div>
-    </article>
-  )
+function guardarOrganizacion(id: number) {
+  try {
+    sessionStorage.setItem(CLAVE_ORGANIZACION, String(id))
+  } catch {
+    // Sin almacenamiento disponible: la vista sigue funcionando sin recordar la elección.
+  }
 }
 
+function filtrosIniciales(organizacionId: number): Filtros {
+  return {
+    organizacionId,
+    sedeId: null,
+    periodoIds: [],
+    alcanceIds: [],
+    fuenteIds: [],
+    actividadOperativaIds: [],
+    categoriaEmisionIds: [],
+  }
+}
+
+/** Clave estable de lo que recorta las opciones: organización, sede y periodos. */
+function claveAmbito(filtros: Filtros | null): string | null {
+  if (!filtros) return null
+  const periodos = [...filtros.periodoIds].sort((a, b) => a - b).join(',')
+  return `${filtros.organizacionId}|${filtros.sedeId ?? ''}|${periodos}`
+}
+
+function leerAmbito(clave: string) {
+  const [organizacion, sede, periodos] = clave.split('|')
+  return {
+    organizacionId: Number(organizacion),
+    sedeId: sede ? Number(sede) : null,
+    periodoIds: periodos ? periodos.split(',').map(Number) : [],
+  }
+}
+
+function mensajeError(error: unknown, respaldo: string): string {
+  if (error instanceof ErrorApi) {
+    if (error.status === 404) return 'No tienes acceso a esa organización o ya no existe.'
+    if (error.status === 403) return 'Tu rol no tiene permiso para consultar los cálculos de carbono.'
+    if (error.status === 409) return error.message
+    if (error.status === 0) return 'No fue posible comunicarse con el servicio. Revisa tu conexión.'
+  }
+  return respaldo
+}
+
+/**
+ * Estadísticas de huella de carbono (ruta existente `/reportes`).
+ *
+ * Todos los datos salen de `/calculos-carbono/estadisticas`, que agrega los
+ * resultados reales (`resultado_carbono.valor_co2e`) del cálculo vigente de cada
+ * periodo y respeta las sedes autorizadas del usuario.
+ */
 export default function Reportes() {
   const avisar = useAviso()
-  const navigate = useNavigate()
-  const [organizaciones, setOrganizaciones] = useState<Organizacion[]>([])
-  const [organizacionId, setOrganizacionId] = useState('')
-  const [resumen, setResumen] = useState<ResumenCarbono | null>(null)
-  const [periodoId, setPeriodoId] = useState('')
-  const [generado, setGenerado] = useState(false)
+  const [organizaciones, setOrganizaciones] = useState<OrganizacionEstadisticas[]>([])
+  const [organizacionId, setOrganizacionId] = useState<number | null>(null)
+  const [opciones, setOpciones] = useState<OpcionesEstadisticas | null>(null)
+  const [filtros, setFiltros] = useState<Filtros | null>(null)
+  const [datos, setDatos] = useState<EstadisticasCarbono | null>(null)
+  // Filtros exactos con los que se obtuvo `datos`: el PDF solo se arma si coinciden con los vigentes.
+  const [filtrosDeDatos, setFiltrosDeDatos] = useState<Filtros | null>(null)
+  const [cargandoOrganizaciones, setCargandoOrganizaciones] = useState(true)
+  const [cargandoOpciones, setCargandoOpciones] = useState(false)
   const [cargando, setCargando] = useState(false)
+  const [error, setError] = useState('')
+  const peticion = useRef(0)
+  // Un mismo error (p. ej. 404 de la organización) llega a la vez por opciones y estadísticas:
+  // se avisa una sola vez. Un mensaje distinto sí se avisa.
+  const ultimoAviso = useRef('')
 
+  const avisarUnaVez = useCallback(
+    (mensaje: string) => {
+      if (ultimoAviso.current === mensaje) return
+      ultimoAviso.current = mensaje
+      avisar(mensaje)
+    },
+    [avisar],
+  )
+
+  const elegirOrganizacion = useCallback((id: number) => {
+    guardarOrganizacion(id)
+    ultimoAviso.current = ''
+    setOrganizacionId(id)
+    setOpciones(null)
+    setDatos(null)
+    setFiltrosDeDatos(null)
+    setError('')
+    setFiltros(filtrosIniciales(id))
+  }, [])
+
+  // 1. Organizaciones que el usuario puede consultar.
   useEffect(() => {
-    void listarOrganizacionesCalculo()
+    let vigente = true
+    listarOrganizacionesEstadisticas()
       .then((lista) => {
+        if (!vigente) return
         setOrganizaciones(lista)
-        const guia = lista.find((item) => item.nombre === 'Fábrica de Empaques')
-        setOrganizacionId((guia ?? lista[0])?.id ?? '')
+        if (!lista.length) {
+          setError('No tienes organizaciones asignadas para consultar estadísticas.')
+          return
+        }
+        const guardada = leerOrganizacionGuardada()
+        const inicial = lista.find((item) => item.id === guardada) ?? lista[0]
+        elegirOrganizacion(inicial.id)
       })
-      .catch((error: unknown) => {
-        avisar(error instanceof ErrorApi ? error.message : 'No se pudieron cargar las organizaciones.')
+      .catch((causa: unknown) => {
+        if (!vigente) return
+        const mensaje = mensajeError(causa, 'No se pudieron cargar las organizaciones.')
+        setError(mensaje)
+        avisarUnaVez(mensaje)
       })
-  }, [avisar])
+      .finally(() => {
+        if (vigente) setCargandoOrganizaciones(false)
+      })
+    return () => {
+      vigente = false
+    }
+  }, [avisarUnaVez, elegirOrganizacion])
 
+  // 2. Valores de los filtros: se piden al elegir organización y al cambiar sede o periodos,
+  //    que son lo único que recorta las opciones. Los demás filtros no vuelven a pedirlas.
+  const ambito = claveAmbito(filtros)
   useEffect(() => {
-    if (!organizacionId) return
+    if (ambito === null) return
+    const { organizacionId: organizacion, sedeId, periodoIds } = leerAmbito(ambito)
+    let vigente = true
+    setCargandoOpciones(true)
+    obtenerOpcionesEstadisticas(organizacion, { sedeId, periodoIds })
+      .then((valores) => {
+        if (!vigente) return
+        setOpciones(valores)
+        // Una selección que ya no existe en el nuevo recorte se quita: no quedan filtros ocultos.
+        // Solo cambia alcance/fuente/actividad/categoría, así que no vuelve a disparar este efecto.
+        setFiltros((actuales) =>
+          actuales && actuales.organizacionId === organizacion ? depurarSeleccion(actuales, valores) : actuales,
+        )
+      })
+      .catch((causa: unknown) => {
+        if (!vigente) return
+        const mensaje = mensajeError(causa, 'No se pudieron cargar los filtros.')
+        setError(mensaje)
+        avisarUnaVez(mensaje)
+      })
+      .finally(() => {
+        if (vigente) setCargandoOpciones(false)
+      })
+    return () => {
+      vigente = false
+    }
+  }, [ambito, avisarUnaVez])
+
+  // 3. Estadísticas: se vuelven a pedir con cada cambio de filtros.
+  useEffect(() => {
+    if (!filtros) return
+    const numero = ++peticion.current
     setCargando(true)
-    void resumenCarbono(organizacionId)
-      .then((datos) => {
-        setResumen(datos)
-        setPeriodoId(datos.ultimo?.id ?? '')
-        setGenerado(false)
+    obtenerEstadisticasCarbono(filtros)
+      .then((respuesta) => {
+        if (numero !== peticion.current) return
+        setDatos(respuesta)
+        setFiltrosDeDatos(filtros)
+        setError('')
+        ultimoAviso.current = ''
       })
-      .catch((error: unknown) => {
-        setResumen(null)
-        avisar(error instanceof ErrorApi ? error.message : 'No se pudo cargar el carbono.')
+      .catch((causa: unknown) => {
+        if (numero !== peticion.current) return
+        setDatos(null)
+        setFiltrosDeDatos(null)
+        const mensaje = mensajeError(causa, 'No se pudieron cargar las estadísticas.')
+        setError(mensaje)
+        avisarUnaVez(mensaje)
       })
-      .finally(() => setCargando(false))
-  }, [organizacionId, avisar])
+      .finally(() => {
+        if (numero === peticion.current) setCargando(false)
+      })
+  }, [filtros, avisarUnaVez])
 
-  const periodos = resumen?.periodos ?? []
-  const seleccionado = periodos.find((item) => item.id === periodoId) ?? resumen?.ultimo ?? null
-  const serie = periodos.map((item) => ({
-    mes: item.periodoNombre,
-    hidrica: 0,
-    carbono: Number(item.toneladasCo2e) || 0,
-  }))
-  const fuentes = (seleccionado?.porFuente ?? []).map((fuente, indice) => ({
-    nombre: fuente.nombre,
-    valor: Number(fuente.valorCo2e) || 0,
-    color: COLORES[indice % COLORES.length],
-  }))
-  const totalFuentes = fuentes.reduce((acc, item) => acc + item.valor, 0)
-  const barras = fuentes.map((fuente) => ({
-    ...fuente,
-    porcentaje: totalFuentes > 0 ? (fuente.valor / totalFuentes) * 100 : 0,
-  }))
-
-  const indiceSeleccionado = seleccionado
-    ? periodos.findIndex((item) => item.id === seleccionado.id)
-    : -1
-  const periodoAnterior = indiceSeleccionado > 0 ? periodos[indiceSeleccionado - 1] : undefined
-  const variacion =
-    seleccionado && periodoAnterior
-      ? cambio(Number(seleccionado.toneladasCo2e) || 0, Number(periodoAnterior.toneladasCo2e) || 0)
-      : null
-
-  /** Chip inferior de la tarjeta de carbono: siempre respaldado por datos reales. */
-  let chipCarbono: ReactNode = null
-  if (!cargando) {
-    if (!seleccionado) {
-      chipCarbono = <span className="rep-kpi-chip rep-kpi-chip--neutro">Sin cálculo</span>
-    } else if (variacion) {
-      chipCarbono = (
-        <span
-          className={`rep-kpi-chip ${variacion.baja ? 'rep-kpi-chip--baja' : 'rep-kpi-chip--sube'}`}
-        >
-          {variacion.baja ? (
-            <TrendingDown size={13} strokeWidth={2.5} aria-hidden="true" />
-          ) : (
-            <TrendingUp size={13} strokeWidth={2.5} aria-hidden="true" />
-          )}
-          {variacion.texto} vs. periodo anterior
-        </span>
-      )
-    } else {
-      chipCarbono = <span className="rep-kpi-chip rep-kpi-chip--neutro">{seleccionado.periodoNombre}</span>
-    }
-  }
-
-  async function descargar() {
-    if (!seleccionado) {
-      avisar('Esta organización todavía no tiene un cálculo.')
-      return
-    }
-    try {
-      const informe = await obtenerInformeCarbono(seleccionado.id)
-      const blob = await crearInformePdf(informe)
-      descargarArchivo(`informe-${informe.organizacionNombre}.pdf`, blob)
-      setGenerado(true)
-      avisar('Informe descargado.')
-    } catch (error) {
-      avisar(error instanceof ErrorApi ? error.message : 'No se pudo armar el informe.')
-    }
-  }
-
-  const selectorPeriodo =
-    resumen && resumen.periodos.length > 1 ? (
-      <label className="vst-campo rep-periodo">
-        Periodo
-        <select className="vst-select" value={periodoId} onChange={(evento) => setPeriodoId(evento.target.value)}>
-          {resumen.periodos.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.periodoNombre}
-            </option>
-          ))}
-        </select>
-      </label>
-    ) : null
+  const evolucion = datos?.evolucion ?? []
+  const porAlcance = datos?.porAlcance ?? []
 
   return (
-    <PlantillaVista titulo="HuellaVerde — Reportes" className="rep">
-      <div className="rep-layout">
-        {/* ------------------------- Lado izquierdo: presentación ------------------------- */}
-        <section className="rep-presentacion" aria-labelledby="rep-presentacion-titulo">
-          <span className="rep-presentacion-etiqueta">
-            <ChartColumn size={15} strokeWidth={2.4} aria-hidden="true" />
-            ¿Qué es HuellaVerde?
-          </span>
-
-          <h1 id="rep-presentacion-titulo" className="rep-presentacion-titulo">
-            Una herramienta inteligente para un mundo{' '}
-            <span className="rep-degradado">sostenible.</span>
-          </h1>
-
-          <p className="rep-presentacion-desc">
-            Analiza tu consumo, identifica tus principales fuentes de impacto y recibe recomendaciones
-            personalizadas para reducir tu huella ambiental.
-          </p>
-
-          <div className="rep-presentacion-botones">
-            <button type="button" className="rep-boton rep-boton--primario" onClick={() => navigate('/ayuda')}>
-              Conocer más
-              <ArrowRight size={17} strokeWidth={2.4} aria-hidden="true" />
-            </button>
-            <button type="button" className="rep-boton rep-boton--vidrio" onClick={() => navigate('/guias')}>
-              <span className="rep-boton-play" aria-hidden="true">
-                <Play size={12} strokeWidth={2.6} fill="currentColor" />
-              </span>
-              Ver cómo funciona
-            </button>
+    <PlantillaVista titulo="HuellaVerde — Estadísticas de huella de carbono" className="est">
+      <div className="est-layout">
+        <header className="est-encabezado">
+          <div className="est-encabezado-texto">
+            <span className="est-etiqueta">
+              <ChartColumn size={15} strokeWidth={2.4} aria-hidden="true" />
+              Huella de carbono · Alcances 1, 2 y 3
+            </span>
+            <h1>Estadísticas de huella de carbono</h1>
+            <p>
+              Resultados calculados y guardados por la plataforma. Para cada periodo se usa su cálculo más
+              reciente.
+            </p>
           </div>
-        </section>
-
-        {/* ------------------------- Lado derecho: panel de cristal ----------------------- */}
-        <section className="rep-panel" aria-labelledby="rep-panel-titulo">
-          <span className="rep-panel-brillo" aria-hidden="true" />
-
-          <header className="rep-panel-cabecera">
-            <div className="rep-marca">
-              <span className="rep-marca-icono" aria-hidden="true">
-                <Leaf size={18} strokeWidth={2.4} />
-              </span>
-              <span className="rep-marca-nombre">
-                Huella<span>Verde</span>
-              </span>
-            </div>
-
-            <div className="rep-cabecera-estado">
-              <span className="rep-chip">
-                <Calendar size={13} strokeWidth={2.4} aria-hidden="true" />
-                Resumen anual
-              </span>
-              {periodos.length > 0 ? (
-                <span className="rep-chip rep-chip--ok">
-                  <Leaf size={13} strokeWidth={2.4} aria-hidden="true" />
-                  ¡Vas por buen camino!
-                </span>
-              ) : null}
-              <span className="rep-tendencia" aria-hidden="true">
-                <TrendingUp size={16} strokeWidth={2.4} />
-              </span>
-            </div>
-          </header>
-
-          <div className="rep-panel-titulo">
-            <h2 id="rep-panel-titulo">Tu impacto ambiental</h2>
-            <div className="vst-campo rep-selector">
-              <label htmlFor="rep-org">Organización</label>
-              <select
-                id="rep-org"
-                className="vst-select"
-                value={organizacionId}
-                onChange={(evento) => setOrganizacionId(evento.target.value)}
-              >
-                {organizaciones.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.nombre}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* ------------------------------ Tarjetas KPI ------------------------------ */}
-          <section className="rep-kpis" aria-label="Indicadores de impacto">
-            <article className="rep-kpi rep-kpi--carbono">
-              <span className="rep-kpi-icono" aria-hidden="true">
-                <Leaf size={22} strokeWidth={2.2} />
-              </span>
-              <h3 className="rep-kpi-titulo">Huella de carbono</h3>
-              <p className="rep-kpi-valor">
-                {cargando ? '…' : seleccionado ? formato(seleccionado.toneladasCo2e) : '—'}
-              </p>
-              <p className="rep-kpi-unidad">t CO₂ eq/año</p>
-              {chipCarbono}
-            </article>
-
-            {/* El API de resumen todavía no expone huella hídrica: sin datos reales no se
-                muestra ningún valor (solo el estado vacío). */}
-            <article className="rep-kpi rep-kpi--hidrico">
-              <span className="rep-kpi-icono" aria-hidden="true">
-                <Droplets size={22} strokeWidth={2.2} />
-              </span>
-              <h3 className="rep-kpi-titulo">Huella hídrica</h3>
-              <p className="rep-kpi-valor rep-kpi-valor--vacio">—</p>
-              <p className="rep-kpi-unidad">m³/año</p>
-              <span className="rep-kpi-chip rep-kpi-chip--info">
-                <Droplets size={13} strokeWidth={2.5} aria-hidden="true" />
-                Sin datos disponibles
-              </span>
-            </article>
-          </section>
-
-          {/* ------------------------------- Evolución ------------------------------- */}
-          <article className="rep-bloque rep-evolucion" aria-labelledby="rep-evolucion-titulo">
-            <header className="rep-bloque-cabecera">
-              <div>
-                <h3 id="rep-evolucion-titulo">Evolución</h3>
-                <p>Toneladas de CO2e de cada periodo calculado.</p>
-              </div>
-            </header>
-            {serie.length ? (
-              <GraficaEvolucion datos={serie} />
-            ) : (
-              <p className="rep-vacio">{cargando ? 'Cargando datos…' : 'Todavía no hay cálculos.'}</p>
-            )}
-          </article>
-
-          {/* --------------------------- Principales fuentes -------------------------- */}
-          <article className="rep-bloque rep-fuentes" aria-labelledby="rep-fuentes-titulo">
-            <header className="rep-bloque-cabecera rep-fuentes-cabecera">
-              <span className="rep-bloque-icono" aria-hidden="true">
-                <TreePine size={17} strokeWidth={2.2} />
-              </span>
-              <div>
-                <h3 id="rep-fuentes-titulo">Principales fuentes</h3>
-                <p>
-                  {seleccionado
-                    ? `${seleccionado.periodoNombre}: ${seleccionado.totalCo2e} ${seleccionado.unidadResultado}`
-                    : 'Sin cálculo para mostrar.'}
-                </p>
-              </div>
-            </header>
-
-            {fuentes.length ? (
-              <div className="rep-fuentes-cuerpo">
-                <GraficaDonut datos={fuentes} />
-                <ul className="rep-barras">
-                  {barras.map((fuente) => {
-                    const Icono = iconoFuente(fuente.nombre)
-                    const porcentaje = Math.round(fuente.porcentaje)
-                    return (
-                      <li
-                        key={`${organizacionId}-${periodoId}-${fuente.nombre}`}
-                        className="rep-barra-fila"
-                      >
-                        <span className="rep-barra-icono" aria-hidden="true">
-                          <Icono size={16} strokeWidth={2.2} />
-                        </span>
-                        <div className="rep-barra-cuerpo">
-                          <div className="rep-barra-meta">
-                            <span className="rep-barra-nombre">{fuente.nombre}</span>
-                            <span className="rep-barra-porcentaje">{porcentaje} %</span>
-                          </div>
-                          <div
-                            className="rep-barra-pista"
-                            role="img"
-                            aria-label={`${fuente.nombre}: ${porcentaje} por ciento`}
-                          >
-                            <span
-                              className="rep-barra-relleno"
-                              style={{ '--ancho': `${fuente.porcentaje}%` } as CSSProperties}
-                            />
-                          </div>
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
-            ) : (
-              <p className="rep-vacio">{cargando ? 'Cargando datos…' : 'Sin fuentes para mostrar.'}</p>
-            )}
-          </article>
-
-          {/* ------------------------- Descarga del informe PDF ------------------------ */}
-          <TarjetaInforme
-            activo={generado}
-            onGenerar={() => void descargar()}
-            controles={selectorPeriodo}
+          <AccionInformePdf
+            datos={datos}
+            opciones={opciones}
+            filtros={filtros}
+            actualizado={Boolean(datos) && filtrosDeDatos === filtros && !cargando}
           />
-        </section>
+        </header>
+
+        <FiltrosEstadisticas
+          organizaciones={organizaciones}
+          organizacionId={organizacionId}
+          onOrganizacion={elegirOrganizacion}
+          opciones={opciones}
+          filtros={filtros}
+          onCambiar={setFiltros}
+          deshabilitado={cargandoOpciones}
+        />
+
+        {error ? (
+          <p className="est-error" role="alert">
+            <AlertTriangle size={16} strokeWidth={2.4} aria-hidden="true" />
+            {error}
+          </p>
+        ) : null}
+
+        {cargandoOrganizaciones ? (
+          <p className="est-vacio" role="status">
+            Cargando organizaciones…
+          </p>
+        ) : (
+          <>
+            <IndicadoresCarbono datos={datos} cargando={cargando} />
+
+            <div className="est-rejilla est-rejilla--principal">
+              <GraficaEvolucionEmisiones puntos={evolucion} cargando={cargando} />
+              <GraficaDistribucionAlcances
+                alcances={porAlcance}
+                totalTCo2e={datos?.indicadores.totalTCo2e ?? null}
+                cargando={cargando}
+              />
+            </div>
+
+            <div className="est-rejilla">
+              <GraficaAlcancesPeriodo puntos={evolucion} alcances={porAlcance} cargando={cargando} />
+              <GraficaFuentes fuentes={datos?.porFuente ?? []} cargando={cargando} />
+            </div>
+
+            <div className="est-rejilla">
+              <GraficaActividadesOperativas actividades={datos?.porActividadOperativa ?? []} cargando={cargando} />
+              <GraficaCategoriasEmision categorias={datos?.porCategoriaEmision ?? []} cargando={cargando} />
+            </div>
+
+            <TablaResultados
+              filas={datos?.tabla ?? []}
+              trazabilidad={datos?.trazabilidad ?? []}
+              unidadBase={datos?.unidad.base ?? 'kg CO₂e'}
+              cargando={cargando}
+            />
+          </>
+        )}
       </div>
     </PlantillaVista>
   )
