@@ -29,6 +29,7 @@ import { HIJOS_CARBONO, hijoCarbonoActivo } from '../../Calculos/familiaCarbono'
 import type { HijoCarbono } from '../../Calculos/familiaCarbono'
 import { esAdminGeneral } from '../../../services/acceso'
 import { useClickOutside } from '../../../hooks/useClickOutside'
+import logoHuella from '../../../assets/images/logo-huella.png'
 import './SidebarInicio.css'
 
 interface EnlaceLateral {
@@ -142,13 +143,15 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
   return (
     <aside className={`ini-lateral ${abierto ? 'abierto' : ''}`} aria-label="Menú lateral">
       <div className="ini-lateral-top">
-        <NavLink to="/inicio" className="ini-lateral-marca" onClick={onCerrar}>
-          <span className="ini-lateral-hoja" aria-hidden="true">
-            <Leaf size={16} strokeWidth={2.4} />
-          </span>
+        <NavLink
+          to="/inicio"
+          className="ini-lateral-marca"
+          onClick={onCerrar}
+          aria-label="GEOVA, Gestión y Evaluación de la Huella de Carbono y Agua"
+        >
+          <img className="ini-lateral-marca-icono" src={logoHuella} alt="" aria-hidden="true" />
           <span className="ini-lateral-marca-texto">
-            <b>Huella</b>
-            <i>Verde</i>
+            <b>GEOVA</b>
           </span>
         </NavLink>
 

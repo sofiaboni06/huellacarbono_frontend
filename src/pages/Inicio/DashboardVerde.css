@@ -68,14 +68,10 @@ body:has(.hv-inicio) {
   gap: 10px;
 }
 
-.hv-inicio .ini-lateral-hoja {
+.hv-inicio .ini-lateral-marca-icono {
   width: 40px;
   height: 40px;
-  border-radius: 13px;
-  background: linear-gradient(180deg, var(--hv-vidrio) 0%, var(--hv-celeste) 100%);
-  border: 1px solid color-mix(in srgb, var(--hv-azul-agua) 28%, var(--hv-vidrio));
-  color: var(--hv-azul-intenso);
-  box-shadow: 0 8px 16px color-mix(in srgb, var(--hv-azul-agua) 22%, transparent);
+  object-fit: contain;
 }
 
 .hv-inicio .ini-lateral-marca-texto,

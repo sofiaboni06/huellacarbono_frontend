@@ -288,17 +288,6 @@
   outline-offset: -2px;
 }
 
-.ini-lateral-hoja {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: #1faf68;
-  color: #fff;
-}
-
 .ini-lateral-planta {
   display: flex;
   flex-direction: column;

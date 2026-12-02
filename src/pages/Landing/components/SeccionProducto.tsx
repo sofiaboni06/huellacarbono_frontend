@@ -8,7 +8,7 @@ export default function SeccionProducto() {
       <div className="ld-contenedor ld-producto__interno">
         <div className="ld-producto__copy" data-revelar>
           <p className="ld-kicker">
-            <i aria-hidden="true" /> ¿Qué es HuellaVerde?
+            <i aria-hidden="true" /> ¿Qué es GEOVA?
           </p>
           <h2 id="ld-producto-titulo">
             Una herramienta inteligente para un mundo sostenible

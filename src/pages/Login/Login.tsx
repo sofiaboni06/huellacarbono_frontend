@@ -1,13 +1,16 @@
 import { useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, Eye, EyeOff, Lock, Mail, Droplets, Leaf, BarChart3 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, Droplets, Leaf, BarChart3 } from 'lucide-react'
 import ReCAPTCHA from 'react-google-recaptcha'
+import { Link } from 'react-router-dom'
 import Modal from '../../components/common/Modal'
 import { api } from '../../services/api'
 import { guardarSesion } from '../../services/sesion'
-import fondoLogin from '../../assets/images/hero-tierra-fondo-hd.jpg'
+import fondoLogin from '../../assets/images/login-fondo-geova.png'
 import logoGeova from '../../assets/images/logo-huella.png'
+import logoSena from '../../assets/images/sena-logo.png'
+import logoFabrica from '../../assets/images/logo-fabrica-software.png'
 import '../../styles/variables.css'
 import './Login.css'
 
@@ -22,17 +25,6 @@ const CLAVE_USUARIO_RECORDADO = 'hv:usuario-recordado'
 // Variables de entorno del captcha
 const CAPTCHA_HABILITADO = import.meta.env.VITE_ENABLE_CAPTCHA === 'true'
 const CAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || ''
-
-function LogoGoogle() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-      <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z" />
-      <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z" />
-      <path fill="#FBBC05" d="M3.97 10.72A5.41 5.41 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.82.96 4.05l3.01-2.33z" />
-      <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z" />
-    </svg>
-  )
-}
 
 export default function Login() {
   const navigate = useNavigate()
@@ -115,7 +107,6 @@ export default function Login() {
             roles: { name: string }[]
             permissions?: string[]
             lastAccessAt: string | null
-            centro?: { nombre: string; regional?: { nombre: string } | null } | null
           }
         }
       }>('/auth/login', {
@@ -136,8 +127,6 @@ export default function Login() {
         rol: cuenta.roles[0]?.name ?? '',
         ultimoAcceso: cuenta.lastAccessAt ?? '',
         permisos: cuenta.permissions ?? [],
-        centroNombre: cuenta.centro?.nombre ?? '',
-        regionalNombre: cuenta.centro?.regional?.nombre ?? '',
       })
       navigate('/inicio')
     } catch (error) {
@@ -178,13 +167,13 @@ export default function Login() {
     setSolicitudEnviada(true)
   }
 
-  const iniciarConGoogle = () => {
-    setAviso('El inicio de sesión con Google todavía no está disponible.')
-  }
-
   return (
     <div className="ge-login">
       <img className="ge-login__bg" src={fondoLogin} alt="" />
+      <Link className="ge-login__back" to="/">
+        <ArrowLeft size={17} aria-hidden="true" />
+        <span>Volver al inicio</span>
+      </Link>
 
       <div className="ge-login__shell">
         {/* Left: Brand / Visual */}
@@ -237,9 +226,8 @@ export default function Login() {
         <section className="ge-auth" aria-label="Inicio de sesión">
           <div className="ge-card">
             <div className="ge-card__head">
-              <img className="ge-card__logo" src={logoGeova} alt="" aria-hidden="true" />
               <div>
-                <p className="ge-card__welcome">Bienvenido a GEOVA</p>
+                <p className="ge-card__welcome">Bienvenido</p>
                 <h2 className="ge-card__title">Inicia sesión</h2>
                 <p className="ge-card__subtitle">Accede a tu plataforma de gestión ambiental.</p>
               </div>
@@ -344,18 +332,14 @@ export default function Login() {
                 </p>
               )}
 
-              <div className="ge-sep" aria-hidden="true">
-                <span />
-                <i>o</i>
-                <span />
-              </div>
-
-              <button type="button" className="ge-btn ge-btn--google" onClick={iniciarConGoogle}>
-                <LogoGoogle /> Continuar con Google
-              </button>
             </form>
 
             <p className="ge-card__footnote">Protegido. Usa tus credenciales corporativas o de acceso asignadas.</p>
+          </div>
+          <div className="ge-auth__institucional" aria-label="Entidades institucionales">
+            <img src={logoSena} alt="SENA" />
+            <span aria-hidden="true" />
+            <img src={logoFabrica} alt="Fábrica de Software" />
           </div>
         </section>
       </div>
@@ -377,7 +361,7 @@ export default function Login() {
               correo a <strong>{correo.trim()}</strong>. Cuando el servicio esté disponible,
               recibirás el enlace para restablecer tu contraseña.
             </p>
-            <button type="button" className="ge-btn ge-btn--google" onClick={cerrarRecuperacion}>
+            <button type="button" className="ge-btn ge-btn--secondary" onClick={cerrarRecuperacion}>
               Entendido
             </button>
           </div>
