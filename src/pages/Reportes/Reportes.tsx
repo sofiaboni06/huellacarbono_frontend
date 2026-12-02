@@ -224,7 +224,7 @@ export default function Reportes() {
   return (
     <PlantillaVista titulo="HuellaVerde — Estadísticas de huella de carbono" className="est">
       <div className="est-layout">
-        <MarcoCarbono />
+        <MarcoCarbono>
         <header className="est-encabezado">
           <div className="est-encabezado-texto">
             <span className="est-etiqueta">
@@ -244,6 +244,7 @@ export default function Reportes() {
             actualizado={Boolean(datos) && filtrosDeDatos === filtros && !cargando}
           />
         </header>
+        </MarcoCarbono>
 
         <FiltrosEstadisticas
           organizaciones={organizaciones}

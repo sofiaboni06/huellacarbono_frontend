@@ -8,11 +8,11 @@
 }
 
 .page-header-texto h1 {
-  font-size: 30px;
+  font-size: clamp(28px, 2.4vw, 36px);
   font-weight: 700;
   color: var(--hv-ink);
-  letter-spacing: -0.4px;
-  line-height: 1.15;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
 .page-header-texto p {

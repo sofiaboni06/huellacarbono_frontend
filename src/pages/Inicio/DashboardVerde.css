@@ -33,13 +33,24 @@ body:has(.hv-inicio) {
 /* ------------------------------ Navbar ---------------------------------- */
 .hv-inicio .ini-lateral {
   width: var(--ini-side-w, 252px);
-  padding: 22px 16px 14px;
-  gap: 16px;
+  padding: 22px 14px 16px;
+  gap: 18px;
   overflow: hidden;
   color: var(--hv-noche);
-  background: linear-gradient(180deg, var(--hv-vidrio) 0%, var(--hv-blanco-azul) 58%, var(--hv-hielo) 100%);
+  background:
+    radial-gradient(
+      220px 160px at 18% -10px,
+      color-mix(in srgb, var(--hv-celeste-brillo) 78%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      260px 180px at 70% 108%,
+      color-mix(in srgb, var(--hv-celeste-brillo) 70%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(180deg, var(--hv-vidrio) 0%, var(--hv-blanco-azul) 46%, var(--hv-hielo) 100%);
   border-right: 1px solid color-mix(in srgb, var(--hv-gris-azul) 72%, var(--hv-vidrio));
-  box-shadow: 10px 0 32px color-mix(in srgb, var(--hv-noche) 6%, transparent);
+  box-shadow: 12px 0 28px color-mix(in srgb, var(--hv-noche) 7%, transparent);
 }
 
 .hv-inicio .ini-lateral-nav {
@@ -58,13 +69,13 @@ body:has(.hv-inicio) {
 }
 
 .hv-inicio .ini-lateral-hoja {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--hv-azul-agua) 16%, var(--hv-vidrio));
-  border: 1px solid color-mix(in srgb, var(--hv-azul-agua) 34%, var(--hv-vidrio));
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, var(--hv-vidrio) 0%, var(--hv-celeste) 100%);
+  border: 1px solid color-mix(in srgb, var(--hv-azul-agua) 28%, var(--hv-vidrio));
   color: var(--hv-azul-intenso);
-  box-shadow: none;
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--hv-azul-agua) 22%, transparent);
 }
 
 .hv-inicio .ini-lateral-marca-texto,
@@ -95,49 +106,78 @@ body:has(.hv-inicio) {
 }
 
 .hv-inicio .ini-lateral-lista {
-  gap: 6px;
+  gap: 4px;
+}
+
+.hv-inicio .ini-lateral-corte {
+  margin: 10px 12px 8px;
+  background: color-mix(in srgb, var(--hv-gris-azul) 85%, var(--hv-vidrio));
 }
 
 .hv-inicio .ini-lateral-enlace {
-  gap: 12px;
-  padding: 11px 14px;
+  gap: 10px;
+  padding: 7px 8px;
   border: 1px solid transparent;
   border-radius: 14px;
   background: transparent;
   color: var(--hv-texto-secundario);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 500;
   transition:
-    background-color 160ms var(--hv-ease-out),
-    border-color 160ms var(--hv-ease-out),
-    box-shadow 160ms var(--hv-ease-out),
-    color 160ms var(--hv-ease-out);
+    background-color 140ms var(--hv-ease-out),
+    border-color 140ms var(--hv-ease-out),
+    box-shadow 140ms var(--hv-ease-out),
+    color 140ms var(--hv-ease-out),
+    transform 140ms var(--hv-ease-out);
 }
 
-.hv-inicio .ini-lateral-enlace svg {
+.hv-inicio .ini-lateral-enlace > svg:not(.ini-lateral-flecha) {
+  width: 16px;
+  height: 16px;
+  padding: 6px;
+  box-sizing: content-box;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--hv-azul-agua) 14%, var(--hv-vidrio));
   color: var(--hv-azul-intenso);
+  transition:
+    background-color 140ms var(--hv-ease-out),
+    color 140ms var(--hv-ease-out);
 }
 
 .hv-inicio .ini-lateral-enlace:hover {
-  background: color-mix(in srgb, var(--hv-cristal) 72%, var(--hv-vidrio));
+  background: color-mix(in srgb, var(--hv-vidrio) 72%, transparent);
   color: var(--hv-noche);
 }
 
+.hv-inicio .ini-lateral-enlace:active {
+  transform: scale(0.98);
+}
+
 .hv-inicio .ini-lateral-enlace.activo {
-  background: linear-gradient(180deg, var(--hv-blue-2) 0%, var(--hv-blue) 100%);
-  border-color: transparent;
-  color: var(--hv-vidrio);
+  background: var(--hv-vidrio);
+  border-color: color-mix(in srgb, var(--hv-gris-azul) 70%, var(--hv-vidrio));
+  color: var(--hv-noche);
   font-weight: 650;
-  box-shadow: 0 8px 16px color-mix(in srgb, var(--hv-blue) 28%, transparent);
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--hv-blue) 16%, transparent);
+}
+
+.hv-inicio .ini-lateral-enlace.activo > svg:not(.ini-lateral-flecha) {
+  background: linear-gradient(180deg, var(--hv-blue-2) 0%, var(--hv-blue) 100%);
+  color: var(--hv-vidrio);
 }
 
 .hv-inicio .ini-lateral-flecha {
   color: var(--hv-texto-secundario);
 }
 
-.hv-inicio .ini-lateral-enlace.activo svg,
 .hv-inicio .ini-lateral-enlace.activo .ini-lateral-flecha {
-  color: var(--hv-vidrio);
+  color: var(--hv-azul-intenso);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hv-inicio .ini-lateral-enlace:active {
+    transform: none;
+  }
 }
 
 .hv-inicio .ini-lateral-enlace:focus-visible,
@@ -236,7 +276,7 @@ body:has(.hv-inicio) {
 .hv-inicio .ini-lateral-planta {
   min-height: 0;
   margin-top: auto;
-  margin-bottom: 64px;
+  margin-bottom: 0;
   overflow: visible;
   border: 0;
   border-radius: 0;
@@ -245,34 +285,40 @@ body:has(.hv-inicio) {
 }
 
 .hv-inicio .ini-lateral-lema {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--hv-carbono) 20%, var(--hv-vidrio)) 0%,
-    color-mix(in srgb, var(--hv-linea-carbono) 32%, var(--hv-vidrio)) 100%
-  );
-  border: 1px solid color-mix(in srgb, var(--hv-linea-carbono) 36%, var(--hv-vidrio));
-  box-shadow: 0 8px 16px color-mix(in srgb, var(--hv-linea-carbono) 14%, transparent);
+  background: linear-gradient(165deg, var(--hv-vidrio) 0%, var(--hv-celeste) 58%, var(--hv-celeste-brillo) 100%);
+  border: 1px solid color-mix(in srgb, var(--hv-gris-azul) 65%, var(--hv-vidrio));
+  box-shadow: 0 10px 20px color-mix(in srgb, var(--hv-blue) 10%, transparent);
+  transition:
+    border-color 140ms var(--hv-ease-out),
+    box-shadow 140ms var(--hv-ease-out),
+    transform 140ms var(--hv-ease-out);
+}
+
+.hv-inicio .ini-lateral-lema-hoja {
+  background: linear-gradient(180deg, var(--hv-blue-2) 0%, var(--hv-blue) 100%);
+  color: var(--hv-vidrio);
 }
 
 .hv-inicio .ini-lateral-lema strong {
-  color: var(--hv-green-800);
+  color: var(--hv-noche);
 }
 
-.hv-inicio .ini-lateral-lema span {
-  color: var(--hv-green-700);
+.hv-inicio .ini-lateral-lema > span:not(.ini-lateral-lema-hoja) {
+  color: var(--hv-azul-intenso);
 }
 
 .hv-inicio .ini-lateral-lema:hover {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--hv-carbono) 30%, var(--hv-vidrio)) 0%,
-    color-mix(in srgb, var(--hv-linea-carbono) 42%, var(--hv-vidrio)) 100%
-  );
-  border-color: color-mix(in srgb, var(--hv-linea-carbono) 48%, var(--hv-vidrio));
+  background: var(--hv-vidrio);
+  border-color: color-mix(in srgb, var(--hv-azul-agua) 40%, var(--hv-vidrio));
+  box-shadow: 0 12px 22px color-mix(in srgb, var(--hv-blue) 16%, transparent);
+}
+
+.hv-inicio a.ini-lateral-lema:active {
+  transform: scale(0.98);
 }
 
 .hv-inicio .ini-lateral-lema:focus-visible {
-  outline-color: var(--hv-linea-carbono);
+  outline-color: var(--hv-blue);
 }
 
 .hv-inicio .ini-lateral-planta img {
@@ -331,18 +377,53 @@ body:has(.hv-inicio) {
     );
 }
 
-.hv-inicio:not(.hv-vista) .ini-zona::before {
-  content: "";
+.hv-inicio .ini-zona::before {
+  content: none;
+}
+
+.hv-inicio .hv-circuito {
   position: absolute;
   top: 0;
   right: 0;
   z-index: 0;
-  width: min(680px, 52%);
-  height: 268px;
+  width: min(1100px, 78%);
+  height: 520px;
   pointer-events: none;
-  background: var(--ini-header) 42% center / cover no-repeat;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, #000 16%),
+    linear-gradient(#000 62%, transparent 100%);
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #000 16%),
+    linear-gradient(#000 62%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.hv-inicio .hv-circuito-trazo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hv-inicio .hv-marca-fabrica {
+  display: block;
+  flex: 0 0 auto;
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+  /* El archivo trae el wordmark en blanco: sobre la barra clara desaparece. */
+  filter: brightness(0);
+}
+
+@media (max-width: 760px) {
+  .hv-inicio .hv-marca-fabrica {
+    height: 32px;
+  }
+
+  .hv-inicio .hv-circuito {
+    width: 100%;
+    height: 240px;
+  }
 }
 
 .hv-inicio .ini-zona,
@@ -676,13 +757,24 @@ body:has(.hv-inicio) {
   z-index: 2;
   margin: 0;
   max-width: 230px;
-  color: var(--hv-vidrio);
+  color: var(--hv-noche);
   font-size: clamp(18px, 1.5vw, 22px);
   font-weight: 650;
   line-height: 1.25;
   letter-spacing: -0.03em;
   text-align: right;
-  text-shadow: 0 2px 14px color-mix(in srgb, var(--hv-noche) 45%, transparent);
+  text-shadow: none;
+}
+
+.hv-inicio .ini-cita-clara__linea {
+  color: var(--hv-noche);
+  text-shadow: none;
+}
+
+.hv-inicio .ini-cita-clara__linea--destacada {
+  background: none;
+  color: var(--hv-azul-intenso);
+  -webkit-text-fill-color: currentColor;
 }
 
 /* ------------------------------ Vidrio ---------------------------------- */

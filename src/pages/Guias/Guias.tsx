@@ -28,11 +28,12 @@ export default function Guias() {
 
   return (
     <PlantillaVista titulo="HuellaVerde — Guías" className="gui">
-      <MarcoCarbono />
-      <PageHeader
-        titulo="Guías de cálculo"
-        subtitulo="Material del product owner y el cruce con el proceso que ya recorre la calculadora de huella de carbono."
-      />
+      <MarcoCarbono>
+        <PageHeader
+          titulo="Guías de cálculo"
+          subtitulo="Material del product owner y el cruce con el proceso que ya recorre la calculadora de huella de carbono."
+        />
+      </MarcoCarbono>
 
       <p className="gui-aviso">
         Vista provisional de revisión. Sirve para comprobar, de acuerdo con las guías, que el

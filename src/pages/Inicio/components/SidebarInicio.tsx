@@ -258,6 +258,8 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
           </li>
           ) : null}
 
+          <li className="ini-lateral-corte" aria-hidden="true" />
+
           <li>
             <NavLink
               to="/configuracion"
@@ -329,11 +331,17 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
       <div className="ini-lateral-planta">
         {verCalculo ? (
           <Link to="/calculos?tipo=carbono" className="ini-lateral-lema" onClick={onCerrar}>
+            <span className="ini-lateral-lema-hoja" aria-hidden="true">
+              <Leaf size={15} strokeWidth={2.2} />
+            </span>
             <strong>Pequeñas acciones, grandes cambios.</strong>
             <span>Cuidemos el planeta →</span>
           </Link>
         ) : (
           <div className="ini-lateral-lema">
+            <span className="ini-lateral-lema-hoja" aria-hidden="true">
+              <Leaf size={15} strokeWidth={2.2} />
+            </span>
             <strong>Pequeñas acciones, grandes cambios.</strong>
             <span>Cuidemos el planeta</span>
           </div>

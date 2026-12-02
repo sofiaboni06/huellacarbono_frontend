@@ -8,6 +8,7 @@ import { useClickOutside } from '../../../hooks/useClickOutside'
 import MenuNotificaciones from './MenuNotificaciones'
 import MenuPerfil from './MenuPerfil'
 import fotoPerfil from '../../../assets/images/profile.png'
+import logoFabrica from '../../../assets/images/logo-fabrica.png'
 import './BarraSuperior.css'
 
 interface SeccionBuscable {
@@ -149,6 +150,8 @@ export default function BarraSuperior({
       >
         <MenuIcon size={21} strokeWidth={2.2} aria-hidden="true" />
       </button>
+
+      <img className="hv-marca-fabrica" src={logoFabrica} alt="Fábrica de Software" />
 
       <div className="ini-busca" ref={refBuscador}>
         <Search className="ini-busca-icono" size={16} strokeWidth={2.2} aria-hidden="true" />

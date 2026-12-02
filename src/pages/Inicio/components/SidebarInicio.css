@@ -100,6 +100,13 @@
   list-style: none;
 }
 
+.ini-lateral-corte {
+  height: 1px;
+  margin: 8px 8px 6px;
+  background: rgba(148, 166, 196, 0.22);
+  pointer-events: none;
+}
+
 .ini-lateral-enlace {
   display: flex;
   align-items: center;
@@ -302,15 +309,33 @@
 }
 
 .ini-lateral-lema {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  row-gap: 2px;
+  align-items: center;
   width: 100%;
   padding: 10px 12px 11px;
   border-radius: 14px;
   background: linear-gradient(180deg, #14956a 0%, #0c6b4e 100%);
   color: #fff;
   box-shadow: 0 10px 18px rgba(0, 0, 0, 0.28);
+}
+
+.ini-lateral-lema-hoja {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.ini-lateral-lema strong,
+.ini-lateral-lema > span:not(.ini-lateral-lema-hoja) {
+  grid-column: 2;
 }
 
 .ini-lateral-lema strong {

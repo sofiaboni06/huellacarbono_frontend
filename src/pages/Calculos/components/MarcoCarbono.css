@@ -1,8 +1,8 @@
 .cal-familia {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 16px;
+  gap: 14px;
+  margin-bottom: 4px;
 }
 
 .cal-familia-ruta {
@@ -29,6 +29,9 @@
 }
 
 .cal-familia-hijo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 8px 14px;
   border: 1px solid rgba(15, 42, 68, 0.12);
   border-radius: 999px;
@@ -36,6 +39,7 @@
   color: var(--hv-ink);
   font-size: 13.5px;
   font-weight: 600;
+  box-shadow: 0 6px 14px rgba(7, 27, 43, 0.05);
 }
 
 .cal-familia-hijo:hover {
@@ -45,8 +49,9 @@
 
 .cal-familia-hijo.activo {
   border-color: transparent;
-  background: linear-gradient(180deg, #1677f2 0%, #1060cf 100%);
+  background: linear-gradient(180deg, #258fef 0%, #1677f2 100%);
   color: #fff;
+  box-shadow: 0 8px 16px rgba(22, 119, 242, 0.28);
 }
 
 .cal-familia-hijo:focus-visible {

@@ -364,19 +364,20 @@ export default function DatosActividad() {
 
   return (
     <PlantillaVista titulo="Datos de actividad" className="gst gst-datos">
-      <MarcoCarbono />
-      <PageHeader
-        titulo="Datos de actividad"
-        subtitulo="Registra las cantidades de actividad reportadas en cada documento."
-        acciones={
-          puedeCrear ? (
-            <Button onClick={abrirAlta} disabled={!proyecto}>
-              <Plus size={16} />
-              Nuevo dato de actividad
-            </Button>
-          ) : undefined
-        }
-      />
+      <MarcoCarbono>
+        <PageHeader
+          titulo="Datos de actividad"
+          subtitulo="Registra las cantidades de actividad reportadas en cada documento."
+          acciones={
+            puedeCrear ? (
+              <Button onClick={abrirAlta} disabled={!proyecto}>
+                <Plus size={16} />
+                Nuevo dato de actividad
+              </Button>
+            ) : undefined
+          }
+        />
+      </MarcoCarbono>
 
       <section className="vst-tarjeta gst-barra" aria-label="Búsqueda y filtros de datos de actividad">
         <div className="gst-buscador">

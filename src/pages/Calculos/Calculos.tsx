@@ -40,8 +40,9 @@ export default function Calculos() {
   return (
     <PlantillaVista titulo={`HuellaVerde — ${encabezado.titulo}`} className="cal">
       <div className="cal-panel">
-        <PageHeader titulo={encabezado.titulo} subtitulo={encabezado.subtitulo} />
-        {vista === 'hidrica' ? null : <MarcoCarbono />}
+        <MarcoCarbono>
+          <PageHeader titulo={encabezado.titulo} subtitulo={encabezado.subtitulo} />
+        </MarcoCarbono>
 
         {vista === 'historial' ? (
           <HistorialCalculos />
