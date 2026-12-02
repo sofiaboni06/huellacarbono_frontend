@@ -8,8 +8,7 @@ import {
   obtenerCalculoCarbono,
   obtenerInformeCarbono,
 } from '../../../services/calculosService'
-import { crearPdf, descargarArchivo } from '../../../utils/generarPdf'
-import { lineasInforme } from '../../../utils/informeCarbono'
+import { crearInformePdf, descargarArchivo } from '../../../utils/generarPdf'
 import type { CalculoCarbono } from '../../../services/calculosService'
 import ConsolidacionHuella, { TablaTrazabilidad } from './ConsolidacionHuella'
 import './HistorialCalculos.css'
@@ -152,11 +151,8 @@ export default function HistorialCalculos() {
                 className="cal-btn-compacto"
                 onClick={() => {
                   void obtenerInformeCarbono(detalle.id)
-                    .then((informe) => {
-                      const blob = crearPdf(
-                        lineasInforme(informe),
-                        'HuellaVerde · Informe de huella de carbono.',
-                      )
+                    .then(async (informe) => {
+                      const blob = await crearInformePdf(informe)
                       descargarArchivo(`informe-carbono-${detalle.id}.pdf`, blob)
                       avisar('Informe PDF descargado.')
                     })

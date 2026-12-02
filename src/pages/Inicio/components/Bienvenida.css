@@ -32,6 +32,61 @@
   line-height: 1.45;
 }
 
+.ini-bienvenida-badge {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 8px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #12965f 12%, white);
+  color: #12965f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ini-bienvenida-sede {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ini-bienvenida-sede-item {
+  display: inline-grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 11px;
+  border: 1px solid rgba(16, 45, 73, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78);
+  color: #102d49;
+}
+
+.ini-bienvenida-sede-item svg {
+  color: #1677f2;
+}
+
+.ini-bienvenida-sede-item span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.ini-bienvenida-sede-item small {
+  color: #6a8299;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.ini-bienvenida-sede-item strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
 @media (max-width: 560px) {
   .ini-bienvenida {
     flex-direction: column;

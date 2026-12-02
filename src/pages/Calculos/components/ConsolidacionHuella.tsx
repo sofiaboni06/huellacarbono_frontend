@@ -1,6 +1,8 @@
-import { AlertTriangle, CheckCircle2, Leaf } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, FileText, Leaf } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { ErrorApi } from '../../../services/api'
 import type { LineaCalculo, ResumenConsolidacion } from '../../../services/calculosService'
+import { descargarSoportePapel } from '../../../services/papelesService'
 import { listarUnidades } from '../../../services/unidadesMedidaService'
 
 /** Etiquetas de la clasificación de datos no calculados (backend: consolidacion.ts). */
@@ -244,6 +246,7 @@ export default function ConsolidacionHuella({ resumen }: { resumen: ResumenConso
 /** Trazabilidad por línea guardada: dato, método, factor, gas, base GWP y CO2e. */
 export function TablaTrazabilidad({ lineas }: { lineas: LineaCalculo[] }) {
   const [simbolosUnidad, setSimbolosUnidad] = useState<Map<string, string>>(new Map())
+  const [errorSoporte, setErrorSoporte] = useState('')
 
   useEffect(() => {
     let activa = true
@@ -262,11 +265,17 @@ export function TablaTrazabilidad({ lineas }: { lineas: LineaCalculo[] }) {
 
   return (
     <div className="cal-tabla-envoltura cal-historial-tabla-envoltura">
+      {errorSoporte ? (
+        <p className="cal-ayuda cal-celda-detalle--alerta" role="status">
+          {errorSoporte}
+        </p>
+      ) : null}
       <table className="cal-historial-tabla">
         <thead>
           <tr>
             <th>Alcance</th>
             <th>Fuente</th>
+            <th>Soporte</th>
             <th>Cantidad original</th>
             <th>Cantidad convertida con el factor aplicado</th>
             <th>Método</th>
@@ -287,6 +296,30 @@ export function TablaTrazabilidad({ lineas }: { lineas: LineaCalculo[] }) {
                   {linea.actividadNombre}
                   {linea.procesoNombre ? ` · ${linea.procesoNombre}` : ''}
                 </span>
+              </td>
+              <td>
+                {linea.documentoSoporte || linea.soporteNombre || '—'}
+                {linea.soporteDisponible && linea.datoActividadId ? (
+                  <button
+                    type="button"
+                    className="cal-soporte-enlace"
+                    onClick={() => {
+                      setErrorSoporte('')
+                      void descargarSoportePapel(linea.datoActividadId, linea.soporteNombre || undefined).catch(
+                        (error) => {
+                          setErrorSoporte(
+                            error instanceof ErrorApi
+                              ? error.message
+                              : 'No se pudo abrir el PDF de soporte',
+                          )
+                        },
+                      )
+                    }}
+                  >
+                    <FileText size={13} aria-hidden="true" />
+                    Ver factura
+                  </button>
+                ) : null}
               </td>
               <td className="cal-num">
                 {linea.cantidadOriginal || '—'}{' '}

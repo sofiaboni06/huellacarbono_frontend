@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, CheckCircle2, FileText, Info, Plus, Trash2 } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, FileText, Info, Plus, Trash2, Upload } from 'lucide-react'
 import Button from '../../../components/common/Button'
 import { useAviso } from '../../../components/layout/PlantillaVista'
 import { ErrorApi } from '../../../services/api'
@@ -11,9 +11,11 @@ import type { CalculoCarbono as ResultadoCalculo } from '../../../services/calcu
 import {
   conversionPersistida,
   crearPapel,
+  descargarSoportePapel,
   listarPapeles,
   opcionesPapel,
   rechazarPapel,
+  subirSoportePapel,
 } from '../../../services/papelesService'
 import type {
   EstadoMetodologico,
@@ -211,6 +213,8 @@ export default function PapelesCarbono({
   const [valorFactorPropio, setValorFactorPropio] = useState('')
   const [errorGuardar, setErrorGuardar] = useState('')
   const [guardando, setGuardando] = useState(false)
+  /** PDF de factura/soporte pendiente de subir al guardar el papel. */
+  const [archivoSoporte, setArchivoSoporte] = useState<File | null>(null)
   const [cargandoLista, setCargandoLista] = useState(true)
   const [factores, setFactores] = useState<EstadoFactores>({ tipo: 'sin-version' })
   const [coberturaFuente, setCoberturaFuente] = useState<CoberturaFuenteFecha | null>(null)
@@ -771,7 +775,7 @@ export default function PapelesCarbono({
     }
     setGuardando(true)
     try {
-      await crearPapel({
+      const creado = await crearPapel({
         actividadId: formulario.actividadId,
         periodoId,
         fuenteEmisionId: formulario.fuenteId,
@@ -781,12 +785,16 @@ export default function PapelesCarbono({
         unidadId: unidadParaGuardar,
         cantidad: formulario.cantidad,
         fechaDato: formulario.fechaDato,
-        fuenteDato: formulario.documento,
+        fuenteDato: formulario.documento || archivoSoporte?.name || '',
         observacion: formulario.observacion,
         parametrosCalculo: armarParametros(),
       })
+      if (archivoSoporte) {
+        await subirSoportePapel(creado.id, archivoSoporte)
+      }
       // Se conservan alcance y actividad para cargar varias facturas seguidas.
       setUnidadManual(false)
+      setArchivoSoporte(null)
       setFormulario((actual) => ({
         ...VACIO,
         alcanceId: actual.alcanceId,
@@ -1272,11 +1280,11 @@ export default function PapelesCarbono({
 
             </div>
 
-            <details className="cal-pliegue">
+            <details className="cal-pliegue" open={Boolean(archivoSoporte)}>
               <summary>Soporte y observación</summary>
               <div className="cal-carbono-campos cal-carbono-campos--dos">
                 <div className="vst-campo">
-                  <label htmlFor="papel-documento">Documento (opcional)</label>
+                  <label htmlFor="papel-documento">Nombre del documento (opcional)</label>
                   <input
                     id="papel-documento"
                     className="vst-input"
@@ -1296,6 +1304,45 @@ export default function PapelesCarbono({
                     onChange={(evento) => cambiar('observacion', evento.target.value)}
                     placeholder="Ej. Lectura del medidor principal"
                   />
+                </div>
+                <div className="vst-campo cal-campo-ancho">
+                  <label htmlFor="papel-soporte-pdf">Factura o soporte en PDF (opcional)</label>
+                  <label className="cal-soporte-archivo" htmlFor="papel-soporte-pdf">
+                    <Upload size={16} aria-hidden="true" />
+                    <span>
+                      {archivoSoporte
+                        ? archivoSoporte.name
+                        : 'Elegir PDF (factura de energía, bitácora, etc.)'}
+                    </span>
+                    <input
+                      id="papel-soporte-pdf"
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      onChange={(evento) => {
+                        const archivo = evento.target.files?.[0] ?? null
+                        if (archivo && archivo.type && archivo.type !== 'application/pdf') {
+                          setErrorGuardar('Solo se admiten archivos PDF')
+                          setArchivoSoporte(null)
+                          evento.target.value = ''
+                          return
+                        }
+                        setErrorGuardar('')
+                        setArchivoSoporte(archivo)
+                        if (archivo && !formulario.documento.trim()) {
+                          cambiar('documento', archivo.name.replace(/\.pdf$/i, ''))
+                        }
+                      }}
+                    />
+                  </label>
+                  {archivoSoporte ? (
+                    <button
+                      type="button"
+                      className="cal-soporte-quitar"
+                      onClick={() => setArchivoSoporte(null)}
+                    >
+                      Quitar archivo
+                    </button>
+                  ) : null}
                 </div>
               </div>
             </details>
@@ -1957,8 +2004,26 @@ export default function PapelesCarbono({
                       {papel.procesoNombre ? <span className="cal-celda-detalle">{papel.procesoNombre}</span> : null}
                     </td>
                     <td>
-                      {papel.fuenteDato || '—'}
+                      {papel.fuenteDato || papel.soporte?.nombre || '—'}
                       {papel.fechaDato ? <span className="cal-celda-detalle">{papel.fechaDato}</span> : null}
+                      {papel.soporte ? (
+                        <button
+                          type="button"
+                          className="cal-soporte-enlace"
+                          onClick={() => {
+                            void descargarSoportePapel(papel.id, papel.soporte?.nombre).catch((error) => {
+                              avisar(
+                                error instanceof ErrorApi
+                                  ? error.message
+                                  : 'No se pudo descargar el PDF de soporte',
+                              )
+                            })
+                          }}
+                        >
+                          <FileText size={13} aria-hidden="true" />
+                          Ver PDF
+                        </button>
+                      ) : null}
                     </td>
                     <td>
                       <span className={`cal-estado ${badge.clase}`}>{badge.texto}</span>

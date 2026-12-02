@@ -5,6 +5,8 @@ import { Car, Droplets, Factory, LayoutGrid, Leaf, Lightbulb, Trash2, Trees, Zap
 import type { LucideIcon } from 'lucide-react'
 import { usePerfil } from '../../context/PerfilContext'
 import Bienvenida from './components/Bienvenida'
+import PanelAcceso from './components/PanelAcceso'
+import './components/PanelAcceso.css'
 import TarjetaIndicador from './components/TarjetaIndicador'
 import PanelEvolucion from './components/PanelEvolucion'
 import PanelDistribucion from './components/PanelDistribucion'
@@ -124,8 +126,6 @@ function InicioContenido() {
   const { puede, permisosListos, rol } = usePerfil()
   const veCalculo = permisosListos && puede('calculo_carbono.ver')
   const entraCalculadora = veCalculo && rol !== 'ADMINISTRADOR'
-  const esGeneral = permisosListos && puede('centro.ver')
-  const administraCentro = permisosListos && puede('usuario.ver')
   const [aviso, setAviso] = useState('')
   const [organizaciones, setOrganizaciones] = useState<Organizacion[]>([])
   const [organizacionId, setOrganizacionId] = useState('')
@@ -263,127 +263,125 @@ function InicioContenido() {
     },
   ]
 
+  if (!permisosListos) {
+    return <div className="ini-portada-carga" aria-busy="true" aria-label="Cargando tu espacio" />
+  }
+
+  if (!veCalculo) {
+    return (
+      <>
+        <PanelAcceso />
+        {aviso ? (
+          <div className="ini-aviso" role="status" aria-live="polite">
+            {aviso}
+          </div>
+        ) : null}
+      </>
+    )
+  }
+
   return (
     <>
-          <div className="ini-hero">
-            <div className="ini-hero-texto">
-            <Bienvenida
-              organizaciones={organizaciones.map((item) => ({ id: item.id, nombre: item.nombre }))}
-              periodos={(resumen?.periodos ?? []).map((item) => ({ id: item.id, nombre: item.periodoNombre }))}
-              organizacionId={organizacionId}
-              periodoId={periodoId}
-              onOrganizacion={setOrganizacionId}
-              onPeriodo={setPeriodoId}
-            />
-            </div>
-            <p className="ini-cita-clara">
-              <span className="ini-cita-clara__linea">
-                Un planeta más verde,
-              </span>
-              <span className="ini-cita-clara__linea ini-cita-clara__linea--destacada">
-                está en tus manos
-              </span>
-            </p>
-          </div>
+      <div className="ini-hero">
+        <div className="ini-hero-texto">
+          <Bienvenida
+            organizaciones={organizaciones.map((item) => ({ id: item.id, nombre: item.nombre }))}
+            periodos={(resumen?.periodos ?? []).map((item) => ({ id: item.id, nombre: item.periodoNombre }))}
+            organizacionId={organizacionId}
+            periodoId={periodoId}
+            onOrganizacion={setOrganizacionId}
+            onPeriodo={setPeriodoId}
+          />
+        </div>
+        <p className="ini-cita-clara">
+          <span className="ini-cita-clara__linea">Un planeta más verde,</span>
+          <span className="ini-cita-clara__linea ini-cita-clara__linea--destacada">está en tus manos</span>
+        </p>
+      </div>
 
-          {veCalculo ? (
-          <>
-          <section className="ini-rejilla ini-rejilla--indicadores" aria-label="Indicadores principales">
-            {indicadores.map((item) => (
-              <TarjetaIndicador key={item.id} {...item} />
-            ))}
-          </section>
+      <section className="ini-rejilla ini-rejilla--indicadores" aria-label="Indicadores principales">
+        {indicadores.map((item) => (
+          <TarjetaIndicador key={item.id} {...item} />
+        ))}
+      </section>
 
-          <section className="ini-rejilla ini-rejilla--graficas" aria-label="Gráficas del dashboard">
-            <PanelEvolucion datos={puntosEvolucion(resumen?.periodos ?? [])} />
-            <PanelDistribucion
-              datos={fuentes}
-              total={formato(seleccionado?.toneladasCo2e || '0')}
-              unidad="t CO₂ eq/año"
-              nota={nota}
-            />
-          </section>
+      <section className="ini-rejilla ini-rejilla--graficas" aria-label="Gráficas del dashboard">
+        <PanelEvolucion datos={puntosEvolucion(resumen?.periodos ?? [])} />
+        <PanelDistribucion
+          datos={fuentes}
+          total={formato(seleccionado?.toneladasCo2e || '0')}
+          unidad="t CO₂ eq/año"
+          nota={nota}
+        />
+      </section>
 
-          <section className="ini-rejilla ini-rejilla--base" aria-label="Detalle y recomendaciones">
-            <article className="ini-tarjeta ini-detalle">
-              <h2>
-                <LayoutGrid size={16} strokeWidth={2.3} aria-hidden="true" />
-                Detalles por categoría
-              </h2>
-              {fuentes.length ? (
-                <div className="ini-detalle-tabla">
-                  <div className="ini-detalle-fila ini-detalle-fila--cabeza">
-                    <span>Categoría</span>
-                    <span>Consumo</span>
-                    <span>Factor</span>
-                    <span>Total</span>
-                    <span>%</span>
-                  </div>
-                  {fuentes.map((fuente) => {
-                    const { Icono, color } = estiloFuente(fuente.nombre)
-                    const extra = detalleFuente.find((item) => item.nombre === fuente.nombre)
-                    return (
-                      <div className="ini-detalle-fila" key={fuente.nombre}>
-                        <span className="ini-detalle-nombre">
-                          <Icono size={16} strokeWidth={2.2} style={{ color }} aria-hidden="true" />
-                          {fuente.nombre}
-                        </span>
-                        <span>{extra?.consumo || '—'}</span>
-                        <span>{extra?.factor || '—'}</span>
-                        <span>{formato(Number(fuente.total) / 1000, 2)} t CO₂e</span>
-                        <span className="ini-detalle-pct">
-                          <i>
-                            <b style={{ width: `${Math.min(fuente.valor, 100)}%`, background: fuente.color }} />
-                          </i>
-                          <b>{fuente.valor}%</b>
-                        </span>
-                      </div>
-                    )
-                  })}
-                </div>
-              ) : (
-                <p className="ini-panel-vacio">Todavía no hay fuentes para este periodo.</p>
-              )}
-            </article>
-
-            <article className="ini-tarjeta ini-recomendacion">
-              <header>
-                <h2>
-                  <Lightbulb size={17} strokeWidth={2.3} aria-hidden="true" />
-                  Recomendaciones
-                </h2>
-                {entraCalculadora ? <Link to="/calculos">Ver más →</Link> : null}
-              </header>
-              <div className="ini-recomendacion-cuerpo">
-                <img src={headerBanner} alt="" />
-                <div className="ini-recomendacion-texto">
-                  <h3>{accion?.estrategia || 'Reduce tu consumo eléctrico'}</h3>
-                  <p>
-                    {accion?.indicador ||
-                      'Apaga los dispositivos cuando no los uses y opta por energías renovables.'}
-                  </p>
-                  {entraCalculadora ? (
-                    <Link className="ini-recomendacion-boton" to="/calculos">
-                      Saber más →
-                    </Link>
-                  ) : null}
-                </div>
+      <section className="ini-rejilla ini-rejilla--base" aria-label="Detalle y recomendaciones">
+        <article className="ini-tarjeta ini-detalle">
+          <h2>
+            <LayoutGrid size={16} strokeWidth={2.3} aria-hidden="true" />
+            Detalles por categoría
+          </h2>
+          {fuentes.length ? (
+            <div className="ini-detalle-tabla">
+              <div className="ini-detalle-fila ini-detalle-fila--cabeza">
+                <span>Categoría</span>
+                <span>Consumo</span>
+                <span>Factor</span>
+                <span>Total</span>
+                <span>%</span>
               </div>
-            </article>
-          </section>
-          </>
-          ) : permisosListos ? (
-          <section className="ini-tarjeta" aria-label="Acceso según el perfil">
-            <h2>La calculadora no está en tu perfil</h2>
-            <p className="ini-panel-vacio">
-              {esGeneral
-                ? 'Crea un administrador para cada centro. Esa persona arma los perfiles de su centro y decide quién puede calcular. La calculadora solo aparece con el permiso de cálculo.'
-                : administraCentro
-                  ? 'En Gestión creas los perfiles de tu centro, marcas los permisos y se los asignas a los analistas. La calculadora y el informe solo aparecen si el perfil tiene el permiso de cálculo.'
-                  : 'Quien administra tu centro tiene que marcar Consultar o Crear en Cálculo de carbono. Hasta entonces no ves la calculadora ni este resumen.'}
-            </p>
-          </section>
-          ) : null}
+              {fuentes.map((fuente) => {
+                const { Icono, color } = estiloFuente(fuente.nombre)
+                const extra = detalleFuente.find((item) => item.nombre === fuente.nombre)
+                return (
+                  <div className="ini-detalle-fila" key={fuente.nombre}>
+                    <span className="ini-detalle-nombre">
+                      <Icono size={16} strokeWidth={2.2} style={{ color }} aria-hidden="true" />
+                      {fuente.nombre}
+                    </span>
+                    <span>{extra?.consumo || '—'}</span>
+                    <span>{extra?.factor || '—'}</span>
+                    <span>{formato(Number(fuente.total) / 1000, 2)} t CO₂e</span>
+                    <span className="ini-detalle-pct">
+                      <i>
+                        <b style={{ width: `${Math.min(fuente.valor, 100)}%`, background: fuente.color }} />
+                      </i>
+                      <b>{fuente.valor}%</b>
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          ) : (
+            <p className="ini-panel-vacio">Todavía no hay fuentes para este periodo.</p>
+          )}
+        </article>
+
+        <article className="ini-tarjeta ini-recomendacion">
+          <header>
+            <h2>
+              <Lightbulb size={17} strokeWidth={2.3} aria-hidden="true" />
+              Recomendaciones
+            </h2>
+            {entraCalculadora ? <Link to="/calculos">Ver más →</Link> : null}
+          </header>
+          <div className="ini-recomendacion-cuerpo">
+            <img src={headerBanner} alt="" />
+            <div className="ini-recomendacion-texto">
+              <h3>{accion?.estrategia || 'Reduce tu consumo eléctrico'}</h3>
+              <p>
+                {accion?.indicador ||
+                  'Apaga los dispositivos cuando no los uses y opta por energías renovables.'}
+              </p>
+              {entraCalculadora ? (
+                <Link className="ini-recomendacion-boton" to="/calculos">
+                  Saber más →
+                </Link>
+              ) : null}
+            </div>
+          </div>
+        </article>
+      </section>
 
       {aviso ? (
         <div className="ini-aviso" role="status" aria-live="polite">

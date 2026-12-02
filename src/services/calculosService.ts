@@ -62,6 +62,10 @@ export interface LineaCalculo {
   metodologia: string
   factorAnioAplicacion: string
   factorOrigen: string
+  /** Factura/PDF adjunto al papel de origen. */
+  soporteNombre: string
+  soporteDisponible: boolean
+  documentoSoporte: string
 }
 
 /** Consolidación persistida por el backend en cada cálculo (motor 2.2.0+). */
@@ -321,6 +325,9 @@ interface LineaApi {
   metodologia?: string | null
   factorAnioAplicacion?: number | string | null
   factorOrigen?: string | null
+  soporteNombre?: string | null
+  soporteDisponible?: boolean | null
+  documentoSoporte?: string | null
 }
 
 interface OmitidaApi {
@@ -406,6 +413,9 @@ function aCalculo(item: CalculoApi): CalculoCarbono {
       gasEspecifico: linea.gasEspecifico ?? '',
       cantidadEmision: linea.cantidadEmision ?? '',
       cantidadConvertida: linea.cantidadConvertida ?? '',
+      soporteNombre: linea.soporteNombre ?? '',
+      soporteDisponible: Boolean(linea.soporteDisponible),
+      documentoSoporte: linea.documentoSoporte ?? '',
       valorGwp: linea.valorGwp ?? '',
       gwpVersion: linea.gwpVersion ?? '',
       baseFactor: linea.baseFactor ?? '',

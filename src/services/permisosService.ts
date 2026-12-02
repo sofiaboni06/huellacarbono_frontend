@@ -5,6 +5,13 @@ import type { Accion, MatrizPermisos, PermisoAccion } from './tipos'
 
 const ACCIONES: Accion[] = ['consultar', 'crear', 'editar', 'eliminar']
 
+export interface PresetPermisos {
+  id: string
+  name: string
+  description: string
+  codes: string[]
+}
+
 /** Qué código de la API enciende cada casilla. Las que no están no se pueden guardar. */
 const CODIGOS: Record<string, Partial<Record<Accion, string>>> = {
   usuarios: { consultar: 'usuario.ver', crear: 'usuario.crear', editar: 'usuario.editar' },
@@ -18,6 +25,16 @@ const CODIGOS: Record<string, Partial<Record<Accion, string>>> = {
   procesos: { consultar: 'proceso.ver', crear: 'proceso.crear', editar: 'proceso.editar' },
   actividades: { consultar: 'actividad.ver', crear: 'actividad.crear', editar: 'actividad.editar' },
   periodos: { consultar: 'periodo.ver', crear: 'periodo.crear', editar: 'periodo.editar' },
+  alcances: {
+    consultar: 'alcance_emision.ver',
+    crear: 'alcance_emision.crear',
+    editar: 'alcance_emision.editar',
+  },
+  metodologias: {
+    consultar: 'metodologia.ver',
+    crear: 'metodologia.crear',
+    editar: 'metodologia.editar',
+  },
   calculo: { consultar: 'calculo_carbono.ver', crear: 'calculo_carbono.crear' },
   papeles: {
     consultar: 'dato_actividad_carbono.ver',
@@ -138,6 +155,52 @@ export function marcarMatriz(
     }
   }
   return siguiente
+}
+
+/** Enciende las casillas cuyos códigos están en el preset (no apaga el resto). */
+export function aplicarCodigos(
+  matriz: MatrizPermisos,
+  codes: string[],
+  soloCentro = false,
+): MatrizPermisos {
+  const set = new Set(codes)
+  const siguiente = clonarMatriz(matriz)
+  for (const modulo of MODULOS) {
+    const mapa = CODIGOS[modulo.id]
+    if (!mapa) continue
+    for (const accion of ACCIONES) {
+      const codigo = mapa[accion]
+      if (!codigo || !set.has(codigo)) continue
+      if (!accionGuardable(modulo.id, accion, soloCentro)) continue
+      siguiente[modulo.id][accion] = true
+    }
+  }
+  return siguiente
+}
+
+/** True si la matriz ya tiene activos todos los códigos del preset que se pueden marcar. */
+export function tieneCodigos(
+  matriz: MatrizPermisos,
+  codes: string[],
+  soloCentro = false,
+): boolean {
+  const set = new Set(codes)
+  for (const modulo of MODULOS) {
+    const mapa = CODIGOS[modulo.id]
+    if (!mapa) continue
+    for (const accion of ACCIONES) {
+      const codigo = mapa[accion]
+      if (!codigo || !set.has(codigo)) continue
+      if (!accionGuardable(modulo.id, accion, soloCentro)) continue
+      if (!matriz[modulo.id]?.[accion]) return false
+    }
+  }
+  return true
+}
+
+export async function listarPresetsPermisos(): Promise<PresetPermisos[]> {
+  const respuesta = await api<{ data: { presets?: PresetPermisos[] } }>('/permissions')
+  return Array.isArray(respuesta.data?.presets) ? respuesta.data.presets : []
 }
 
 function codigosDe(matriz: MatrizPermisos): string[] {

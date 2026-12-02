@@ -56,17 +56,26 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
   return <AvisoContext.Provider value={valor}>{children}</AvisoContext.Provider>
 }
 
-/** El administrador general no opera un centro: solo asigna. Los encargados sí ven el suyo. */
+/** El administrador general no opera un centro: solo asigna. En Inicio la portada ya lo muestra. */
 function ApartadoCentro() {
+  const { pathname } = useLocation()
   const { rol, centroNombre, regionalNombre, permisosListos } = usePerfil()
+  if (pathname === '/inicio') return null
   if (!permisosListos || rol === 'ADMINISTRADOR' || !centroNombre) return null
 
   return (
     <p className="vst-centro">
       <Landmark size={15} strokeWidth={2.2} aria-hidden="true" />
-      <span>Centro de formación</span>
-      <strong>{centroNombre}</strong>
-      {regionalNombre ? <em>{regionalNombre}</em> : null}
+      <span>
+        <small>Centro de formación</small>
+        <strong>{centroNombre}</strong>
+      </span>
+      {regionalNombre ? (
+        <em>
+          <small>Regional</small>
+          {regionalNombre}
+        </em>
+      ) : null}
     </p>
   )
 }

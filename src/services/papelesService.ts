@@ -1,4 +1,4 @@
-import { api } from './api'
+import { api, apiBlob } from './api'
 import type { CalculoCarbono } from './calculosService'
 
 /**
@@ -130,6 +130,12 @@ export interface ParametrosCalculo {
   co2Recuperado?: string
 }
 
+export interface SoportePapel {
+  nombre: string
+  mime: string
+  tamano: number | null
+}
+
 export interface PapelCarbono {
   id: string
   actividadNombre: string
@@ -149,6 +155,7 @@ export interface PapelCarbono {
   fuenteDato: string
   observacion: string
   estadoRegistro: string
+  soporte: SoportePapel | null
 }
 
 export function conversionPersistida(
@@ -241,6 +248,7 @@ interface PapelApi {
   fuenteDato: string | null
   observacion?: string | null
   estadoRegistro: string
+  soporte?: { nombre: string | null; mime: string | null; tamano: number | null } | null
 }
 
 function aOpcion(item: OpcionApi, detalle: string): OpcionPapel {
@@ -267,6 +275,13 @@ function aPapel(item: PapelApi): PapelCarbono {
     fuenteDato: item.fuenteDato ?? '',
     observacion: item.observacion ?? '',
     estadoRegistro: item.estadoRegistro,
+    soporte: item.soporte
+      ? {
+          nombre: item.soporte.nombre ?? 'soporte.pdf',
+          mime: item.soporte.mime ?? 'application/pdf',
+          tamano: item.soporte.tamano ?? null,
+        }
+      : null,
   }
 }
 
@@ -358,6 +373,37 @@ export async function rechazarPapel(id: string) {
   const respuesta = await api<{ data: PapelApi }>(`/datos-actividad-carbono/${id}`, {
     method: 'PATCH',
     body: JSON.stringify({ estadoRegistro: 'RECHAZADO' }),
+  })
+  return aPapel(respuesta.data)
+}
+
+/** Sube un PDF de soporte (factura, bitácora) al papel ya creado. */
+export async function subirSoportePapel(id: string, archivo: File) {
+  const cuerpo = new FormData()
+  cuerpo.append('archivo', archivo)
+  const respuesta = await api<{ data: PapelApi }>(`/datos-actividad-carbono/${id}/soporte`, {
+    method: 'POST',
+    body: cuerpo,
+  })
+  return aPapel(respuesta.data)
+}
+
+export async function descargarSoportePapel(id: string, nombreSugerido?: string) {
+  const { blob, nombre } = await apiBlob(`/datos-actividad-carbono/${id}/soporte`)
+  const url = URL.createObjectURL(blob)
+  const enlace = document.createElement('a')
+  enlace.href = url
+  enlace.download = nombre || nombreSugerido || 'soporte.pdf'
+  enlace.rel = 'noopener'
+  document.body.appendChild(enlace)
+  enlace.click()
+  enlace.remove()
+  URL.revokeObjectURL(url)
+}
+
+export async function eliminarSoportePapel(id: string) {
+  const respuesta = await api<{ data: PapelApi }>(`/datos-actividad-carbono/${id}/soporte`, {
+    method: 'DELETE',
   })
   return aPapel(respuesta.data)
 }

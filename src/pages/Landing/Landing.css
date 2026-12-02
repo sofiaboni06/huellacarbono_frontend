@@ -302,12 +302,31 @@ html:has(.ld) {
   background: rgba(255, 255, 255, 0.55);
 }
 
+.ld-nav__fabrica-bloque {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  flex: none;
+}
+
 .ld-nav__fabrica {
   display: block;
-  width: clamp(88px, 11vw, 140px);
-  height: 46px;
+  width: clamp(108px, 13vw, 168px);
+  height: 48px;
   flex: none;
   object-fit: contain;
+}
+
+.ld-nav__fabrica-origen {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .ld-nav__links {
@@ -689,21 +708,62 @@ html:has(.ld) {
   text-align: center;
 }
 
+/* -------------------- Motivo de circuitos (secciones claras) ------------ */
+
+.ld-producto,
+.ld-proposito,
+.ld-pasos {
+  --ld-circuito:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none'%3E%3Cpath d='M12 28h46v34h28' stroke='%231677f2' stroke-opacity='.14' stroke-width='1.2'/%3E%3Cpath d='M86 62h34v48h28' stroke='%2311aa60' stroke-opacity='.12' stroke-width='1.2'/%3E%3Cpath d='M28 118h52v-22h40' stroke='%2322a9eb' stroke-opacity='.13' stroke-width='1.2'/%3E%3Cpath d='M118 18v36h24v28' stroke='%23196859' stroke-opacity='.11' stroke-width='1.2'/%3E%3Ccircle cx='58' cy='28' r='2.4' fill='%231677f2' fill-opacity='.22'/%3E%3Ccircle cx='86' cy='62' r='2.4' fill='%2311aa60' fill-opacity='.2'/%3E%3Ccircle cx='114' cy='96' r='2.4' fill='%2322a9eb' fill-opacity='.2'/%3E%3Ccircle cx='28' cy='118' r='2.4' fill='%231677f2' fill-opacity='.18'/%3E%3Ccircle cx='118' cy='18' r='2.2' fill='%2311aa60' fill-opacity='.18'/%3E%3Ccircle cx='142' cy='82' r='2.2' fill='%2322a9eb' fill-opacity='.16'/%3E%3Crect x='70' y='90' width='10' height='10' rx='1.5' stroke='%231677f2' stroke-opacity='.12' stroke-width='1'/%3E%3Crect x='36' y='48' width='8' height='8' rx='1.2' stroke='%2311aa60' stroke-opacity='.12' stroke-width='1'/%3E%3C/svg%3E");
+  position: relative;
+  isolation: isolate;
+}
+
+.ld-producto::before,
+.ld-proposito::before,
+.ld-pasos::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(55% 60% at 82% 28%, rgba(196, 226, 244, 0.55), transparent 72%),
+    radial-gradient(42% 48% at 8% 78%, rgba(144, 200, 160, 0.16), transparent 70%),
+    radial-gradient(36% 40% at 55% 100%, rgba(34, 169, 235, 0.08), transparent 70%),
+    var(--ld-circuito);
+  background-size:
+    auto,
+    auto,
+    auto,
+    160px 160px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-position: center, center, center, 0 0;
+  opacity: 1;
+}
+
+.ld-producto::after,
+.ld-proposito::after,
+.ld-pasos::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(240, 247, 254, 0.42) 0%,
+      rgba(240, 247, 254, 0.12) 28%,
+      rgba(229, 242, 253, 0.2) 72%,
+      rgba(240, 247, 254, 0.5) 100%
+    );
+}
+
 /* ------------------------ ¿Qué es HuellaVerde? -------------------------- */
 
 .ld-producto {
-  position: relative;
   padding: 120px 0 110px;
-}
-
-.ld-producto::before {
-  content: '';
-  position: absolute;
-  inset: 40px 0 0;
-  z-index: -1;
-  background:
-    radial-gradient(60% 70% at 78% 50%, rgba(196, 226, 244, 0.75), transparent 70%),
-    radial-gradient(40% 50% at 10% 80%, rgba(144, 200, 160, 0.18), transparent 70%);
 }
 
 .ld-producto__interno {
@@ -1919,8 +1979,13 @@ html:has(.ld) {
   }
 
   .ld-nav__fabrica {
-    width: clamp(76px, 24vw, 100px);
-    height: 36px;
+    width: clamp(92px, 28vw, 120px);
+    height: 40px;
+  }
+
+  .ld-nav__fabrica-origen {
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
   }
 
   .ld-nav__cta {

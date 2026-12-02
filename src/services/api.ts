@@ -46,11 +46,22 @@ function detalleError(cuerpo: CuerpoError, status: number): { mensaje: string; c
   return { mensaje: 'No se pudo completar la operación.', campos }
 }
 
+function manejarSesionCaducada(status: number, token: string | null) {
+  if (status === 401 && token) {
+    sessionStorage.removeItem('hv:token')
+    sessionStorage.removeItem('hv:usuario')
+    if (!window.location.pathname.startsWith('/login')) {
+      window.location.assign('/login')
+    }
+  }
+}
+
 export async function api<T>(ruta: string, init: RequestInit = {}): Promise<T> {
   const token = sessionStorage.getItem('hv:token')
   const headers = new Headers(init.headers)
   headers.set('Accept', 'application/json')
-  if (init.body) headers.set('Content-Type', 'application/json')
+  const esFormData = typeof FormData !== 'undefined' && init.body instanceof FormData
+  if (init.body && !esFormData) headers.set('Content-Type', 'application/json')
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
   let respuesta: Response
@@ -64,16 +75,36 @@ export async function api<T>(ruta: string, init: RequestInit = {}): Promise<T> {
 
   const cuerpo = (await respuesta.json().catch(() => ({}))) as T & CuerpoError
   if (!respuesta.ok) {
-    if (respuesta.status === 401 && token) {
-      sessionStorage.removeItem('hv:token')
-      sessionStorage.removeItem('hv:usuario')
-      if (!window.location.pathname.startsWith('/login')) {
-        window.location.assign('/login')
-      }
-    }
+    manejarSesionCaducada(respuesta.status, token)
     const detalle = detalleError(cuerpo, respuesta.status)
     throw new ErrorApi(detalle.mensaje, respuesta.status, detalle.campos, cuerpo)
   }
 
   return cuerpo
+}
+
+/** Descarga binaria autenticada (PDF de soporte, etc.). */
+export async function apiBlob(ruta: string): Promise<{ blob: Blob; nombre: string | null }> {
+  const token = sessionStorage.getItem('hv:token')
+  const headers = new Headers({ Accept: '*/*' })
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+
+  let respuesta: Response
+  try {
+    respuesta = await fetch(`${API_URL}/api/v1${ruta}`, { headers })
+  } catch (error) {
+    throw new ErrorApi('No fue posible comunicarse con el servicio.', 0, {}, null, error)
+  }
+
+  if (!respuesta.ok) {
+    manejarSesionCaducada(respuesta.status, token)
+    const cuerpo = (await respuesta.json().catch(() => ({}))) as CuerpoError
+    const detalle = detalleError(cuerpo, respuesta.status)
+    throw new ErrorApi(detalle.mensaje, respuesta.status, detalle.campos, cuerpo)
+  }
+
+  const disposicion = respuesta.headers.get('Content-Disposition')
+  const coincide = disposicion?.match(/filename\*?=(?:UTF-8''|")?([^\";]+)/i)
+  const nombre = coincide ? decodeURIComponent(coincide[1].replace(/"/g, '')) : null
+  return { blob: await respuesta.blob(), nombre }
 }

@@ -39,9 +39,8 @@ import type {
   PeriodoCalculo,
   VersionCalculo,
 } from '../../../services/calculosService'
-import { lineasInforme } from '../../../utils/informeCarbono'
 import { configuracionCamposProducto } from '../requisitosCalculoProducto'
-import { crearPdf, descargarArchivo } from '../../../utils/generarPdf'
+import { crearInformePdf, descargarArchivo } from '../../../utils/generarPdf'
 import type { Organizacion } from '../../../services/organizacionesService'
 import type { GrupoEmision } from '../../../services/calculosService'
 import PapelesCarbono from './PapelesCarbono'
@@ -157,7 +156,7 @@ function PlanReduccion({
   async function descargar() {
     try {
       const informe = await obtenerInformeCarbono(calculoId)
-      const blob = crearPdf(lineasInforme(informe), 'HuellaVerde · Informe de huella de carbono.')
+      const blob = await crearInformePdf(informe)
       descargarArchivo(`informe-carbono-${calculoId}.pdf`, blob)
       avisar('Informe PDF descargado.')
     } catch (error) {

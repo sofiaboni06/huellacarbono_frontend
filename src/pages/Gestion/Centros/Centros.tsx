@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { Landmark, Pencil, Plus, Power } from 'lucide-react'
 import PlantillaVista, { useAviso } from '../../../components/layout/PlantillaVista'
 import PageHeader from '../../../components/common/PageHeader'
@@ -15,7 +15,23 @@ import {
   listarRegionales,
 } from '../../../services/centrosService'
 import type { CentroFormacion, Regional } from '../../../services/centrosService'
-import '../Usuarios/Usuarios.css'
+import './Centros.css'
+
+const POR_PAGINA = 10
+
+function cortar<T>(filas: T[], pagina: number) {
+  const totalPaginas = Math.max(1, Math.ceil(filas.length / POR_PAGINA))
+  const segura = Math.min(Math.max(1, pagina), totalPaginas)
+  const desde = filas.length === 0 ? 0 : (segura - 1) * POR_PAGINA + 1
+  const hasta = Math.min(segura * POR_PAGINA, filas.length)
+  return {
+    totalPaginas,
+    segura,
+    desde,
+    hasta,
+    visibles: filas.slice(Math.max(0, desde - 1), hasta),
+  }
+}
 
 export default function Centros() {
   const avisar = useAviso()
@@ -31,6 +47,8 @@ export default function Centros() {
   const [regionalModal, setRegionalModal] = useState<Regional | null | undefined>(undefined)
   const [centroModal, setCentroModal] = useState<CentroFormacion | null | undefined>(undefined)
   const [regionalFiltro, setRegionalFiltro] = useState('')
+  const [paginaRegional, setPaginaRegional] = useState(1)
+  const [paginaCentro, setPaginaCentro] = useState(1)
 
   const recargar = useCallback(async () => {
     try {
@@ -105,22 +123,42 @@ export default function Centros() {
     }
   }
 
-  const centrosDeRegional = regionalFiltro
-    ? centros
-        .filter((centro) => centro.regionalId === regionalFiltro)
-        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
-    : []
+  const regionalesOrdenadas = useMemo(
+    () => [...regionales].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+    [regionales],
+  )
+  const centrosDeRegional = useMemo(() => {
+    if (!regionalFiltro) return []
+    return centros
+      .filter((centro) => centro.regionalId === regionalFiltro)
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+  }, [centros, regionalFiltro])
+  const regionalElegida = regionalesOrdenadas.find((regional) => regional.id === regionalFiltro) ?? null
+  const paginaDeRegionales = cortar(regionalesOrdenadas, paginaRegional)
+  const paginaDeCentros = cortar(centrosDeRegional, paginaCentro)
+
+  function elegirRegional(id: string) {
+    setRegionalFiltro(id)
+    setPaginaCentro(1)
+    if (window.matchMedia('(max-width: 960px)').matches) {
+      document.getElementById('centros-de-regional')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
 
   return (
-    <PlantillaVista titulo="Centros de formación" className="gst gst-usuarios">
+    <PlantillaVista titulo="Centros de formación" className="gst gst-centros">
       <PageHeader
         titulo="Centros de formación"
-        subtitulo="Cada centro pertenece a una regional. El administrador de ese centro crea a los profesionales que calculan la huella."
+        subtitulo="Elige una regional y sus centros aparecen al lado. Cada lista muestra 10 registros por página."
       />
 
-      <section className="vst-tarjeta gst-tabla-tarjeta">
-        <div className="gst-acciones" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
-          <h2 style={{ margin: 0, fontSize: '1.05rem' }}>Regionales</h2>
+      <div className="gst-centros-paneles">
+      <section className="vst-tarjeta gst-tabla-tarjeta" aria-labelledby="titulo-regionales">
+        <div className="gst-centros-encabezado">
+          <h2 id="titulo-regionales" className="gst-centros-titulo">
+            Regionales
+            <small>Elige una para ver sus centros</small>
+          </h2>
           {puedeCrearRegional ? (
             <Button onClick={() => setRegionalModal(null)}>
               <Plus size={16} />
@@ -133,40 +171,54 @@ export default function Centros() {
             <span className="gst-spinner" aria-hidden="true" />
             Cargando…
           </div>
-        ) : regionales.length === 0 ? (
+        ) : regionalesOrdenadas.length === 0 ? (
           <div className="gst-vacio">
             <Landmark size={28} />
             <p>Todavía no hay regionales.</p>
           </div>
         ) : (
-          <TablaSimple
-            columnas={['Código', 'Regional', 'Estado', 'Acciones']}
-            filas={regionales.map((regional) => ({
-              id: regional.id,
-              inactiva: !regional.activo,
-              elegida: regional.id === regionalFiltro,
-              onElegir: () => setRegionalFiltro(regional.id),
-              celdas: [
-                regional.codigo,
-                regional.nombre,
-                regional.activo ? 'Activa' : 'Inactiva',
-              ],
-              acciones: puedeEditarRegional ? (
-                <Acciones
-                  nombre={regional.nombre}
-                  activo={regional.activo}
-                  onEditar={() => setRegionalModal(regional)}
-                  onAlternar={() => void alternarRegional(regional)}
-                />
-              ) : null,
-            }))}
-          />
+          <>
+            <TablaSimple
+              columnas={['Código', 'Regional', 'Estado', 'Acciones']}
+              filas={paginaDeRegionales.visibles.map((regional) => ({
+                id: regional.id,
+                inactiva: !regional.activo,
+                elegida: regional.id === regionalFiltro,
+                onElegir: () => elegirRegional(regional.id),
+                celdas: [
+                  regional.codigo,
+                  regional.nombre,
+                  regional.activo ? 'Activa' : 'Inactiva',
+                ],
+                acciones: puedeEditarRegional ? (
+                  <Acciones
+                    nombre={regional.nombre}
+                    activo={regional.activo}
+                    onEditar={() => setRegionalModal(regional)}
+                    onAlternar={() => void alternarRegional(regional)}
+                  />
+                ) : null,
+              }))}
+            />
+            <Paginacion
+              etiqueta="regionales"
+              desde={paginaDeRegionales.desde}
+              hasta={paginaDeRegionales.hasta}
+              total={regionalesOrdenadas.length}
+              pagina={paginaDeRegionales.segura}
+              paginas={paginaDeRegionales.totalPaginas}
+              onCambiar={setPaginaRegional}
+            />
+          </>
         )}
       </section>
 
-      <section className="vst-tarjeta gst-tabla-tarjeta" style={{ marginTop: 16 }}>
-        <div className="gst-acciones" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
-          <h2 style={{ margin: 0, fontSize: '1.05rem' }}>Centros</h2>
+      <section id="centros-de-regional" className="vst-tarjeta gst-tabla-tarjeta" aria-labelledby="titulo-centros">
+        <div className="gst-centros-encabezado">
+          <h2 id="titulo-centros" className="gst-centros-titulo">
+            Centros
+            <small>{regionalElegida ? regionalElegida.nombre : 'Ninguna regional elegida'}</small>
+          </h2>
           {puedeCrearCentro ? (
             <Button onClick={() => setCentroModal(null)} disabled={regionales.every((item) => !item.activo)}>
               <Plus size={16} />
@@ -174,24 +226,6 @@ export default function Centros() {
             </Button>
           ) : null}
         </div>
-        <label className="gst-filtro" style={{ marginBottom: 12 }}>
-          <span>Regional</span>
-          <select
-            className="vst-select"
-            value={regionalFiltro}
-            onChange={(evento) => setRegionalFiltro(evento.target.value)}
-            aria-label="Filtrar centros por regional"
-          >
-            <option value="">Selecciona una regional…</option>
-            {[...regionales]
-              .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
-              .map((regional) => (
-                <option key={regional.id} value={regional.id}>
-                  {regional.nombre}
-                </option>
-              ))}
-          </select>
-        </label>
         {cargando ? null : !regionalFiltro ? (
           <div className="gst-vacio">
             <p>Elige una regional para ver sus centros de formación.</p>
@@ -201,28 +235,40 @@ export default function Centros() {
             <p>Esta regional no tiene centros de formación.</p>
           </div>
         ) : (
-          <TablaSimple
-            columnas={['Código', 'Centro', 'Estado', 'Acciones']}
-            filas={centrosDeRegional.map((centro) => ({
-              id: centro.id,
-              inactiva: !centro.activo,
-              celdas: [
-                centro.codigo,
-                centro.nombre,
-                centro.activo ? 'Activo' : 'Inactivo',
-              ],
-              acciones: puedeEditarCentro ? (
-                <Acciones
-                  nombre={centro.nombre}
-                  activo={centro.activo}
-                  onEditar={() => setCentroModal(centro)}
-                  onAlternar={() => void alternarCentro(centro)}
-                />
-              ) : null,
-            }))}
-          />
+          <>
+            <TablaSimple
+              columnas={['Código', 'Centro', 'Estado', 'Acciones']}
+              filas={paginaDeCentros.visibles.map((centro) => ({
+                id: centro.id,
+                inactiva: !centro.activo,
+                celdas: [
+                  centro.codigo,
+                  centro.nombre,
+                  centro.activo ? 'Activo' : 'Inactivo',
+                ],
+                acciones: puedeEditarCentro ? (
+                  <Acciones
+                    nombre={centro.nombre}
+                    activo={centro.activo}
+                    onEditar={() => setCentroModal(centro)}
+                    onAlternar={() => void alternarCentro(centro)}
+                  />
+                ) : null,
+              }))}
+            />
+            <Paginacion
+              etiqueta="centros"
+              desde={paginaDeCentros.desde}
+              hasta={paginaDeCentros.hasta}
+              total={centrosDeRegional.length}
+              pagina={paginaDeCentros.segura}
+              paginas={paginaDeCentros.totalPaginas}
+              onCambiar={setPaginaCentro}
+            />
+          </>
         )}
       </section>
+      </div>
 
       <ModalCatalogo
         abierto={regionalModal !== undefined}
@@ -273,6 +319,50 @@ function Acciones({
   )
 }
 
+function Paginacion({
+  etiqueta,
+  desde,
+  hasta,
+  total,
+  pagina,
+  paginas,
+  onCambiar,
+}: {
+  etiqueta: string
+  desde: number
+  hasta: number
+  total: number
+  pagina: number
+  paginas: number
+  onCambiar: (pagina: number) => void
+}) {
+  if (total === 0) return null
+  return (
+    <div className="gst-paginacion">
+      <p className="gst-paginacion-info">
+        Mostrando <b>{desde}–{hasta}</b> de <b>{total}</b>
+      </p>
+      {paginas > 1 ? (
+        <nav className="gst-paginacion-botones" aria-label={`Paginación de ${etiqueta}`}>
+          <button type="button" className="gst-pagina" onClick={() => onCambiar(Math.max(1, pagina - 1))} disabled={pagina <= 1} aria-label="Página anterior">‹</button>
+          {Array.from({ length: paginas }, (_, indice) => indice + 1).map((numero) => (
+            <button
+              key={numero}
+              type="button"
+              className={`gst-pagina ${numero === pagina ? 'gst-pagina--activo' : ''}`}
+              onClick={() => onCambiar(numero)}
+              aria-current={numero === pagina ? 'page' : undefined}
+            >
+              {numero}
+            </button>
+          ))}
+          <button type="button" className="gst-pagina" onClick={() => onCambiar(Math.min(paginas, pagina + 1))} disabled={pagina >= paginas} aria-label="Página siguiente">›</button>
+        </nav>
+      ) : null}
+    </div>
+  )
+}
+
 function TablaSimple({
   columnas,
   filas,
@@ -284,7 +374,7 @@ function TablaSimple({
     elegida?: boolean
     onElegir?: () => void
     celdas: string[]
-    acciones: React.ReactNode
+    acciones: ReactNode
   }[]
 }) {
   return (
@@ -307,9 +397,21 @@ function TablaSimple({
                 fila.elegida ? 'gst-fila--elegida' : '',
               ].filter(Boolean).join(' ')}
               onClick={fila.onElegir}
+              onKeyDown={
+                fila.onElegir
+                  ? (evento) => {
+                      if (evento.key === 'Enter' || evento.key === ' ') {
+                        evento.preventDefault()
+                        fila.onElegir?.()
+                      }
+                    }
+                  : undefined
+              }
+              tabIndex={fila.onElegir ? 0 : undefined}
+              aria-pressed={fila.onElegir ? Boolean(fila.elegida) : undefined}
             >
-              {fila.celdas.map((celda) => (
-                <td key={celda}>{celda}</td>
+              {fila.celdas.map((celda, indice) => (
+                <td key={`${fila.id}-${indice}`}>{celda}</td>
               ))}
               <td>{fila.acciones}</td>
             </tr>

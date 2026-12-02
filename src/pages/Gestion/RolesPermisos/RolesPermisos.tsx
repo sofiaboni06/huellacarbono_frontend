@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { RotateCcw, Save, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { Leaf, RotateCcw, Save, ShieldCheck, TriangleAlert } from 'lucide-react'
 import PlantillaVista, { useAviso } from '../../../components/layout/PlantillaVista'
 import PageHeader from '../../../components/common/PageHeader'
 import Button from '../../../components/common/Button'
@@ -9,16 +9,22 @@ import { usePerfil } from '../../../context/PerfilContext'
 import { listarPerfiles } from '../../../services/perfilesService'
 import {
   accionGuardable,
+  aplicarCodigos,
   cargarPermisos,
   cambiarMatriz,
   contarPermisos,
   guardarPermisos,
+  listarPresetsPermisos,
   marcarMatriz,
   permisosGuardados,
+  tieneCodigos,
+  type PresetPermisos,
 } from '../../../services/permisosService'
 import { MODULOS } from '../../../services/datosDemo'
 import type { Accion, MatrizPermisos, Perfil } from '../../../services/tipos'
 import './RolesPermisos.css'
+
+const PRESET_HUELLA = 'proceso_huella_carbono'
 
 /** Clave de sesión para recordar el último perfil configurado. */
 const CLAVE_SESION = 'huellaverde.gestion.perfilActivo'
@@ -83,18 +89,20 @@ export default function RolesPermisos() {
   const [perfilId, setPerfilId] = useState('')
   const [matriz, setMatriz] = useState<MatrizPermisos>({})
   const [guardado, setGuardado] = useState<MatrizPermisos>({})
+  const [presets, setPresets] = useState<PresetPermisos[]>([])
   const [cargandoPerfiles, setCargandoPerfiles] = useState(true)
   const [cargandoPermisos, setCargandoPermisos] = useState(false)
   const [guardando, setGuardando] = useState(false)
 
-  /** Carga el catálogo de perfiles y preselecciona el primero. */
+  /** Carga el catálogo de perfiles, presets y preselecciona el primero. */
   useEffect(() => {
     let vivo = true
     void (async () => {
       try {
-        const lista = await listarPerfiles()
+        const [lista, paquetes] = await Promise.all([listarPerfiles(), listarPresetsPermisos()])
         if (!vivo) return
         setPerfiles(lista)
+        setPresets(paquetes)
         const recordado = leerPerfilSesion()
         const valido = recordado && lista.some((perfil) => perfil.id === recordado)
         setPerfilId((actual) => actual || (valido ? recordado : '') || lista[0]?.id || '')
@@ -138,6 +146,13 @@ export default function RolesPermisos() {
 
   const hayCambios = !iguales(matriz, guardado)
   const marcados = contarPermisos(matriz, modulos)
+  const presetHuella = useMemo(
+    () => presets.find((preset) => preset.id === PRESET_HUELLA) ?? null,
+    [presets],
+  )
+  const huellaCompleta = Boolean(
+    presetHuella && tieneCodigos(matriz, presetHuella.codes, !esGeneral),
+  )
 
   /** Marca o desmarca una casilla y las que comparten su código. */
   const cambiar = useCallback((moduloId: string, accion: Accion, valor: boolean) => {
@@ -147,6 +162,13 @@ export default function RolesPermisos() {
   /** Marca o desmarca las casillas que el servidor puede guardar. */
   function marcarTodo(valor: boolean) {
     setMatriz((prev) => marcarMatriz(prev, valor, !esGeneral))
+  }
+
+  /** Activa de golpe el paquete de cálculo de huella que define el backend. */
+  function asignarProcesoHuella() {
+    if (!presetHuella) return
+    setMatriz((prev) => aplicarCodigos(prev, presetHuella.codes, !esGeneral))
+    avisar('Se marcaron los permisos del proceso completo de huella de carbono. Guarda para aplicarlos.')
   }
 
   /** Descarta los cambios vuelve a la última matriz guardada. */
@@ -242,6 +264,20 @@ export default function RolesPermisos() {
               : 'Marca solo el trabajo de tu centro. Si no marcas Consultar ni Crear en Cálculo de carbono, el analista no ve la calculadora. Usuarios, perfiles y la administración de la plataforma quedan en tu perfil de administrador.'}
           </p>
           <div className="gst-accesos-rapidos">
+            {presetHuella && (
+              <button
+                type="button"
+                className={`gst-acceso gst-acceso--huella${huellaCompleta ? ' is-activo' : ''}`}
+                onClick={asignarProcesoHuella}
+                disabled={bloqueado || huellaCompleta}
+                title={presetHuella.description}
+              >
+                <Leaf size={14} aria-hidden="true" />
+                {huellaCompleta
+                  ? 'Proceso de huella ya asignado'
+                  : 'Asignar proceso completo de huella'}
+              </button>
+            )}
             <button
               type="button"
               className="gst-acceso"

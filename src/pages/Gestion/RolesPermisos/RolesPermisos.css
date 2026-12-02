@@ -60,11 +60,16 @@
 
 .gst-accesos-rapidos {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   flex-shrink: 0;
+  justify-content: flex-end;
 }
 
 .gst-acceso {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 8px 15px;
   /* Botón secundario sobre panel oscuro */
   border: 1px solid rgba(148, 177, 210, 0.24);
@@ -76,6 +81,23 @@
   font-weight: 600;
   cursor: pointer;
   transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.gst-acceso--huella {
+  border-color: rgba(34, 181, 115, 0.45);
+  background: #f0f9f4;
+  color: #0d3322;
+}
+
+.gst-acceso--huella:hover:not(:disabled) {
+  background: #e3f6ec;
+  border-color: #22b573;
+}
+
+.gst-acceso--huella.is-activo {
+  background: #dff5ea;
+  border-color: #1aa066;
+  color: #0a2a1b;
 }
 
 .gst-acceso:hover:not(:disabled) {

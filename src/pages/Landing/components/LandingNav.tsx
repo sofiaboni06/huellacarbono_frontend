@@ -20,13 +20,21 @@ export default function LandingNav({ activa, fija }: Props) {
       <div className="ld-nav__interno">
         
         {/* Contenedor de los Logos */}
-        <a href="#" className="ld-nav__logo" onClick={cerrar} aria-label="GEOVA, Gestión y Evaluación de la Huella de Carbono y Agua">
+        <a
+          href="#"
+          className="ld-nav__logo"
+          onClick={cerrar}
+          aria-label="GEOVA · Fábrica de Software CTPI"
+        >
           <span className="ld-nav__marca">
             <img src={logoHuella} alt="" />
             <span className="ld-nav__nombre">GEOVA</span>
           </span>
           <span className="ld-nav__separador" aria-hidden="true" />
-          <img className="ld-nav__fabrica" src={logoFabrica} alt="Fábrica de Software" />
+          <span className="ld-nav__fabrica-bloque" aria-hidden="true">
+            <img className="ld-nav__fabrica" src={logoFabrica} alt="" />
+            <span className="ld-nav__fabrica-origen">CTPI</span>
+          </span>
         </a>
 
         <nav className={abierto ? 'ld-nav__links es-abierto' : 'ld-nav__links'} id="ld-menu" aria-label="Secciones">

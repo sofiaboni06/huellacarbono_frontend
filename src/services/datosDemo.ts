@@ -9,6 +9,8 @@ export const MODULOS: Modulo[] = [
   { id: 'procesos', nombre: 'Procesos' },
   { id: 'actividades', nombre: 'Actividades' },
   { id: 'periodos', nombre: 'Periodos' },
+  { id: 'alcances', nombre: 'Alcances de emisión' },
+  { id: 'metodologias', nombre: 'Metodologías' },
   { id: 'calculo', nombre: 'Cálculo de carbono' },
   { id: 'papeles', nombre: 'Papeles de carbono' },
   { id: 'datos', nombre: 'Datos de actividad' },
