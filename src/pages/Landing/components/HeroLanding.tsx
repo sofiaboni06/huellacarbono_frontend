@@ -21,7 +21,7 @@ export default function HeroLanding() {
             <Leaf className="ld-hero__hoja" size={40} strokeWidth={2} aria-hidden="true" />
           </h1>
           <p className="ld-hero__texto">
-            Con <strong>HuellaVerde</strong> descubre tu impacto ambiental, conoce tu huella de carbono e
+            Con <strong>GEOVA</strong> descubre tu impacto ambiental, conoce tu huella de carbono e
             hídrica, y toma acción para un futuro más sostenible.
           </p>
           <div className="ld-hero__acciones">

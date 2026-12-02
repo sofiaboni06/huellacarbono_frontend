@@ -147,7 +147,7 @@ function PlanReduccion({
   async function descargar() {
     try {
       const informe = await obtenerInformeCarbono(calculoId)
-      const blob = crearPdf(lineasInforme(informe), 'HuellaVerde · Informe de huella de carbono.')
+      const blob = crearPdf(lineasInforme(informe), 'GEOVA · Informe de huella de carbono.')
       descargarArchivo(`informe-carbono-${calculoId}.pdf`, blob)
       avisar('Informe PDF descargado.')
     } catch (error) {

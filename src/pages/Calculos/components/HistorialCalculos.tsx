@@ -155,7 +155,7 @@ export default function HistorialCalculos() {
                     .then((informe) => {
                       const blob = crearPdf(
                         lineasInforme(informe),
-                        'HuellaVerde · Informe de huella de carbono.',
+                        'GEOVA · Informe de huella de carbono.',
                       )
                       descargarArchivo(`informe-carbono-${detalle.id}.pdf`, blob)
                       avisar('Informe PDF descargado.')

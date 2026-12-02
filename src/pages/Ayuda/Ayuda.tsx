@@ -36,10 +36,10 @@ export default function Ayuda() {
   }
 
   return (
-    <PlantillaVista titulo="HuellaVerde — Centro de ayuda" className="ayu">
+    <PlantillaVista titulo="GEOVA — Centro de ayuda" className="ayu">
       <PageHeader
         titulo="Centro de ayuda"
-        subtitulo="Encuentra orientación para utilizar HuellaVerde."
+        subtitulo="Encuentra orientación para utilizar GEOVA."
       />
 
       {/* ------------------------------ Buscador ------------------------------ */}
@@ -114,7 +114,7 @@ export default function Ayuda() {
         <section className="vst-tarjeta ayu-contacto" aria-labelledby="ayu-contacto-titulo">
           <h2 id="ayu-contacto-titulo">Información de contacto</h2>
           <p className="ayu-contacto-texto">
-            ¿No resolviste tu duda? El equipo de HuellaVerde te acompaña.
+            ¿No resolviste tu duda? El equipo de GEOVA te acompaña.
           </p>
 
           <ul className="ayu-contacto-lista">

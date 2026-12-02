@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { usePerfil } from '../../../context/PerfilContext'
 import { Camera, CheckCircle2, Building2, MapPin } from 'lucide-react'
+import logoGeova from '../../../assets/images/logo-huella.png'
 import '../WelcomeOverlay.css'
 
 const delay = (ms: number) => ({ ['--wl-delay' as string]: `${ms}ms` }) as CSSProperties
@@ -156,10 +157,13 @@ export default function WelcomeOverlay({ onClosing }: { onClosing?: () => void }
         
         {/* Logo */}
         <div className="wl-rise wl-flex wl-items-center wl-gap-4" style={{ marginBottom: '2rem', ...delay(100) }}>
-          <span style={{ display: 'grid', placeItems: 'center', width: '3rem', height: '3rem', borderRadius: '0.75rem', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.1)' }}>
-            <span style={{ fontSize: '1.5rem' }}>🌿</span>
+          <img src={logoGeova} alt="" aria-hidden="true" style={{ width: '3rem', height: '3rem', objectFit: 'contain' }} />
+          <span style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+            <strong style={{ fontSize: '0.95rem', fontWeight: 700, letterSpacing: '0.2em', color: '#fff' }}>GEOVA</strong>
+            <span style={{ fontSize: '0.65rem', fontWeight: 500, letterSpacing: '0.02em', color: 'rgba(255,255,255,0.78)' }}>
+              Gestión y Evaluación de la Huella de Carbono y Agua
+            </span>
           </span>
-          <span style={{ fontSize: '0.875rem', fontWeight: 700, letterSpacing: '0.3em', color: 'rgba(255,255,255,0.8)' }}>HUELLA VERDE</span>
         </div>
 
         {/* Foto de perfil */}
@@ -238,7 +242,7 @@ export default function WelcomeOverlay({ onClosing }: { onClosing?: () => void }
 
         {/* Footer */}
         <div className="wl-rise" style={{ marginTop: '3rem', opacity: 0.9, ...delay(1700) }}>
-          <span style={{ fontSize: '0.875rem', fontWeight: 700, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.5)' }}>HUELLA VERDE © 2026</span>
+          <span style={{ fontSize: '0.875rem', fontWeight: 700, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.68)' }}>GEOVA © 2026</span>
         </div>
       </div>
     </div>

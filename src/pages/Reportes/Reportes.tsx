@@ -244,13 +244,13 @@ export default function Reportes() {
     ) : null
 
   return (
-    <PlantillaVista titulo="HuellaVerde — Reportes" className="rep">
+    <PlantillaVista titulo="GEOVA — Reportes" className="rep">
       <div className="rep-layout">
         {/* ------------------------- Lado izquierdo: presentación ------------------------- */}
         <section className="rep-presentacion" aria-labelledby="rep-presentacion-titulo">
           <span className="rep-presentacion-etiqueta">
             <ChartColumn size={15} strokeWidth={2.4} aria-hidden="true" />
-            ¿Qué es HuellaVerde?
+            ¿Qué es GEOVA?
           </span>
 
           <h1 id="rep-presentacion-titulo" className="rep-presentacion-titulo">

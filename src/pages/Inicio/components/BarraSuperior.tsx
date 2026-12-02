@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Bell, Menu as MenuIcon, Search, X } from 'lucide-react'
 import { useNotificaciones } from '../../../context/NotificacionesContext'
 import { usePerfil } from '../../../context/PerfilContext'
@@ -8,6 +8,7 @@ import { useClickOutside } from '../../../hooks/useClickOutside'
 import MenuNotificaciones from './MenuNotificaciones'
 import MenuPerfil from './MenuPerfil'
 import fotoPerfil from '../../../assets/images/profile.png'
+import logoGeova from '../../../assets/images/logo-huella.png'
 import './BarraSuperior.css'
 
 interface SeccionBuscable {
@@ -134,6 +135,15 @@ export default function BarraSuperior({
       >
         <MenuIcon size={21} strokeWidth={2.2} aria-hidden="true" />
       </button>
+
+      <Link
+        to="/inicio"
+        className="ini-barra-marca"
+        aria-label="GEOVA, Gestión y Evaluación de la Huella de Carbono y Agua"
+      >
+        <img src={logoGeova} alt="" aria-hidden="true" />
+        <span>GEOVA</span>
+      </Link>
 
       <div className="ini-busca" ref={refBuscador}>
         <Search className="ini-busca-icono" size={16} strokeWidth={2.2} aria-hidden="true" />

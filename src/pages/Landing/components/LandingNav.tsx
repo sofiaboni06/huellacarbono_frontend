@@ -20,26 +20,13 @@ export default function LandingNav({ activa, fija }: Props) {
       <div className="ld-nav__interno">
         
         {/* Contenedor de los Logos */}
-        <a href="#" className="ld-nav__logo" onClick={cerrar} style={{ display: 'flex', alignItems: 'center', gap: '16px', textDecoration: 'none' }}>
-          
-          {/* Logo 1: GEOVA */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <img src={logoHuella} alt="Logo GEOVA" style={{ height: '50px', width: 'auto' }} />
-            <span style={{ fontSize: '1.4rem', fontWeight: '700', color: '#ffffff' }}>
-              GEOVA
-            </span>
-          </div>
-
-          {/* Separador Vertical */}
-          <div style={{ width: '1.5px', height: '35px', backgroundColor: 'rgba(15, 23, 42, 0.15)' }}></div>
-
-          {/* Logo 2: Fábrica de Software (Ruta desde la carpeta public) */}
-          <img 
-            src={logoFabrica} 
-            alt="Fábrica de Software" 
-            style={{ height: '60px', width: 'auto' }} 
-          />
-          
+        <a href="#" className="ld-nav__logo" onClick={cerrar} aria-label="GEOVA, Gestión y Evaluación de la Huella de Carbono y Agua">
+          <span className="ld-nav__marca">
+            <img src={logoHuella} alt="" />
+            <span className="ld-nav__nombre">GEOVA</span>
+          </span>
+          <span className="ld-nav__separador" aria-hidden="true" />
+          <img className="ld-nav__fabrica" src={logoFabrica} alt="Fábrica de Software" />
         </a>
 
         <nav className={abierto ? 'ld-nav__links es-abierto' : 'ld-nav__links'} id="ld-menu" aria-label="Secciones">

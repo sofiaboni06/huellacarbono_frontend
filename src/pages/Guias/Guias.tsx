@@ -23,7 +23,7 @@ export default function Guias() {
   const [pestana, setPestana] = useState<Pestana>('proceso')
 
   return (
-    <PlantillaVista titulo="HuellaVerde — Guías" className="gui">
+    <PlantillaVista titulo="GEOVA — Guías" className="gui">
       <PageHeader
         titulo="Guías de cálculo"
         subtitulo="Material del product owner y el cruce con el proceso que ya recorre la calculadora de huella de carbono."
@@ -106,7 +106,7 @@ export default function Guias() {
                     <p>{paso.segunGuia}</p>
                   </div>
                   <div>
-                    <h4>En HuellaVerde</h4>
+                    <h4>En GEOVA</h4>
                     <p>{paso.enPlataforma}</p>
                     <small>{paso.donde}</small>
                   </div>

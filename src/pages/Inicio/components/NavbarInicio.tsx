@@ -18,7 +18,7 @@ import { usePerfil } from '../../../context/PerfilContext'
 import { useClickOutside } from '../../../hooks/useClickOutside'
 import MenuPerfil from './MenuPerfil'
 import MenuNotificaciones from './MenuNotificaciones'
-import hvLeaf from '../../../assets/images/hv-leaf.png'
+import logoGeova from '../../../assets/images/logo-huella.png'
 import fotoPerfil from '../../../assets/images/profile.png'
 import './NavbarInicio.css'
 
@@ -98,10 +98,9 @@ export default function NavbarInicio() {
     <header className="ini-nav">
       <div className="ini-nav-interno">
         <NavLink to="/inicio" className="ini-marca" onClick={cerrarTodo}>
-          <img className="ini-marca-icono" src={hvLeaf} alt="" aria-hidden="true" />
+          <img className="ini-marca-icono" src={logoGeova} alt="" aria-hidden="true" />
           <span className="ini-marca-texto">
-            <b>Huella</b>
-            <i>Verde</i>
+            <b>GEOVA</b>
           </span>
         </NavLink>
 

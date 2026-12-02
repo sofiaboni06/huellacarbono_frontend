@@ -138,7 +138,7 @@ function InicioContenido() {
 
   useEffect(() => {
     const tituloAnterior = document.title
-    document.title = 'HuellaVerde — Inicio'
+    document.title = 'GEOVA — Inicio'
     return () => {
       document.title = tituloAnterior
     }

@@ -140,7 +140,7 @@ export default function EquipoView() {
         </div>
         <aside className="eq-team-console" aria-label="Resumen del equipo">
           <div className="eq-console-head">
-            <span>Equipo HuellaVerde</span>
+            <span>Equipo GEOVA</span>
             <span>Sistema / Núcleo</span>
           </div>
           <dl>

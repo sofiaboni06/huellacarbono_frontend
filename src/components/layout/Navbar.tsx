@@ -1,5 +1,5 @@
 /**
- * Barra de navegación global de HuellaVerde.
+ * Barra de navegación secundaria de GEOVA.
  *
  * Es la única barra de la aplicación: la consumen el Dashboard y todas las
  * vistas de la fase actual, de modo que ninguna pantalla muestra una barra

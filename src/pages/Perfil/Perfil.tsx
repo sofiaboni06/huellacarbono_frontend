@@ -9,7 +9,7 @@ import './Perfil.css'
  */
 export default function Perfil() {
   return (
-    <PlantillaVista titulo="HuellaVerde — Mi Perfil" className="prf">
+    <PlantillaVista titulo="GEOVA — Mi Perfil" className="prf">
       <div className="prf-plantilla">
         <SidebarPerfil />
         <div className="prf-panel">

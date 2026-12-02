@@ -5,6 +5,7 @@ import LandingNav from './components/LandingNav'
 import HeroLanding from './components/HeroLanding'
 import Estadisticas from './components/Estadisticas'
 import SeccionProducto from './components/SeccionProducto'
+import PropositoGeova from './components/PropositoGeova'
 import PasosFuncionamiento from './components/PasosFuncionamiento'
 import BannerCta from './components/BannerCta'
 import LandingFooter from './components/LandingFooter'
@@ -22,7 +23,7 @@ export default function Landing() {
 
   useEffect(() => {
     const previo = document.title
-    document.title = 'HuellaVerde · Calcula, reduce y cuida el planeta'
+    document.title = 'GEOVA · Gestión y Evaluación de la Huella de Carbono y Agua'
     return () => {
       document.title = previo
     }
@@ -36,6 +37,7 @@ export default function Landing() {
         <HeroLanding />
         <Estadisticas />
         <SeccionProducto />
+        <PropositoGeova />
         <PasosFuncionamiento />
         <BannerCta />
       </main>

@@ -37,7 +37,7 @@ export default function Calculos() {
   const encabezado = ENCABEZADOS[vista]
 
   return (
-    <PlantillaVista titulo={`HuellaVerde — ${encabezado.titulo}`} className="cal">
+    <PlantillaVista titulo={`GEOVA — ${encabezado.titulo}`} className="cal">
       <div className="cal-panel">
         <PageHeader titulo={encabezado.titulo} subtitulo={encabezado.subtitulo} />
 

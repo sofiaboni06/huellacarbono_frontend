@@ -1,4 +1,4 @@
-import { Leaf } from 'lucide-react'
+import logoGeova from '../../../assets/images/logo-huella.png'
 
 interface Props {
   claro?: boolean
@@ -11,11 +11,9 @@ export default function LogoHuellaVerde({ claro = false, onClick }: Props) {
       className={claro ? 'ld-logo ld-logo--claro' : 'ld-logo'}
       href="#inicio"
       onClick={onClick}
-      aria-label="HuellaVerde, ir al inicio"
+      aria-label="GEOVA, ir al inicio"
     >
-      <span className="ld-logo__marca" aria-hidden="true">
-        <Leaf size={19} strokeWidth={2.4} />
-      </span>
+      <img className="ld-logo__marca" src={logoGeova} alt="" aria-hidden="true" />
       <span>
         GEO<span className="ld-logo__verde">VA</span>
       </span>

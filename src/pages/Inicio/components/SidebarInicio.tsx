@@ -13,7 +13,6 @@ import {
   History,
   Home,
   Landmark,
-  Leaf,
   Library,
   Ruler,
   Settings,
@@ -27,6 +26,7 @@ import { usePerfil } from '../../../context/PerfilContext'
 import { PERMISOS_CATALOGO } from '../../../services/acceso'
 import { useClickOutside } from '../../../hooks/useClickOutside'
 import plantaNavbar from '../../../assets/images/planta-navbar.png'
+import logoGeova from '../../../assets/images/logo-huella.png'
 import './SidebarInicio.css'
 
 interface EnlaceLateral {
@@ -105,13 +105,16 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
   return (
     <aside className={`ini-lateral ${abierto ? 'abierto' : ''}`} aria-label="Menú lateral">
       <div className="ini-lateral-top">
-        <NavLink to="/inicio" className="ini-lateral-marca" onClick={onCerrar}>
-          <span className="ini-lateral-hoja" aria-hidden="true">
-            <Leaf size={16} strokeWidth={2.4} />
-          </span>
+        <NavLink
+          to="/inicio"
+          className="ini-lateral-marca"
+          onClick={onCerrar}
+          aria-label="GEOVA, Gestión y Evaluación de la Huella de Carbono y Agua"
+          title="GEOVA · Gestión y Evaluación de la Huella de Carbono y Agua"
+        >
+          <img className="ini-lateral-marca-icono" src={logoGeova} alt="" aria-hidden="true" />
           <span className="ini-lateral-marca-texto">
-            <b>Huella</b>
-            <i>Verde</i>
+            <b>GEOVA</b>
           </span>
         </NavLink>
 

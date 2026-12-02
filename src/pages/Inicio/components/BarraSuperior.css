@@ -41,6 +41,10 @@
   outline-offset: 2px;
 }
 
+.ini-barra-marca {
+  display: none;
+}
+
 /* ------------------------------- Buscador ------------------------------- */
 .ini-busca {
   position: relative;
@@ -247,6 +251,24 @@
   .ini-barra-burger {
     display: grid;
   }
+
+  .ini-barra-marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+    color: #102d49;
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+
+  .ini-barra-marca img {
+    display: block;
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+  }
 }
 
 @media (max-width: 560px) {
@@ -271,5 +293,15 @@
   .ini-barra-foto {
     width: 32px;
     height: 32px;
+  }
+
+  .ini-barra-marca {
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .ini-barra-marca img {
+    width: 23px;
+    height: 23px;
   }
 }
