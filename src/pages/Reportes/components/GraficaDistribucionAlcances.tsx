@@ -1,11 +1,12 @@
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
+import { useState } from 'react'
 import { PieChart as IconoDona } from 'lucide-react'
 import type { GrupoAlcance } from '../../../services/estadisticasCarbonoService'
-import { colorAlcance, etiquetaAlcance, formatoDecimal, formatoPorcentaje, formatoToneladas } from '../estadisticasFormato'
+import { colorAlcance, etiquetaAlcance } from '../estadisticasFormato'
+import { GraficaDinamica, TIPOS_GRAFICA, type TipoGrafica } from './GraficaDinamica'
 import PanelEstadistica from './PanelEstadistica'
-import TooltipEmisiones from './TooltipEmisiones'
+import SelectorTipoGrafica from './SelectorTipoGrafica'
 
-/** Dona: participación de cada alcance en el total filtrado. */
+/** Participación de cada alcance en el total filtrado. */
 export default function GraficaDistribucionAlcances({
   alcances,
   totalTCo2e,
@@ -15,7 +16,9 @@ export default function GraficaDistribucionAlcances({
   totalTCo2e: string | null
   cargando: boolean
 }) {
+  const [tipo, setTipo] = useState<TipoGrafica>('dona')
   const datos = alcances.map((alcance) => ({
+    clave: `alcance-${alcance.alcanceId}`,
     nombre: etiquetaAlcance(alcance),
     color: colorAlcance(alcance),
     valor: Number(alcance.tCo2e),
@@ -30,46 +33,18 @@ export default function GraficaDistribucionAlcances({
       descripcion="Participación de cada alcance en el total filtrado."
       icono={IconoDona}
       cargando={cargando}
+      acciones={
+        <SelectorTipoGrafica
+          id="est-tipo-distribucion"
+          titulo="Distribución por alcances"
+          valor={tipo}
+          opciones={TIPOS_GRAFICA}
+          onCambiar={setTipo}
+        />
+      }
       vacio={datos.length ? null : cargando ? 'Cargando datos…' : 'Sin resultados por alcance.'}
     >
-      <div className="est-dona">
-        <div className="est-dona-grafica">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={datos}
-                dataKey="valor"
-                nameKey="nombre"
-                innerRadius="62%"
-                outerRadius="92%"
-                paddingAngle={datos.length > 1 ? 3 : 0}
-                cornerRadius={6}
-                stroke="none"
-                isAnimationActive={false}
-              >
-                {datos.map((dato) => (
-                  <Cell key={dato.nombre} fill={dato.color} />
-                ))}
-              </Pie>
-              <Tooltip content={<TooltipEmisiones />} />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="est-dona-centro" aria-hidden="true">
-            <b>{formatoDecimal(totalTCo2e)}</b>
-            <span>t CO₂e</span>
-          </div>
-        </div>
-        <ul className="est-leyenda">
-          {datos.map((dato) => (
-            <li key={dato.nombre}>
-              <span className="est-muestra" style={{ background: dato.color }} aria-hidden="true" />
-              <span className="est-leyenda-nombre">{dato.nombre}</span>
-              <b>{formatoPorcentaje(dato.porcentaje)}</b>
-              <small>{formatoToneladas(dato.tCo2e)}</small>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <GraficaDinamica puntos={datos} tipo={tipo} totalCentro={totalTCo2e} />
     </PanelEstadistica>
   )
 }

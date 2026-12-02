@@ -23,7 +23,7 @@ import type {
 } from '../../../services/organizacionesService'
 import './Organizaciones.css'
 
-const POR_PAGINA = 8
+const POR_PAGINA = 10
 
 function normalizar(texto: string): string {
   return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()

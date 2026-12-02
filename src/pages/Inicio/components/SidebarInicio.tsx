@@ -27,7 +27,7 @@ import type { LucideIcon } from 'lucide-react'
 import { usePerfil } from '../../../context/PerfilContext'
 import { HIJOS_CARBONO, hijoCarbonoActivo } from '../../Calculos/familiaCarbono'
 import type { HijoCarbono } from '../../Calculos/familiaCarbono'
-import { PERMISOS_CATALOGO } from '../../../services/acceso'
+import { esAdminGeneral } from '../../../services/acceso'
 import { useClickOutside } from '../../../hooks/useClickOutside'
 import './SidebarInicio.css'
 
@@ -46,6 +46,17 @@ const ICONO_HIJO: Record<HijoCarbono['id'], LucideIcon> = {
   guias: BookOpen,
 }
 
+/** Datos normalizados que carga el administrador general. */
+const HUELLA_CARBONO: EnlaceLateral[] = [
+  { to: '/gestion/catalogos?seccion=cadena', etiqueta: 'Alcances 1, 2 y 3', Icono: Cloud, permiso: 'alcance_emision.ver' },
+  { to: '/gestion/catalogos?seccion=metodologias', etiqueta: 'Metodologías', Icono: BookOpen, permiso: 'metodologia.ver' },
+  { to: '/gestion/catalogos?seccion=factores', etiqueta: 'Factores de emisión', Icono: Library, permiso: 'factor_emision.ver' },
+  { to: '/gestion/unidades-medida', etiqueta: 'Unidades de medida', Icono: Ruler, permiso: 'unidad_medida.ver' },
+  { to: '/gestion/catalogos?seccion=tipos-agua', etiqueta: 'Tipos de agua', Icono: Droplets, permiso: 'tipo_agua.ver' },
+  { to: '/gestion/catalogos?seccion=componentes', etiqueta: 'Componentes hídricos', Icono: Droplets, permiso: 'componente_hidrico.ver' },
+  { to: '/gestion/catalogos?seccion=parametros', etiqueta: 'Parámetros hídricos', Icono: Droplets, permiso: 'parametro_hidrico.ver' },
+]
+
 /** Secciones del desplegable «Gestión» (rutas existentes). */
 const GESTION: EnlaceLateral[] = [
   { to: '/gestion/centros', etiqueta: 'Centros', Icono: Landmark, permiso: 'centro.ver' },
@@ -53,9 +64,19 @@ const GESTION: EnlaceLateral[] = [
   { to: '/gestion/perfiles', etiqueta: 'Perfiles', Icono: Contact, permiso: 'rol.ver' },
   { to: '/gestion/roles-permisos', etiqueta: 'Roles y permisos', Icono: ShieldCheck, permiso: 'rol.ver' },
   { to: '/gestion/organizaciones', etiqueta: 'Organizaciones', Icono: Building2, permiso: 'organizacion.ver' },
-  { to: '/gestion/catalogos', etiqueta: 'Catálogos', Icono: Library },
-  { to: '/gestion/unidades-medida', etiqueta: 'Unidades de medida', Icono: Ruler, permiso: 'unidad_medida.ver' },
 ]
+
+function destinoActivo(pathname: string, search: string, to: string) {
+  const [ruta, consulta = ''] = to.split('?')
+  if (pathname !== ruta) return false
+  if (!consulta) return true
+  const esperada = new URLSearchParams(consulta)
+  const actual = new URLSearchParams(search)
+  for (const [clave, valor] of esperada.entries()) {
+    if (actual.get(clave) !== valor) return false
+  }
+  return true
+}
 
 interface SidebarInicioProps {
   /** Estado del cajón en pantallas pequeñas. */
@@ -69,37 +90,41 @@ interface SidebarInicioProps {
  * desplegables de Cálculo y Gestión y tarjeta ambiental.
  */
 export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps) {
-  const { puede } = usePerfil()
-  const verCalculo = puede('calculo_carbono.ver') || puede('calculo_carbono.crear')
-  const verCatalogos = PERMISOS_CATALOGO.some((codigo) => puede(codigo))
+  const { puede, rol } = usePerfil()
+  const adminGeneral = esAdminGeneral(rol)
+  const verCalculo = !adminGeneral && (puede('calculo_carbono.ver') || puede('calculo_carbono.crear'))
   const hijosCarbono = HIJOS_CARBONO.filter((hijo) => {
     if (!hijo.permiso) return true
     const codigos = Array.isArray(hijo.permiso) ? hijo.permiso : [hijo.permiso]
     return codigos.some((codigo) => puede(codigo))
   })
-  const gestion = GESTION.filter((enlace) => {
-    if (enlace.to === '/gestion/catalogos') return verCatalogos
-    if (enlace.permiso) return puede(enlace.permiso)
-    return false
-  })
+  const huella = HUELLA_CARBONO.filter((enlace) => (enlace.permiso ? puede(enlace.permiso) : false))
+  const gestion = GESTION.filter((enlace) => (enlace.permiso ? puede(enlace.permiso) : false))
   const { pathname, search } = useLocation()
 
   const hijoActivo = hijoCarbonoActivo(pathname, search)
   const enCarbono = hijoActivo !== null
   const enCalculadora = pathname.startsWith('/calculos') || enCarbono
-  const enGestion = pathname.startsWith('/gestion')
+  const enHuella =
+    pathname.startsWith('/gestion/catalogos') || pathname.startsWith('/gestion/unidades-medida')
+  const enGestion = pathname.startsWith('/gestion') && !enHuella
 
   const [calculoAbierto, setCalculoAbierto] = useState(enCalculadora)
   const [carbonoAbierto, setCarbonoAbierto] = useState(enCarbono)
+  const [huellaAbierta, setHuellaAbierta] = useState(enHuella)
   const [gestionAbierta, setGestionAbierta] = useState(enGestion)
 
   const cerrarCalculo = useCallback(() => {
     if (!enCalculadora) setCalculoAbierto(false)
   }, [enCalculadora])
+  const cerrarHuella = useCallback(() => {
+    if (!enHuella) setHuellaAbierta(false)
+  }, [enHuella])
   const cerrarGestion = useCallback(() => {
     if (!enGestion) setGestionAbierta(false)
   }, [enGestion])
   const refCalculo = useClickOutside<HTMLLIElement>(cerrarCalculo, calculoAbierto)
+  const refHuella = useClickOutside<HTMLLIElement>(cerrarHuella, huellaAbierta)
   const refGestion = useClickOutside<HTMLLIElement>(cerrarGestion, gestionAbierta)
 
   const rutaActual = `${pathname}${search}`
@@ -108,7 +133,8 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
     setRutaPrevia(rutaActual)
     setCalculoAbierto(enCalculadora)
     setCarbonoAbierto(enCarbono)
-    setGestionAbierta(pathname.startsWith('/gestion'))
+    setHuellaAbierta(enHuella)
+    setGestionAbierta(enGestion)
   }
 
   const enHidrica = pathname.startsWith('/calculos') && new URLSearchParams(search).get('tipo') === 'hidrica'
@@ -157,6 +183,7 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
               className={`ini-lateral-enlace ini-lateral-gestion ${enCalculadora ? 'activo' : ''}`}
               onClick={() => {
                 setGestionAbierta(false)
+                setHuellaAbierta(false)
                 setCalculoAbierto((v) => !v)
               }}
               aria-haspopup="menu"
@@ -232,7 +259,53 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
           </li>
           ) : null}
 
-          {puede('dato_actividad.ver') && !verCalculo ? (
+          {huella.length > 0 ? (
+          <li className="ini-lateral-grupo" ref={refHuella}>
+            <button
+              type="button"
+              className={`ini-lateral-enlace ini-lateral-gestion ${enHuella ? 'activo' : ''}`}
+              onClick={() => {
+                setCalculoAbierto(false)
+                setGestionAbierta(false)
+                setHuellaAbierta((v) => !v)
+              }}
+              aria-haspopup="menu"
+              aria-expanded={huellaAbierta}
+            >
+              <Cloud size={17} strokeWidth={2.1} aria-hidden="true" />
+              <span>Huella carbono</span>
+              <ChevronDown
+                size={14}
+                strokeWidth={2.4}
+                aria-hidden="true"
+                className={`ini-lateral-flecha ${huellaAbierta ? 'girada' : ''}`}
+              />
+            </button>
+
+            {huellaAbierta ? (
+              <div className="ini-lateral-submenu" role="menu" aria-label="Huella carbono">
+                {huella.map(({ to, etiqueta, Icono }) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    role="menuitem"
+                    className={`ini-lateral-subenlace ${destinoActivo(pathname, search, to) ? 'activo' : ''}`}
+                    aria-current={destinoActivo(pathname, search, to) ? 'page' : undefined}
+                    onClick={() => {
+                      setHuellaAbierta(false)
+                      onCerrar()
+                    }}
+                  >
+                    <Icono size={15} strokeWidth={2.1} aria-hidden="true" />
+                    <span>{etiqueta}</span>
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+          </li>
+          ) : null}
+
+          {!adminGeneral && puede('dato_actividad.ver') && !verCalculo ? (
             <li>
               <NavLink
                 to="/datos-actividad"
@@ -245,7 +318,7 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
             </li>
           ) : null}
 
-          {!verCalculo ? (
+          {!adminGeneral && !verCalculo ? (
           <li>
             <NavLink
               to="/guias"
@@ -289,6 +362,7 @@ export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps)
               className={`ini-lateral-enlace ini-lateral-gestion ${enGestion ? 'activo' : ''}`}
               onClick={() => {
                 setCalculoAbierto(false)
+                setHuellaAbierta(false)
                 setGestionAbierta((v) => !v)
               }}
               aria-haspopup="menu"

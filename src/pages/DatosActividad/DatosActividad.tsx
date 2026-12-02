@@ -29,7 +29,7 @@ import type { DatoActividad, DatoActividadFormulario } from '../../services/tipo
 import './DatosActividad.css'
 
 /** Registros por página (mismo patrón que Gestión de Usuarios). */
-const POR_PAGINA = 8
+const POR_PAGINA = 10
 
 /** Quita tildes y pasa a minúsculas para comparar de forma tolerante. */
 function normalizar(texto: string): string {

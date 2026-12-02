@@ -121,8 +121,9 @@ function estiloFuente(nombre: string): { Icono: LucideIcon; color: string } {
 }
 
 function InicioContenido() {
-  const { puede, permisosListos } = usePerfil()
+  const { puede, permisosListos, rol } = usePerfil()
   const veCalculo = permisosListos && puede('calculo_carbono.ver')
+  const entraCalculadora = veCalculo && rol !== 'ADMINISTRADOR'
   const esGeneral = permisosListos && puede('centro.ver')
   const administraCentro = permisosListos && puede('usuario.ver')
   const [aviso, setAviso] = useState('')
@@ -351,7 +352,7 @@ function InicioContenido() {
                   <Lightbulb size={17} strokeWidth={2.3} aria-hidden="true" />
                   Recomendaciones
                 </h2>
-                {veCalculo ? <Link to="/calculos">Ver más →</Link> : null}
+                {entraCalculadora ? <Link to="/calculos">Ver más →</Link> : null}
               </header>
               <div className="ini-recomendacion-cuerpo">
                 <img src={headerBanner} alt="" />
@@ -361,7 +362,7 @@ function InicioContenido() {
                     {accion?.indicador ||
                       'Apaga los dispositivos cuando no los uses y opta por energías renovables.'}
                   </p>
-                  {veCalculo ? (
+                  {entraCalculadora ? (
                     <Link className="ini-recomendacion-boton" to="/calculos">
                       Saber más →
                     </Link>

@@ -22,7 +22,7 @@ import type { Estado, Perfil, Usuario, UsuarioFormulario } from '../../../servic
 import './Usuarios.css'
 
 /** Registros por página. */
-const POR_PAGINA = 8
+const POR_PAGINA = 10
 
 /** Quita tildes y pasa a minúsculas para comparar de forma tolerante. */
 function normalizar(texto: string): string {

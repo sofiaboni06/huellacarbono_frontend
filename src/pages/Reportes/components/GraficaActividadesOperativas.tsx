@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { Building2 } from 'lucide-react'
 import type { GrupoActividadOperativa } from '../../../services/estadisticasCarbonoService'
-import GraficaBarrasHorizontales from './GraficaBarrasHorizontales'
+import { GraficaDinamica, TIPOS_GRAFICA, type TipoGrafica } from './GraficaDinamica'
 import PanelEstadistica from './PanelEstadistica'
+import SelectorTipoGrafica from './SelectorTipoGrafica'
 
 const MAXIMO = 10
 
@@ -16,10 +18,12 @@ export default function GraficaActividadesOperativas({
   actividades: GrupoActividadOperativa[]
   cargando: boolean
 }) {
-  const barras = actividades.slice(0, MAXIMO).map((actividad) => ({
+  const [tipo, setTipo] = useState<TipoGrafica>('horizontal')
+  const datos = actividades.slice(0, MAXIMO).map((actividad) => ({
     clave: `actividad-${actividad.actividadId ?? 'sin'}`,
     nombre: actividad.nombre,
     detalle: [actividad.proceso, actividad.sede].filter(Boolean).join(' · ') || null,
+    valor: Number(actividad.tCo2e),
     tCo2e: actividad.tCo2e,
     porcentaje: actividad.porcentaje,
   }))
@@ -35,9 +39,18 @@ export default function GraficaActividadesOperativas({
       }
       icono={Building2}
       cargando={cargando}
-      vacio={barras.length ? null : cargando ? 'Cargando datos…' : 'Sin resultados por actividad operativa.'}
+      acciones={
+        <SelectorTipoGrafica
+          id="est-tipo-actividades"
+          titulo="Actividades operativas"
+          valor={tipo}
+          opciones={TIPOS_GRAFICA}
+          onCambiar={setTipo}
+        />
+      }
+      vacio={datos.length ? null : cargando ? 'Cargando datos…' : 'Sin resultados por actividad operativa.'}
     >
-      <GraficaBarrasHorizontales barras={barras} color="var(--hv-grafica)" nombreSerie="Emisiones" />
+      <GraficaDinamica puntos={datos} tipo={tipo} color="var(--hv-grafica)" />
     </PanelEstadistica>
   )
 }

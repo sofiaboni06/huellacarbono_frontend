@@ -43,6 +43,18 @@ export function puedeEntrar(permisos: string[], codigo: string | readonly string
   return cubre(permisos, codigo)
 }
 
+/** El administrador de la plataforma no opera la calculadora ni sus datos. */
+export function esAdminGeneral(rol: string) {
+  return rol === 'ADMINISTRADOR'
+}
+
+const RUTAS_OPERACION = ['/calculos', '/reportes', '/datos-actividad']
+
+/** Procedimiento, historial, reportes y datos de actividad. */
+export function esRutaDeOperacion(pathname: string) {
+  return RUTAS_OPERACION.some((ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`))
+}
+
 /** Primera vista de gestión que el rol puede abrir. */
 export function destinoGestion(permisos: string[]): string {
   const vista = CODIGO_POR_RUTA.find(

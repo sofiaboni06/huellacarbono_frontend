@@ -1,18 +1,19 @@
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { useState } from 'react'
 import { Factory } from 'lucide-react'
 import type { GrupoFuente } from '../../../services/estadisticasCarbonoService'
-import { colorSerie, formatoDecimal, recortar } from '../estadisticasFormato'
+import { GraficaDinamica, TIPOS_GRAFICA, type TipoGrafica } from './GraficaDinamica'
 import PanelEstadistica from './PanelEstadistica'
-import TooltipEmisiones from './TooltipEmisiones'
+import SelectorTipoGrafica from './SelectorTipoGrafica'
 
 const MAXIMO = 10
 
-/** Barras: emisiones por fuente de emisión (las de mayor aporte primero). */
+/** Emisiones por fuente. Barras horizontales de inicio: los nombres suelen ser largos. */
 export default function GraficaFuentes({ fuentes, cargando }: { fuentes: GrupoFuente[]; cargando: boolean }) {
+  const [tipo, setTipo] = useState<TipoGrafica>('horizontal')
   const visibles = fuentes.slice(0, MAXIMO)
-  const datos = visibles.map((fuente) => ({
-    nombre: recortar(fuente.nombre, 16),
-    nombreCompleto: fuente.nombre,
+  const datos = visibles.map((fuente, indice) => ({
+    clave: `fuente-${fuente.fuenteId}-${indice}`,
+    nombre: fuente.nombre,
     detalle: fuente.categoria,
     valor: Number(fuente.tCo2e),
     tCo2e: fuente.tCo2e,
@@ -30,38 +31,18 @@ export default function GraficaFuentes({ fuentes, cargando }: { fuentes: GrupoFu
       }
       icono={Factory}
       cargando={cargando}
+      acciones={
+        <SelectorTipoGrafica
+          id="est-tipo-fuentes"
+          titulo="Emisiones por fuente"
+          valor={tipo}
+          opciones={TIPOS_GRAFICA}
+          onCambiar={setTipo}
+        />
+      }
       vacio={datos.length ? null : cargando ? 'Cargando datos…' : 'Sin resultados por fuente de emisión.'}
     >
-      <div className="est-grafica">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={datos} margin={{ top: 10, right: 12, left: 0, bottom: 8 }}>
-            <CartesianGrid stroke="var(--est-rejilla)" vertical={false} />
-            <XAxis
-              dataKey="nombre"
-              interval={0}
-              angle={datos.length > 4 ? -28 : 0}
-              textAnchor={datos.length > 4 ? 'end' : 'middle'}
-              height={datos.length > 4 ? 64 : 30}
-              tick={{ fill: 'var(--est-eje)', fontSize: 11 }}
-              tickLine={false}
-              axisLine={false}
-            />
-            <YAxis
-              tickFormatter={(valor) => formatoDecimal(String(valor))}
-              tick={{ fill: 'var(--est-eje)', fontSize: 12 }}
-              tickLine={false}
-              axisLine={false}
-              width={56}
-            />
-            <Tooltip content={<TooltipEmisiones />} cursor={{ fill: 'var(--est-cursor)' }} />
-            <Bar dataKey="valor" name="Emisiones" radius={[8, 8, 0, 0]} maxBarSize={48} isAnimationActive={false}>
-              {datos.map((dato, indice) => (
-                <Cell key={`${dato.nombreCompleto}-${indice}`} fill={colorSerie(indice)} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+      <GraficaDinamica puntos={datos} tipo={tipo} />
     </PanelEstadistica>
   )
 }

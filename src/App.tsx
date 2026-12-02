@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import type { ReactNode } from 'react'
-import { codigoDeRuta, destinoGestion, puedeEntrar } from './services/acceso'
+import { codigoDeRuta, destinoGestion, esAdminGeneral, esRutaDeOperacion, puedeEntrar } from './services/acceso'
 import { leerToken } from './services/sesion'
 import { AvisoProvider, MarcoAplicacion } from './components/layout/PlantillaVista'
 import { NotificacionesProvider } from './context/NotificacionesContext'
@@ -67,11 +67,12 @@ function RutaPrivada({ children }: { children: ReactNode }) {
 
 /** Bloquea una vista de gestión si el rol no tiene el permiso de consulta. */
 function RutaConPermiso({ children }: { children: ReactNode }) {
-  const { permisos, permisosListos } = usePerfil()
+  const { permisos, permisosListos, rol } = usePerfil()
   const { pathname } = useLocation()
   const codigo = codigoDeRuta(pathname)
   if (!leerToken()) return <Navigate to="/login" replace />
   if (!permisosListos) return null
+  if (esAdminGeneral(rol) && esRutaDeOperacion(pathname)) return <Navigate to="/inicio" replace />
   if (!puedeEntrar(permisos, codigo)) return <Navigate to="/inicio" replace />
   return children
 }

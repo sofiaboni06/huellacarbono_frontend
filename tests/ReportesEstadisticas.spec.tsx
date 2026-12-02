@@ -1,5 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { PerfilProvider } from '../src/context/PerfilContext'
 import type {
   EstadisticasCarbono,
   FiltrosEstadisticas,
@@ -38,6 +40,16 @@ vi.mock('../src/components/layout/PlantillaVista', async (original) => ({
 }))
 
 import Reportes from '../src/pages/Reportes/Reportes'
+
+function renderReportes() {
+  return render(
+    <MemoryRouter initialEntries={['/reportes']}>
+      <PerfilProvider>
+        <Reportes />
+      </PerfilProvider>
+    </MemoryRouter>,
+  )
+}
 import { ErrorApi } from '../src/services/api'
 import { consultaEstadisticas, consultaOpciones } from '../src/services/estadisticasCarbonoService'
 import type { ModeloInformeEstadisticas } from '../src/pages/Reportes/informeEstadisticas'
@@ -200,10 +212,15 @@ function ultimosFiltros(): FiltrosEstadisticas {
   return estadisticasMock.mock.calls.at(-1)![0] as FiltrosEstadisticas
 }
 
+function elegirPeriodo(nombre: RegExp) {
+  fireEvent.click(screen.getByLabelText('Periodos'))
+  fireEvent.click(screen.getByRole('option', { name: nombre }))
+}
+
 describe('Estadísticas de huella de carbono', () => {
   it('carga la organización del backend y muestra los KPIs reales', async () => {
     prepararBackend()
-    render(<Reportes />)
+    renderReportes()
 
     expect(await screen.findByText('2,5 t CO₂e')).toBeTruthy()
     expect(screen.getByTestId('kpi-periodos').textContent).toBe('1 de 2')
@@ -214,7 +231,7 @@ describe('Estadísticas de huella de carbono', () => {
 
   it('distingue el periodo sin cálculo de un valor cero', async () => {
     prepararBackend()
-    render(<Reportes />)
+    renderReportes()
     const estados = await screen.findByLabelText('Periodos sin valor')
     expect(estados.textContent).toContain('Mayo 2026')
     expect(estados.textContent).toContain('Sin cálculo')
@@ -222,7 +239,7 @@ describe('Estadísticas de huella de carbono', () => {
 
   it('vuelve a consultar al cambiar cada filtro', async () => {
     prepararBackend()
-    render(<Reportes />)
+    renderReportes()
     await screen.findByText('2,5 t CO₂e')
     await waitFor(() => expect((screen.getByLabelText('Sede') as HTMLSelectElement).disabled).toBe(false))
 
@@ -241,7 +258,7 @@ describe('Estadísticas de huella de carbono', () => {
     // La categoría de emisión no se confunde con la actividad operativa de mismo id.
     expect(ultimosFiltros().actividadOperativaIds).toEqual([])
 
-    fireEvent.click(screen.getByRole('button', { name: /Abril 2026/ }))
+    elegirPeriodo(/Abril 2026/)
     await waitFor(() => expect(ultimosFiltros().periodoIds).toEqual([10]))
     await waitFor(() => expect((screen.getByLabelText('Alcance') as HTMLSelectElement).disabled).toBe(false))
 
@@ -253,7 +270,7 @@ describe('Estadísticas de huella de carbono', () => {
 
   it('al cambiar de organización reinicia los filtros y la recuerda solo en Reportes', async () => {
     prepararBackend()
-    render(<Reportes />)
+    renderReportes()
     await screen.findByText('2,5 t CO₂e')
     fireEvent.change(screen.getByLabelText('Organización'), { target: { value: '8' } })
     await waitFor(() => expect(ultimosFiltros().organizacionId).toBe(8))
@@ -267,7 +284,7 @@ describe('Estadísticas de huella de carbono', () => {
     opcionesMock.mockImplementation(async (_organizacionId: number, ambito?: { sedeId: number | null }) =>
       ambito?.sedeId === 2 ? { ...opciones(), fuentes: [] } : opciones(),
     )
-    render(<Reportes />)
+    renderReportes()
     await screen.findByText('2,5 t CO₂e')
     await waitFor(() => expect((screen.getByLabelText('Sede') as HTMLSelectElement).disabled).toBe(false))
     expect(opcionesMock).toHaveBeenCalledTimes(1)
@@ -283,7 +300,7 @@ describe('Estadísticas de huella de carbono', () => {
     await waitFor(() => expect(ultimosFiltros()).toMatchObject({ sedeId: 2, fuenteIds: [] }))
     await waitFor(() => expect((screen.getByLabelText('Sede') as HTMLSelectElement).disabled).toBe(false))
 
-    fireEvent.click(screen.getByRole('button', { name: /Abril 2026/ }))
+    elegirPeriodo(/Abril 2026/)
     await waitFor(() => expect(opcionesMock).toHaveBeenLastCalledWith(7, { sedeId: 2, periodoIds: [10] }))
     expect(opcionesMock).toHaveBeenCalledTimes(3)
   })
@@ -291,7 +308,7 @@ describe('Estadísticas de huella de carbono', () => {
   it('ofrece el PDF con acceso total y parcial, y lo arma con los filtros activos', async () => {
     prepararBackend('TOTAL')
     pdfMock.mockResolvedValue(new Blob(['%PDF'], { type: 'application/pdf' }))
-    const { unmount } = render(<Reportes />)
+    const { unmount } = renderReportes()
     await screen.findByText('2,5 t CO₂e')
     await waitFor(() => expect((screen.getByLabelText('Sede') as HTMLSelectElement).disabled).toBe(false))
 
@@ -312,7 +329,7 @@ describe('Estadísticas de huella de carbono', () => {
     unmount()
 
     prepararBackend('PARCIAL')
-    render(<Reportes />)
+    renderReportes()
     await screen.findByText('2,5 t CO₂e')
     expect(screen.getByText(/sedes asignadas a tu usuario/)).toBeTruthy()
     const parcial = await screen.findByRole('button', { name: /Descargar PDF/ })
@@ -334,7 +351,7 @@ describe('Estadísticas de huella de carbono', () => {
         trazabilidad: [],
       }
     })
-    render(<Reportes />)
+    renderReportes()
     const boton = await screen.findByRole('button', { name: /Descargar PDF/ })
     expect((boton as HTMLButtonElement).disabled).toBe(true)
     expect(screen.getByText('No hay resultados para descargar con los filtros seleccionados.')).toBeTruthy()
@@ -346,7 +363,7 @@ describe('Estadísticas de huella de carbono', () => {
     organizacionesMock.mockResolvedValue([{ id: 7, nombre: 'Planta Norte' }])
     opcionesMock.mockRejectedValue(new ErrorApi('El recurso no existe', 404))
     estadisticasMock.mockRejectedValue(new ErrorApi('El recurso no existe', 404))
-    render(<Reportes />)
+    renderReportes()
     expect(await screen.findByText('No tienes acceso a esa organización o ya no existe.')).toBeTruthy()
     await waitFor(() => expect(estadisticasMock).toHaveBeenCalled())
     await waitFor(() => expect(opcionesMock).toHaveBeenCalled())
@@ -360,7 +377,7 @@ describe('Estadísticas de huella de carbono', () => {
     organizacionesMock.mockResolvedValue([{ id: 7, nombre: 'Planta Norte' }])
     opcionesMock.mockRejectedValue(new ErrorApi('Sin conexión', 0))
     estadisticasMock.mockRejectedValue(new ErrorApi('Unidades mezcladas', 409))
-    render(<Reportes />)
+    renderReportes()
     await waitFor(() => expect(avisarMock).toHaveBeenCalledTimes(2))
     expect(avisarMock).toHaveBeenCalledWith('No fue posible comunicarse con el servicio. Revisa tu conexión.')
     expect(avisarMock).toHaveBeenCalledWith('Unidades mezcladas')
@@ -368,10 +385,21 @@ describe('Estadísticas de huella de carbono', () => {
 
   it('muestra la tabla con su cálculo de origen y la trazabilidad', async () => {
     prepararBackend()
-    render(<Reportes />)
+    renderReportes()
     expect(await screen.findByText('Cuartos frios')).toBeTruthy()
     expect(screen.getAllByText('#40').length).toBeGreaterThan(0)
     expect(screen.getByText(/GHG Protocol · versión 2026/)).toBeTruthy()
+  })
+
+  it('cambia el tipo de gráfica sin volver a consultar', async () => {
+    prepararBackend()
+    renderReportes()
+    await screen.findByText('2,5 t CO₂e')
+    const tipo = screen.getByRole('combobox', { name: 'Tipo de gráfica: Evolución de emisiones' })
+    const consultas = estadisticasMock.mock.calls.length
+    fireEvent.change(tipo, { target: { value: 'dona' } })
+    expect((tipo as HTMLSelectElement).value).toBe('dona')
+    expect(estadisticasMock.mock.calls.length).toBe(consultas)
   })
 
   it('arma la consulta de opciones con sede y periodos', () => {

@@ -12,7 +12,7 @@ import {
 } from '../../../services/catalogosService'
 import type { CatalogoFormulario, CatalogoSimple } from '../../../services/catalogosService'
 
-const POR_PAGINA = 8
+const POR_PAGINA = 10
 const VACIO: CatalogoFormulario = { codigo: '', nombre: '', descripcion: '', estado: 'activo' }
 
 function normalizar(texto: string) {

@@ -457,6 +457,13 @@ export async function listarFactores(): Promise<FactorEmision[]> {
   return respuesta.data.map(aFactor)
 }
 
+export async function listarFactoresDeFuente(fuenteId: string): Promise<FactorEmision[]> {
+  const respuesta = await api<{ data: FactorApi[] }>(
+    `/factores-emision?includeInactive=true&fuenteEmisionId=${fuenteId}`,
+  )
+  return respuesta.data.map(aFactor)
+}
+
 export async function crearFactor(datos: FactorFormulario): Promise<FactorEmision> {
   const respuesta = await api<{ data: FactorApi }>('/factores-emision', {
     method: 'POST',
@@ -526,4 +533,213 @@ export async function actualizarParametro(id: string, datos: ParametroFormulario
     body: JSON.stringify(cuerpoParametro(datos, true)),
   })
   return aParametro(respuesta.data)
+}
+
+export interface ActividadEmisionCatalogo {
+  id: string
+  codigo: string
+  nombre: string
+  alcanceId: string
+  alcanceCodigo: string
+  alcanceNombre: string
+  estado: EstadoCatalogo
+}
+
+export interface SubcategoriaEmisionCatalogo {
+  id: string
+  codigo: string
+  nombre: string
+  actividadEmisionId: string
+  actividadCodigo: string
+  actividadNombre: string
+  alcanceId: string
+  alcanceNombre: string
+  estado: EstadoCatalogo
+}
+
+export interface FuenteEmisionCatalogo {
+  id: string
+  codigo: string
+  nombre: string
+  descripcion: string
+  actividadId: string
+  actividadCodigo: string
+  actividadNombre: string
+  alcanceId: string
+  alcanceNombre: string
+  subcategoriaId: string
+  subcategoriaCodigo: string
+  subcategoriaNombre: string
+  estado: EstadoCatalogo
+}
+
+interface ActividadEmisionApi {
+  id: number
+  codigo: string
+  nombre: string
+  alcanceId: number
+  alcanceCodigo: string
+  alcanceNombre: string
+  active: boolean
+}
+
+interface SubcategoriaEmisionApi {
+  id: number
+  codigo: string
+  nombre: string
+  actividadEmisionId: number
+  actividadCodigo: string
+  actividadNombre: string
+  alcanceId: number | null
+  alcanceNombre: string
+  active: boolean
+}
+
+interface FuenteEmisionApi {
+  id: number
+  codigo: string
+  nombre: string
+  descripcion: string
+  actividadId: number | null
+  actividadCodigo: string
+  actividadNombre: string
+  alcanceId: number | null
+  alcanceNombre: string
+  subcategoriaId: number | null
+  subcategoriaCodigo: string
+  subcategoriaNombre: string
+  active: boolean
+}
+
+function aActividadEmision(item: ActividadEmisionApi): ActividadEmisionCatalogo {
+  return {
+    id: String(item.id),
+    codigo: item.codigo,
+    nombre: item.nombre,
+    alcanceId: String(item.alcanceId),
+    alcanceCodigo: item.alcanceCodigo,
+    alcanceNombre: item.alcanceNombre,
+    estado: estadoDe(item.active),
+  }
+}
+
+function aSubcategoriaEmision(item: SubcategoriaEmisionApi): SubcategoriaEmisionCatalogo {
+  return {
+    id: String(item.id),
+    codigo: item.codigo,
+    nombre: item.nombre,
+    actividadEmisionId: String(item.actividadEmisionId),
+    actividadCodigo: item.actividadCodigo,
+    actividadNombre: item.actividadNombre,
+    alcanceId: item.alcanceId ? String(item.alcanceId) : '',
+    alcanceNombre: item.alcanceNombre,
+    estado: estadoDe(item.active),
+  }
+}
+
+function aFuenteEmision(item: FuenteEmisionApi): FuenteEmisionCatalogo {
+  return {
+    id: String(item.id),
+    codigo: item.codigo,
+    nombre: item.nombre,
+    descripcion: item.descripcion ?? '',
+    actividadId: item.actividadId ? String(item.actividadId) : '',
+    actividadCodigo: item.actividadCodigo,
+    actividadNombre: item.actividadNombre,
+    alcanceId: item.alcanceId ? String(item.alcanceId) : '',
+    alcanceNombre: item.alcanceNombre,
+    subcategoriaId: item.subcategoriaId ? String(item.subcategoriaId) : '',
+    subcategoriaCodigo: item.subcategoriaCodigo,
+    subcategoriaNombre: item.subcategoriaNombre,
+    estado: estadoDe(item.active),
+  }
+}
+
+function filasDe<T>(respuesta: T[] | { data: T[] }) {
+  return Array.isArray(respuesta) ? respuesta : respuesta.data
+}
+
+function datoDe<T extends { id: number }>(respuesta: T | { data: T }) {
+  return 'data' in respuesta ? respuesta.data : respuesta
+}
+
+export async function listarActividadesEmision() {
+  const respuesta = await api<ActividadEmisionApi[] | { data: ActividadEmisionApi[] }>(
+    '/actividades-emision?includeInactive=true',
+  )
+  return filasDe(respuesta).map(aActividadEmision)
+}
+
+export async function guardarActividadEmision(
+  datos: { alcanceId: string; codigo: string; nombre: string; estado: EstadoCatalogo },
+  id?: string,
+) {
+  const cuerpo = {
+    alcanceId: Number(datos.alcanceId),
+    codigo: datos.codigo.trim(),
+    nombre: datos.nombre.trim(),
+    ...(id ? { active: datos.estado === 'activo' } : {}),
+  }
+  const respuesta = await api<ActividadEmisionApi | { data: ActividadEmisionApi }>(
+    id ? `/actividades-emision/${id}` : '/actividades-emision',
+    { method: id ? 'PATCH' : 'POST', body: JSON.stringify(cuerpo) },
+  )
+  return aActividadEmision(datoDe(respuesta))
+}
+
+export async function listarSubcategoriasEmision() {
+  const respuesta = await api<SubcategoriaEmisionApi[] | { data: SubcategoriaEmisionApi[] }>(
+    '/subcategorias-emision?includeInactive=true',
+  )
+  return filasDe(respuesta).map(aSubcategoriaEmision)
+}
+
+export async function guardarSubcategoriaEmision(
+  datos: { actividadEmisionId: string; codigo: string; nombre: string; estado: EstadoCatalogo },
+  id?: string,
+) {
+  const cuerpo = {
+    actividadEmisionId: Number(datos.actividadEmisionId),
+    codigo: datos.codigo.trim(),
+    nombre: datos.nombre.trim(),
+    ...(id ? { active: datos.estado === 'activo' } : {}),
+  }
+  const respuesta = await api<SubcategoriaEmisionApi | { data: SubcategoriaEmisionApi }>(
+    id ? `/subcategorias-emision/${id}` : '/subcategorias-emision',
+    { method: id ? 'PATCH' : 'POST', body: JSON.stringify(cuerpo) },
+  )
+  return aSubcategoriaEmision(datoDe(respuesta))
+}
+
+export async function listarFuentesEmision() {
+  const respuesta = await api<FuenteEmisionApi[] | { data: FuenteEmisionApi[] }>(
+    '/fuentes-emision?includeInactive=true',
+  )
+  return filasDe(respuesta).map(aFuenteEmision)
+}
+
+export async function guardarFuenteEmision(
+  datos: {
+    actividadId: string
+    subcategoriaId: string
+    codigo: string
+    nombre: string
+    descripcion: string
+    estado: EstadoCatalogo
+  },
+  id?: string,
+) {
+  const cuerpo = {
+    actividadEmisionId: Number(datos.actividadId),
+    subcategoriaEmisionId: datos.subcategoriaId ? Number(datos.subcategoriaId) : null,
+    codigo: datos.codigo.trim(),
+    nombre: datos.nombre.trim(),
+    descripcion: datos.descripcion.trim() || null,
+    ...(id ? { active: datos.estado === 'activo' } : {}),
+  }
+  const respuesta = await api<FuenteEmisionApi | { data: FuenteEmisionApi }>(
+    id ? `/fuentes-emision/${id}` : '/fuentes-emision',
+    { method: id ? 'PATCH' : 'POST', body: JSON.stringify(cuerpo) },
+  )
+  return aFuenteEmision(datoDe(respuesta))
 }

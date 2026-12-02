@@ -13,8 +13,8 @@ interface TablaDatosActividadProps {
 }
 
 /**
- * Tabla de datos de actividad.
- * El contenedor con desplazamiento horizontal lo provee la vista.
+ * Listado de datos de actividad.
+ * Cada fila agrupa lo que antes iba en columnas sueltas: lugar, medición y documento.
  */
 export default function TablaDatosActividad({
   datos,
@@ -31,12 +31,12 @@ export default function TablaDatosActividad({
         <thead>
           <tr>
             <th scope="col">Actividad</th>
-            <th scope="col">Organización</th>
-            <th scope="col">Sede</th>
-            <th scope="col">Qué se copia</th>
-            <th scope="col">Cantidad</th>
-            <th scope="col">Unidad</th>
-            <th scope="col">Fuente de emisión</th>
+            <th scope="col">Lugar</th>
+            <th scope="col">Periodo</th>
+            <th scope="col" className="dad-num">
+              Medición
+            </th>
+            <th scope="col">Fuente</th>
             <th scope="col">Alcance</th>
             <th scope="col">Documento</th>
             <th scope="col">Estado</th>
@@ -48,27 +48,26 @@ export default function TablaDatosActividad({
             <tr key={dato.id}>
               <td>
                 <span className="dad-actividad">{dato.activityName}</span>
-                {dato.processName && <small className="dad-proceso">{dato.processName}</small>}
-              </td>
-              <td>{dato.organizationName || '—'}</td>
-              <td>{dato.sedeName || '—'}</td>
-              <td>
-                <span className="dad-que-se-copia">{dato.whatToCopy}</span>
+                {dato.processName ? <small className="dad-secundario">{dato.processName}</small> : null}
               </td>
               <td>
+                <span className="dad-lugar">{dato.sedeName || 'Sin sede'}</span>
+                {dato.organizationName ? <small className="dad-secundario">{dato.organizationName}</small> : null}
+              </td>
+              <td>{dato.periodName || '—'}</td>
+              <td className="dad-num">
                 <span className="dad-cantidad">{dato.quantity}</span>
-              </td>
-              <td>
                 <span className="dad-unidad">{dato.unitSymbol}</span>
               </td>
               <td>{dato.emissionSourceName}</td>
               <td>
-                <span className="dad-alcance" title={dato.scopeName}>
-                  {dato.scopeCode}
+                <span className="dad-alcance" title={dato.scopeCode}>
+                  {dato.scopeName || dato.scopeCode}
                 </span>
               </td>
               <td>
                 <span className="dad-documento">{dato.document}</span>
+                {dato.whatToCopy ? <small className="dad-secundario">{dato.whatToCopy}</small> : null}
               </td>
               <td>
                 <span className="gst-estado gst-estado--activo">{dato.status}</span>

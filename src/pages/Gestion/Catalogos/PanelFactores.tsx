@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Pencil, Plus, Power } from 'lucide-react'
 import Button from '../../../components/common/Button'
 import Modal from '../../../components/common/Modal'
@@ -46,6 +47,8 @@ export default function PanelFactores() {
   const [versiones, setVersiones] = useState<VersionMetodologia[]>([])
   const [fuentes, setFuentes] = useState<OpcionReferencia[]>([])
   const [unidades, setUnidades] = useState<OpcionReferencia[]>([])
+  const [params] = useSearchParams()
+  const fuenteFiltro = params.get('fuente') ?? ''
   const [metodologiaId, setMetodologiaId] = useState('')
   const [filtroMetodologia, setFiltroMetodologia] = useState('')
   const [cargando, setCargando] = useState(true)
@@ -95,9 +98,15 @@ export default function PanelFactores() {
   }, [metodologiaId, avisar])
 
   const visibles = useMemo(
-    () => factores.filter((factor) => !filtroMetodologia || factor.metodologiaId === filtroMetodologia),
-    [factores, filtroMetodologia],
+    () =>
+      factores.filter(
+        (factor) =>
+          (!filtroMetodologia || factor.metodologiaId === filtroMetodologia) &&
+          (!fuenteFiltro || factor.fuenteEmisionId === fuenteFiltro),
+      ),
+    [factores, filtroMetodologia, fuenteFiltro],
   )
+  const fuenteElegida = fuentes.find((item) => item.id === fuenteFiltro)
 
   function abrir(factor: FactorEmision | null) {
     setEdicion(factor)
@@ -118,7 +127,7 @@ export default function PanelFactores() {
             fechaFinVigencia: factor.fechaFinVigencia,
             estado: factor.estado,
           }
-        : VACIO,
+        : { ...VACIO, fuenteEmisionId: fuenteFiltro },
     )
     setAbierto(true)
   }
@@ -144,8 +153,14 @@ export default function PanelFactores() {
   return (
     <>
       <p className="cat-ayuda">
-        Convierte una cantidad consumida en CO₂ equivalente. La unidad y la fuente de emisión se eligen de los catálogos que carga tu compañera.
+        Convierte la cantidad de una fuente en CO₂ equivalente. Cada fuente de la calculadora necesita al menos un factor vigente.
       </p>
+      {fuenteFiltro ? (
+        <p className="cat-nota">
+          Factores de {fuenteElegida ? `${fuenteElegida.codigo} · ${fuenteElegida.nombre}` : 'la fuente elegida'}.{' '}
+          <Link to="/gestion/catalogos?seccion=cadena">Volver a alcances</Link>
+        </p>
+      ) : null}
       {faltanReferencias ? (
         <p className="cat-nota">Para crear un factor hacen falta unidades de medida y fuentes de emisión activas.</p>
       ) : null}

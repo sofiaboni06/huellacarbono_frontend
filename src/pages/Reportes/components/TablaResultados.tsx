@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { History } from 'lucide-react'
 import type { FilaResultado, TrazaCalculo } from '../../../services/estadisticasCarbonoService'
 import { formatoDecimal, formatoFechaHora, SIN_DATO } from '../estadisticasFormato'
 import PanelEstadistica from './PanelEstadistica'
+
+const POR_PAGINA = 10
 
 type Columna = 'periodo' | 'sede' | 'alcance' | 'fuente' | 'actividad' | 'categoria' | 'emisiones'
 
@@ -51,6 +53,7 @@ export default function TablaResultados({
     columna: null,
     ascendente: true,
   })
+  const [pagina, setPagina] = useState(1)
 
   const ordenadas = useMemo(() => {
     if (!orden.columna) return filas
@@ -65,6 +68,15 @@ export default function TablaResultados({
     })
     return copia
   }, [filas, orden])
+
+  useEffect(() => {
+    setPagina(1)
+  }, [filas])
+
+  const totalPaginas = Math.max(1, Math.ceil(ordenadas.length / POR_PAGINA))
+  const paginaSegura = Math.min(pagina, totalPaginas)
+  const desde = ordenadas.length === 0 ? 0 : (paginaSegura - 1) * POR_PAGINA
+  const visibles = ordenadas.slice(desde, desde + POR_PAGINA)
 
   function ordenarPor(columna: Columna) {
     setOrden((actual) => ({
@@ -110,7 +122,7 @@ export default function TablaResultados({
             </tr>
           </thead>
           <tbody>
-            {ordenadas.map((fila, indice) => (
+            {visibles.map((fila, indice) => (
               <tr
                 key={`${fila.calculoId}-${fila.sedeId}-${fila.alcanceId}-${fila.fuenteId}-${fila.actividadOperativaId}-${fila.categoriaEmisionId}-${indice}`}
               >
@@ -132,6 +144,28 @@ export default function TablaResultados({
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div className="est-paginacion">
+        <p>
+          Mostrando <b>{ordenadas.length === 0 ? 0 : desde + 1}–{Math.min(desde + POR_PAGINA, ordenadas.length)}</b> de{' '}
+          <b>{ordenadas.length}</b>
+        </p>
+        <nav aria-label="Paginación de resultados detallados">
+          <button type="button" onClick={() => setPagina((actual) => Math.max(1, actual - 1))} disabled={paginaSegura <= 1}>
+            Anterior
+          </button>
+          <span>
+            {paginaSegura} / {totalPaginas}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPagina((actual) => Math.min(totalPaginas, actual + 1))}
+            disabled={paginaSegura >= totalPaginas}
+          >
+            Siguiente
+          </button>
+        </nav>
       </div>
 
       {trazabilidad.length ? (

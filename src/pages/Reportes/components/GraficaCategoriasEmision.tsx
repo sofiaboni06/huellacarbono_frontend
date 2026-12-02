@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { LayoutGrid } from 'lucide-react'
 import type { GrupoCategoriaEmision } from '../../../services/estadisticasCarbonoService'
-import GraficaBarrasHorizontales from './GraficaBarrasHorizontales'
+import { GraficaDinamica, TIPOS_GRAFICA, type TipoGrafica } from './GraficaDinamica'
 import PanelEstadistica from './PanelEstadistica'
+import SelectorTipoGrafica from './SelectorTipoGrafica'
 
 const MAXIMO = 10
 
@@ -16,10 +18,12 @@ export default function GraficaCategoriasEmision({
   categorias: GrupoCategoriaEmision[]
   cargando: boolean
 }) {
-  const barras = categorias.slice(0, MAXIMO).map((categoria) => ({
+  const [tipo, setTipo] = useState<TipoGrafica>('horizontal')
+  const datos = categorias.slice(0, MAXIMO).map((categoria) => ({
     clave: `categoria-${categoria.categoriaEmisionId ?? 'sin'}`,
     nombre: [categoria.codigo, categoria.nombre].filter(Boolean).join(' '),
     detalle: 'Categoría del catálogo GEI',
+    valor: Number(categoria.tCo2e),
     tCo2e: categoria.tCo2e,
     porcentaje: categoria.porcentaje,
   }))
@@ -35,9 +39,18 @@ export default function GraficaCategoriasEmision({
       }
       icono={LayoutGrid}
       cargando={cargando}
-      vacio={barras.length ? null : cargando ? 'Cargando datos…' : 'Sin resultados por categoría de emisión.'}
+      acciones={
+        <SelectorTipoGrafica
+          id="est-tipo-categorias"
+          titulo="Categorías de emisión"
+          valor={tipo}
+          opciones={TIPOS_GRAFICA}
+          onCambiar={setTipo}
+        />
+      }
+      vacio={datos.length ? null : cargando ? 'Cargando datos…' : 'Sin resultados por categoría de emisión.'}
     >
-      <GraficaBarrasHorizontales barras={barras} color="var(--hv-impacto)" nombreSerie="Emisiones" />
+      <GraficaDinamica puntos={datos} tipo={tipo} color="var(--hv-impacto)" />
     </PanelEstadistica>
   )
 }

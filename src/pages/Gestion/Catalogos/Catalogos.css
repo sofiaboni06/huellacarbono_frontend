@@ -36,5 +36,73 @@
 }
 
 .cat .gst-tabs {
-  margin-bottom: 16px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 16px;
+  flex-wrap: wrap;
+  overflow: visible;
+  border-radius: 16px;
+}
+
+.cat-camino {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 14px;
+}
+
+.cat-camino-sep {
+  color: var(--hv-muted);
+}
+
+.cat-camino-actual {
+  font-weight: 650;
+}
+
+.cat-camino button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hv-ink);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cat-entrar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cat-entrar:hover,
+.cat-entrar:focus-visible {
+  color: #1677f2;
+}
+
+.cat-enlace {
+  margin: 0 8px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hv-ink);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cat-ir {
+  font-weight: 600;
+  color: var(--hv-ink);
 }

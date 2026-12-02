@@ -4,7 +4,7 @@ import type {
   OpcionesEstadisticas,
   OrganizacionEstadisticas,
 } from '../../../services/estadisticasCarbonoService'
-import { alternarId } from '../estadisticasFormato'
+import SelectPeriodos from './SelectPeriodos'
 
 interface FiltrosEstadisticasProps {
   organizaciones: OrganizacionEstadisticas[]
@@ -98,7 +98,20 @@ export default function FiltrosEstadisticas({
 
   return (
     <section className="est-filtros" aria-label="Filtros de estadísticas">
-      <div className="est-filtros-rejilla">
+      <header className="est-filtros-cabecera">
+        <div>
+          <h2>Filtros</h2>
+          <p>Acota la consulta. Si no marcas periodos, se incluyen todos.</p>
+        </div>
+        {hayFiltros ? (
+          <button type="button" className="est-limpiar" onClick={limpiar} disabled={deshabilitado}>
+            <X size={14} strokeWidth={2.4} aria-hidden="true" />
+            Limpiar filtros
+          </button>
+        ) : null}
+      </header>
+
+      <div className="est-filtros-rejilla est-filtros-rejilla--ambito">
         <div className="vst-campo est-campo">
           <label htmlFor="est-organizacion">Organización</label>
           <select
@@ -141,6 +154,17 @@ export default function FiltrosEstadisticas({
           </select>
         </div>
 
+        <SelectPeriodos
+          periodos={opciones?.periodos ?? []}
+          elegidos={filtros?.periodoIds ?? []}
+          deshabilitado={!listo || deshabilitado}
+          onCambiar={(periodoIds) => cambiar({ periodoIds })}
+        />
+      </div>
+
+      <div className="est-filtros-corte" aria-hidden="true" />
+
+      <div className="est-filtros-rejilla est-filtros-rejilla--clasificacion">
         <div className="vst-campo est-campo">
           <label htmlFor="est-alcance">Alcance</label>
           <select
@@ -213,42 +237,6 @@ export default function FiltrosEstadisticas({
             ))}
           </select>
         </div>
-      </div>
-
-      <div className="est-periodos" role="group" aria-label="Periodos">
-        <span className="est-periodos-titulo">Periodos</span>
-        <button
-          type="button"
-          className={`est-chip ${filtros?.periodoIds.length ? '' : 'est-chip--activo'}`}
-          aria-pressed={!filtros?.periodoIds.length}
-          disabled={!listo || deshabilitado}
-          onClick={() => cambiar({ periodoIds: [] })}
-        >
-          Todos
-        </button>
-        {(opciones?.periodos ?? []).map((periodo) => {
-          const activo = Boolean(filtros?.periodoIds.includes(periodo.id))
-          return (
-            <button
-              key={periodo.id}
-              type="button"
-              className={`est-chip ${activo ? 'est-chip--activo' : ''} ${periodo.tieneCalculo ? '' : 'est-chip--sin-calculo'}`}
-              aria-pressed={activo}
-              disabled={!listo || deshabilitado}
-              title={periodo.tieneCalculo ? `${periodo.fechaInicio} a ${periodo.fechaFin}` : 'Periodo sin cálculo de carbono'}
-              onClick={() => filtros && cambiar({ periodoIds: alternarId(filtros.periodoIds, periodo.id) })}
-            >
-              {periodo.nombre}
-              {periodo.tieneCalculo ? null : <small> · sin cálculo</small>}
-            </button>
-          )
-        })}
-        {hayFiltros ? (
-          <button type="button" className="est-limpiar" onClick={limpiar} disabled={deshabilitado}>
-            <X size={14} strokeWidth={2.4} aria-hidden="true" />
-            Limpiar filtros
-          </button>
-        ) : null}
       </div>
 
       {opciones?.acceso.tipo === 'PARCIAL' ? (

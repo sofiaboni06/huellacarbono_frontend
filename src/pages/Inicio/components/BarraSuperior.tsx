@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { Bell, Menu as MenuIcon, Search, X } from 'lucide-react'
 import { useNotificaciones } from '../../../context/NotificacionesContext'
 import { usePerfil } from '../../../context/PerfilContext'
+import { esAdminGeneral, esRutaDeOperacion } from '../../../services/acceso'
 import { useClickOutside } from '../../../hooks/useClickOutside'
 import MenuNotificaciones from './MenuNotificaciones'
 import MenuPerfil from './MenuPerfil'
@@ -45,6 +46,13 @@ const SECCIONES: SeccionBuscable[] = [
   { titulo: 'Gestión de perfiles', to: '/gestion/perfiles', claves: 'gestion perfiles administrar', codigo: 'rol.ver' },
   { titulo: 'Roles y permisos', to: '/gestion/roles-permisos', claves: 'roles permisos gestion seguridad', codigo: 'rol.ver' },
   { titulo: 'Organizaciones', to: '/gestion/organizaciones', claves: 'organizaciones sedes departamentos municipios empresas', codigo: 'organizacion.ver' },
+  { titulo: 'Alcances 1, 2 y 3', to: '/gestion/catalogos?seccion=cadena', claves: 'alcances actividades fuentes factores emision calculadora huella carbono', codigo: 'alcance_emision.ver' },
+  { titulo: 'Metodologías', to: '/gestion/catalogos?seccion=metodologias', claves: 'metodologias catalogo huella carbono', codigo: 'metodologia.ver' },
+  { titulo: 'Factores de emisión', to: '/gestion/catalogos?seccion=factores', claves: 'factores emision catalogo huella carbono', codigo: 'factor_emision.ver' },
+  { titulo: 'Unidades de medida', to: '/gestion/unidades-medida', claves: 'unidades medida catalogo huella carbono', codigo: 'unidad_medida.ver' },
+  { titulo: 'Tipos de agua', to: '/gestion/catalogos?seccion=tipos-agua', claves: 'tipos agua catalogo huella', codigo: 'tipo_agua.ver' },
+  { titulo: 'Componentes hídricos', to: '/gestion/catalogos?seccion=componentes', claves: 'componentes hidricos catalogo agua', codigo: 'componente_hidrico.ver' },
+  { titulo: 'Parámetros hídricos', to: '/gestion/catalogos?seccion=parametros', claves: 'parametros hidricos catalogo agua', codigo: 'parametro_hidrico.ver' },
 ]
 
 /** Quita acentos y pasa a minúsculas para comparar búsquedas. */
@@ -71,7 +79,8 @@ export default function BarraSuperior({
 }: BarraSuperiorProps) {
   const navigate = useNavigate()
   const { noLeidas } = useNotificaciones()
-  const { perfil, puede } = usePerfil()
+  const { perfil, puede, rol } = usePerfil()
+  const adminGeneral = esAdminGeneral(rol)
 
   const buscadorRef = useRef<HTMLInputElement>(null)
   const [consulta, setConsulta] = useState('')
@@ -90,13 +99,14 @@ export default function BarraSuperior({
     const texto = normalizar(consulta.trim())
     if (!texto) return []
     return SECCIONES.filter((seccion) => {
+      if (adminGeneral && esRutaDeOperacion(seccion.to)) return false
       if (seccion.codigo) {
         const codigos = typeof seccion.codigo === 'string' ? [seccion.codigo] : seccion.codigo
         if (!codigos.some((codigo) => puede(codigo))) return false
       }
       return normalizar(seccion.titulo).includes(texto) || normalizar(seccion.claves).includes(texto)
     }).slice(0, 6)
-  }, [consulta, puede])
+  }, [adminGeneral, consulta, puede])
 
   const ir = (to: string) => {
     setConsulta('')

@@ -10,67 +10,84 @@
   padding-bottom: 4px;
 }
 
-/* Once columnas: organización y sede van junto a la actividad. */
-.gst-tabla--datos {
-  min-width: 1320px;
+/* La tabla cabe en el ancho de la vista: el texto largo baja de línea. */
+.gst-datos .gst-tabla--datos {
+  min-width: 920px;
 }
 
-/* Actividad: la columna protagonista de la tabla. */
-.dad-actividad {
+.gst-datos .gst-tabla--datos thead th {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--hv-ink);
+}
+
+.gst-datos .gst-tabla--datos tbody td {
+  vertical-align: top;
+  line-height: 1.4;
+}
+
+.gst-datos .gst-tabla--datos tbody td:last-child {
+  vertical-align: middle;
+}
+
+/* Actividad y sede: nombre arriba, contexto debajo. */
+.dad-actividad,
+.dad-lugar {
+  display: block;
   font-weight: 600;
   color: var(--hv-ink);
 }
 
-/* Proceso: línea secundaria bajo el nombre de la actividad. */
-.dad-proceso {
+.dad-secundario {
   display: block;
+  max-width: 32ch;
   margin-top: 3px;
-  font-size: 0.74rem;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
   color: var(--hv-muted);
 }
 
-/* Qué se copia: descripción libre del documento. */
-.dad-que-se-copia {
-  color: var(--hv-text);
+/* Medición: el decimal original y la unidad en la misma celda. */
+.gst-datos .gst-tabla--datos th.dad-num,
+.gst-datos .gst-tabla--datos td.dad-num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Cantidad: cadena decimal original, sin abreviar ni redondear. */
 .dad-cantidad {
-  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--hv-verde);
-  white-space: nowrap;
+  font-weight: 700;
+  color: var(--hv-ink);
 }
 
-/* Unidad: símbolo tal como se escribe en las fórmulas. */
 .dad-unidad {
-  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
-  font-size: 0.82rem;
-  color: var(--hv-text);
-  white-space: nowrap;
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hv-muted);
 }
 
-/* Alcance: chip con el código (Alcance 1, 2, 3…). */
+/* Alcance: etiqueta corta, sin caja de código. */
 .dad-alcance {
   display: inline-block;
-  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
-  font-size: 0.74rem;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #e7f3ec;
+  font-size: 12.5px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--hv-ink);
-  background: var(--hv-blue-soft);
-  border: 1px solid var(--hv-line);
-  border-radius: var(--hv-radius-pill, 999px);
-  padding: 3px 10px;
+  color: #146b45;
   white-space: nowrap;
 }
 
-/* Documento: referencia del archivo o factura de origen. */
 .dad-documento {
-  font-size: 0.84rem;
-  color: var(--hv-text);
-  word-break: break-word;
+  display: block;
+  max-width: 28ch;
+  font-weight: 600;
+  color: var(--hv-ink);
+  overflow-wrap: anywhere;
 }
 
 /* ------------------------------ Formulario ------------------------------ */

@@ -1,11 +1,12 @@
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { useState } from 'react'
 import { BarChart3 } from 'lucide-react'
 import type { GrupoAlcance, PuntoEvolucion } from '../../../services/estadisticasCarbonoService'
-import { claveAlcance, colorAlcance, etiquetaAlcance, filasAlcancesPorPeriodo, formatoDecimal } from '../estadisticasFormato'
+import { claveAlcance, colorAlcance, etiquetaAlcance, filasAlcancesPorPeriodo } from '../estadisticasFormato'
+import { GraficaComparativa, TIPOS_COMPARATIVA, type TipoComparativa } from './GraficaDinamica'
 import PanelEstadistica from './PanelEstadistica'
-import TooltipEmisiones from './TooltipEmisiones'
+import SelectorTipoGrafica from './SelectorTipoGrafica'
 
-/** Barras apiladas: emisiones de cada alcance en cada periodo. */
+/** Comparación de los alcances 1, 2 y 3 en cada periodo. */
 export default function GraficaAlcancesPeriodo({
   puntos,
   alcances,
@@ -15,7 +16,17 @@ export default function GraficaAlcancesPeriodo({
   alcances: GrupoAlcance[]
   cargando: boolean
 }) {
-  const filas = filasAlcancesPorPeriodo(puntos).map((fila) => ({ ...fila, nombre: fila.periodo }))
+  const [tipo, setTipo] = useState<TipoComparativa>('apiladas')
+  const series = alcances.map((alcance) => ({
+    clave: claveAlcance(alcance.alcanceId),
+    nombre: etiquetaAlcance(alcance),
+    color: colorAlcance(alcance),
+  }))
+  const filas = filasAlcancesPorPeriodo(puntos).map((fila) => ({
+    nombre: String(fila.periodo),
+    estado: String(fila.estado),
+    valores: Object.fromEntries(series.map((serie) => [serie.clave, (fila[serie.clave] as number | null) ?? null])),
+  }))
   const hayDatos = puntos.some((punto) => punto.estado === 'CON_RESULTADOS')
 
   return (
@@ -25,36 +36,18 @@ export default function GraficaAlcancesPeriodo({
       descripcion="Comparación de los alcances 1, 2 y 3 en t CO₂e."
       icono={BarChart3}
       cargando={cargando}
+      acciones={
+        <SelectorTipoGrafica
+          id="est-tipo-alcances"
+          titulo="Alcances por periodo"
+          valor={tipo}
+          opciones={TIPOS_COMPARATIVA}
+          onCambiar={setTipo}
+        />
+      }
       vacio={hayDatos ? null : cargando ? 'Cargando datos…' : 'No hay resultados para comparar entre periodos.'}
     >
-      <div className="est-grafica">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={filas} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
-            <CartesianGrid stroke="var(--est-rejilla)" vertical={false} />
-            <XAxis dataKey="periodo" tick={{ fill: 'var(--est-eje)', fontSize: 12 }} tickLine={false} axisLine={false} />
-            <YAxis
-              tickFormatter={(valor) => formatoDecimal(String(valor))}
-              tick={{ fill: 'var(--est-eje)', fontSize: 12 }}
-              tickLine={false}
-              axisLine={false}
-              width={56}
-            />
-            <Tooltip content={<TooltipEmisiones />} cursor={{ fill: 'var(--est-cursor)' }} />
-            <Legend wrapperStyle={{ fontSize: 12 }} iconType="circle" />
-            {alcances.map((alcance) => (
-              <Bar
-                key={alcance.alcanceId}
-                dataKey={claveAlcance(alcance.alcanceId)}
-                name={etiquetaAlcance(alcance)}
-                stackId="alcances"
-                fill={colorAlcance(alcance)}
-                maxBarSize={56}
-                isAnimationActive={false}
-              />
-            ))}
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+      <GraficaComparativa filas={filas} series={series} tipo={tipo} />
     </PanelEstadistica>
   )
 }

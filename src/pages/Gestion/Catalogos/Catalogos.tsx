@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import PageHeader from '../../../components/common/PageHeader'
 import PlantillaVista from '../../../components/layout/PlantillaVista'
 import { usePerfil } from '../../../context/PerfilContext'
+import PanelCadena from './PanelCadena'
 import PanelFactores from './PanelFactores'
 import PanelMetodologias from './PanelMetodologias'
 import PanelParametros from './PanelParametros'
@@ -10,6 +11,11 @@ import PanelSimple from './PanelSimple'
 import './Catalogos.css'
 
 const SECCIONES = [
+  {
+    id: 'cadena',
+    etiqueta: 'Alcances 1, 2 y 3',
+    permiso: 'alcance_emision.ver',
+  },
   {
     id: 'tipos-agua',
     etiqueta: 'Tipos de agua',
@@ -22,7 +28,7 @@ const SECCIONES = [
   },
   {
     id: 'alcances',
-    etiqueta: 'Alcances',
+    etiqueta: 'Nombres de alcance',
     permiso: 'alcance_emision.ver',
   },
   {
@@ -53,7 +59,7 @@ export default function Catalogos() {
     <PlantillaVista titulo="Catálogos" className="gst gst-usuarios cat">
       <PageHeader
         titulo="Catálogos"
-        subtitulo="Listas que después se eligen al medir y al calcular. Unidades y fuentes de emisión se administran aparte."
+        subtitulo="La calculadora elige alcance, actividad, fuente y el factor de esa fuente. Aquí se cargan esos datos."
       />
       <nav className="gst-tabs" aria-label="Catálogos paramétricos">
         {visibles.map((seccion) => (
@@ -69,6 +75,7 @@ export default function Catalogos() {
         ))}
       </nav>
 
+      {activa === 'cadena' ? <PanelCadena /> : null}
       {activa === 'tipos-agua' ? (
         <PanelSimple
           ruta="tipos-agua"
