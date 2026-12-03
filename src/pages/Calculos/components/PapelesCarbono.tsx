@@ -789,8 +789,17 @@ export default function PapelesCarbono({
         observacion: formulario.observacion,
         parametrosCalculo: armarParametros(),
       })
+      let soporteOk = true
       if (archivoSoporte) {
-        await subirSoportePapel(creado.id, archivoSoporte)
+        try {
+          await subirSoportePapel(creado.id, archivoSoporte)
+        } catch (error) {
+          soporteOk = false
+          const detalle =
+            error instanceof ErrorApi ? error.message : 'No fue posible subir el PDF de soporte'
+          setErrorGuardar(detalle)
+          avisar(`El papel se guardó, pero el PDF no: ${detalle}`)
+        }
       }
       // Se conservan alcance y actividad para cargar varias facturas seguidas.
       setUnidadManual(false)
@@ -815,7 +824,9 @@ export default function PapelesCarbono({
         ),
       )
       await recargar()
-      avisar('Registro guardado. Se incluirá en el cálculo si su fuente tiene metodología y factor aprobados.')
+      if (soporteOk) {
+        avisar('Registro guardado. Se incluirá en el cálculo si su fuente tiene metodología y factor aprobados.')
+      }
     } catch (error) {
       const mensaje = error instanceof ErrorApi ? error.message : 'No se pudo guardar el registro.'
       setErrorGuardar(mensaje)
@@ -1320,7 +1331,15 @@ export default function PapelesCarbono({
                       accept="application/pdf,.pdf"
                       onChange={(evento) => {
                         const archivo = evento.target.files?.[0] ?? null
-                        if (archivo && archivo.type && archivo.type !== 'application/pdf') {
+                        const tipo = (archivo?.type || '').toLowerCase()
+                        const esPdf =
+                          !archivo ||
+                          archivo.name.toLowerCase().endsWith('.pdf') ||
+                          tipo === 'application/pdf' ||
+                          tipo === 'application/x-pdf' ||
+                          tipo === 'application/octet-stream' ||
+                          tipo === ''
+                        if (archivo && !esPdf) {
                           setErrorGuardar('Solo se admiten archivos PDF')
                           setArchivoSoporte(null)
                           evento.target.value = ''

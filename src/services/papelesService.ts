@@ -380,7 +380,8 @@ export async function rechazarPapel(id: string) {
 /** Sube un PDF de soporte (factura, bitácora) al papel ya creado. */
 export async function subirSoportePapel(id: string, archivo: File) {
   const cuerpo = new FormData()
-  cuerpo.append('archivo', archivo)
+  const nombre = archivo.name?.toLowerCase().endsWith('.pdf') ? archivo.name : `${archivo.name || 'soporte'}.pdf`
+  cuerpo.append('archivo', archivo, nombre)
   const respuesta = await api<{ data: PapelApi }>(`/datos-actividad-carbono/${id}/soporte`, {
     method: 'POST',
     body: cuerpo,
