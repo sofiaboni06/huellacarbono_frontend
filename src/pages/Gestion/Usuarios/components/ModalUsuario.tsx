@@ -269,9 +269,14 @@ export default function ModalUsuario({
               className="vst-select"
               value={datos.perfilId}
               onChange={(e) => cambiar('perfilId', e.target.value)}
+              disabled={perfilesDisponibles.length === 0}
               {...invalido('perfilId')}
             >
-              <option value="">Selecciona un perfil…</option>
+              <option value="">
+                {perfilesDisponibles.length === 0
+                  ? 'No hay perfiles disponibles…'
+                  : 'Selecciona un perfil…'}
+              </option>
               {perfilesDisponibles.map((perfil) => (
                 <option key={perfil.id} value={perfil.id}>
                   {etiquetaPerfil(perfil.nombre)}
@@ -280,6 +285,12 @@ export default function ModalUsuario({
               ))}
             </select>
             {errores.perfilId && <span className="vst-error">{errores.perfilId}</span>}
+            {!eligeCentro && perfilesDisponibles.length === 0 ? (
+              <p className="gst-ayuda">
+                Primero crea un perfil en Gestión → Perfiles y asígnale el proceso de huella en Roles y
+                permisos. Después podrás crear al analista aquí.
+              </p>
+            ) : null}
           </div>
 
           {pideCentro ? (

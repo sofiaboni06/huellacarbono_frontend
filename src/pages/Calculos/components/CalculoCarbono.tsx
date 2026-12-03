@@ -294,8 +294,8 @@ export default function CalculoCarbono() {
   const [verPeriodos, setVerPeriodos] = useState(false)
   const [recargaOpciones, setRecargaOpciones] = useState(0)
   const { permisos } = usePerfil()
-  const puedeVerPeriodos = permisos.includes('organizacion.ver')
-  const puedeEditarPeriodos = permisos.includes('organizacion.editar')
+  const puedeVerPeriodos = permisos.includes('periodo.ver')
+  const puedeEditarPeriodos = permisos.includes('periodo.crear') || permisos.includes('periodo.editar')
 
   useEffect(() => {
     void listarOrganizacionesCalculo()

@@ -9,7 +9,7 @@ import type { EstadoPeriodo, Periodo } from '../../../services/periodosService'
 interface Props {
   organizacionId: string
   organizacionNombre: string
-  /** Permiso organizacion.editar: crear periodos y cambiar su estado. */
+  /** Permisos periodo.crear / periodo.editar: crear periodos y cambiar su estado. */
   puedeEditar: boolean
   /** Se llama después de cada cambio para recargar las opciones del cálculo. */
   onCambio: () => void

@@ -302,7 +302,9 @@ export default function RolesPermisos() {
             <span className="gst-spinner" aria-hidden="true" />
             {cargandoPerfiles
               ? 'Cargando perfiles…'
-              : 'Selecciona un perfil para ver sus permisos.'}
+              : perfiles.length === 0
+                ? 'Crea primero un perfil en Gestión → Perfiles. Luego vuelve aquí y asígnale «Proceso completo de huella».'
+                : 'Selecciona un perfil para ver sus permisos.'}
           </div>
         ) : cargandoPermisos ? (
           <div className="gst-cargando" role="status">
