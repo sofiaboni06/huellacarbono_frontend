@@ -158,6 +158,120 @@
   color: var(--hv-blue);
 }
 
+.org-pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(22, 48, 68, 0.08);
+}
+
+.org-pestana {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--hv-muted);
+  border-radius: 999px;
+  padding: 9px 14px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.org-pestana:hover {
+  background: rgba(22, 119, 242, 0.08);
+  color: var(--hv-ink);
+}
+
+.org-pestana.is-activa {
+  background: rgba(22, 119, 242, 0.14);
+  color: #0b4f9c;
+}
+
+.org-pestana:focus-visible {
+  outline: 2px solid var(--hv-blue);
+  outline-offset: 2px;
+}
+
+.org-pestana-cuenta {
+  min-width: 1.4rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(22, 48, 68, 0.08);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.org-pestana.is-activa .org-pestana-cuenta {
+  background: rgba(11, 79, 156, 0.14);
+}
+
+.org-btn-entrar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 40px;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--hv-blue);
+  color: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.org-btn-entrar:hover {
+  background: #0f66d8;
+}
+
+.org-btn-entrar:focus-visible {
+  outline: 2px solid var(--hv-blue);
+  outline-offset: 2px;
+}
+
+.org-tarjeta-pie--principal {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.org-tarjeta-secundarias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.org-tarjeta--periodo .org-tarjeta-icono {
+  background: rgba(32, 185, 154, 0.12);
+  color: var(--hv-carbono);
+}
+
+.org-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .org-seccion-bloque {
   margin: 0 0 18px;
 }

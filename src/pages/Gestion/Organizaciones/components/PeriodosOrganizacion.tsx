@@ -18,7 +18,19 @@ function fechaLegible(iso: string) {
   return `${dia}/${mes}/${anio}`
 }
 
-export default function PeriodosOrganizacion({ organizacionId }: { organizacionId: string }) {
+function claseEstado(estado: Periodo['estado']) {
+  if (estado === 'ABIERTO') return ''
+  return ' org-badge--inactivo'
+}
+
+export default function PeriodosOrganizacion({
+  organizacionId,
+  embebido = false,
+}: {
+  organizacionId: string
+  /** Si va dentro de una pestaña, no repite título ni tarjeta externa. */
+  embebido?: boolean
+}) {
   const avisar = useAviso()
   const { puede } = usePerfil()
   const puedeVer = puede('periodo.ver')
@@ -66,14 +78,32 @@ export default function PeriodosOrganizacion({ organizacionId }: { organizacionI
 
   if (!puedeVer) return null
 
-  return (
-    <section className="vst-tarjeta gst-tabla-tarjeta org-bloque">
-      <div className="org-bloque-cabeza">
-        <div>
-          <h2>Periodos de medición</h2>
-          <p>Este calendario es solo de esta empresa. Otra organización puede medir otras fechas.</p>
+  const contenido = (
+    <>
+      {!embebido ? (
+        <div className="org-seccion-cabeza">
+          <div>
+            <h2>Periodos de medición</h2>
+            <p>Calendario propio de esta organización para registrar y calcular.</p>
+          </div>
+          {puedeCrear ? (
+            <Button
+              onClick={() => {
+                setEdicion(null)
+                setModal(true)
+              }}
+            >
+              <Plus size={16} />
+              Nuevo periodo
+            </Button>
+          ) : null}
         </div>
-        {puedeCrear ? (
+      ) : puedeCrear ? (
+        <div className="org-seccion-cabeza">
+          <div>
+            <h2 className="org-sr-only">Periodos</h2>
+            <p>Solo esta empresa usa estas fechas. Crea un periodo abierto antes de calcular.</p>
+          </div>
           <Button
             onClick={() => {
               setEdicion(null)
@@ -83,8 +113,10 @@ export default function PeriodosOrganizacion({ organizacionId }: { organizacionI
             <Plus size={16} />
             Nuevo periodo
           </Button>
-        ) : null}
-      </div>
+        </div>
+      ) : (
+        <p className="org-ayuda">Solo esta empresa usa estas fechas de medición.</p>
+      )}
 
       {cargando ? (
         <div className="gst-cargando" role="status">
@@ -92,51 +124,59 @@ export default function PeriodosOrganizacion({ organizacionId }: { organizacionI
           Cargando periodos…
         </div>
       ) : periodos.length === 0 ? (
-        <div className="gst-vacio">
-          <CalendarRange size={26} />
-          <p>Esta organización todavía no tiene periodos. Crea el primero antes de calcular.</p>
+        <div className="org-vacio-suave">
+          <CalendarRange size={26} aria-hidden="true" />
+          <h3>Sin periodos</h3>
+          <p>Crea el primero para poder registrar papeles y calcular la huella.</p>
         </div>
       ) : (
-        <div className="gst-tabla-envoltura">
-          <table className="gst-tabla">
-            <caption className="gst-sr-only">Periodos de la organización</caption>
-            <thead>
-              <tr>
-                <th scope="col">Periodo</th>
-                <th scope="col">Inicio</th>
-                <th scope="col">Fin</th>
-                <th scope="col">Estado</th>
-                {puedeEditar ? <th scope="col">Acciones</th> : null}
-              </tr>
-            </thead>
-            <tbody>
-              {periodos.map((periodo) => (
-                <tr key={periodo.id}>
-                  <td>
-                    <b>{periodo.nombre}</b>
-                  </td>
-                  <td>{fechaLegible(periodo.fechaInicio)}</td>
-                  <td>{fechaLegible(periodo.fechaFin)}</td>
-                  <td>{etiquetaPeriodo(periodo.estado)}</td>
-                  {puedeEditar ? (
-                    <td>
-                      <button
-                        type="button"
-                        className="gst-accion"
-                        aria-label={`Editar periodo ${periodo.nombre}`}
-                        onClick={() => {
-                          setEdicion(periodo)
-                          setModal(true)
-                        }}
-                      >
-                        <Pencil size={15} />
-                      </button>
-                    </td>
-                  ) : null}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="org-rejilla">
+          {periodos.map((periodo) => (
+            <article key={periodo.id} className="org-tarjeta org-tarjeta--periodo">
+              <div className="org-tarjeta-arriba">
+                <div className="org-tarjeta-identidad">
+                  <span className="org-tarjeta-icono" aria-hidden="true">
+                    <CalendarRange size={18} />
+                  </span>
+                  <div>
+                    <h3>{periodo.nombre}</h3>
+                    <p>
+                      {fechaLegible(periodo.fechaInicio)} — {fechaLegible(periodo.fechaFin)}
+                    </p>
+                  </div>
+                </div>
+                <span className={`org-badge${claseEstado(periodo.estado)}`}>
+                  <span className="org-badge-punto" aria-hidden="true" />
+                  {etiquetaPeriodo(periodo.estado)}
+                </span>
+              </div>
+
+              <div className="org-tarjeta-cuerpo">
+                <div>
+                  Inicio: <b>{fechaLegible(periodo.fechaInicio)}</b>
+                </div>
+                <div>
+                  Fin: <b>{fechaLegible(periodo.fechaFin)}</b>
+                </div>
+              </div>
+
+              {puedeEditar ? (
+                <div className="org-tarjeta-pie">
+                  <button
+                    type="button"
+                    className="org-btn-suave"
+                    onClick={() => {
+                      setEdicion(periodo)
+                      setModal(true)
+                    }}
+                  >
+                    <Pencil size={14} />
+                    Editar periodo
+                  </button>
+                </div>
+              ) : null}
+            </article>
+          ))}
         </div>
       )}
 
@@ -146,6 +186,10 @@ export default function PeriodosOrganizacion({ organizacionId }: { organizacionI
         onCerrar={() => setModal(false)}
         onGuardar={guardar}
       />
-    </section>
+    </>
   )
+
+  if (embebido) return <section aria-label="Periodos de medición">{contenido}</section>
+
+  return <section className="org-seccion-bloque">{contenido}</section>
 }

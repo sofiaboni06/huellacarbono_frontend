@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
   Building2,
-  ListTree,
+  CalendarRange,
+  ChevronRight,
   MapPin,
   Pencil,
   Plus,
@@ -27,6 +28,8 @@ import {
 import type { Organizacion, Sede, SedeFormulario } from '../../../services/organizacionesService'
 import './Organizaciones.css'
 
+type Pestana = 'sedes' | 'periodos'
+
 export default function OrganizacionDetalle() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
@@ -35,12 +38,14 @@ export default function OrganizacionDetalle() {
   const puedeCrear = puede('sede.crear')
   const puedeEditar = puede('sede.editar')
   const puedeVerProcesos = puede('proceso.ver')
+  const puedeVerPeriodos = puede('periodo.ver')
 
   const [organizacion, setOrganizacion] = useState<Organizacion | null>(null)
   const [sedes, setSedes] = useState<Sede[]>([])
   const [cargando, setCargando] = useState(true)
   const [modalSede, setModalSede] = useState(false)
   const [edicion, setEdicion] = useState<Sede | null>(null)
+  const [pestana, setPestana] = useState<Pestana>('sedes')
 
   const recargar = useCallback(async () => {
     try {
@@ -57,6 +62,10 @@ export default function OrganizacionDetalle() {
   useEffect(() => {
     void recargar()
   }, [recargar])
+
+  useEffect(() => {
+    if (!puedeVerPeriodos && pestana === 'periodos') setPestana('sedes')
+  }, [puedeVerPeriodos, pestana])
 
   async function guardarSede(datos: SedeFormulario) {
     try {
@@ -87,31 +96,21 @@ export default function OrganizacionDetalle() {
   }
 
   const titulo = organizacion?.nombre ?? 'Organización'
-  const sedesActivas = sedes.filter((sede) => sede.estado === 'activo').length
+  const sedesActivas = useMemo(
+    () => sedes.filter((sede) => sede.estado === 'activo').length,
+    [sedes],
+  )
 
   return (
     <PlantillaVista titulo={titulo} className="gst gst-usuarios">
       <PageHeader
-        titulo="Sedes de la organización"
-        subtitulo="Consulta el resumen, crea sedes y entra a sus procesos y actividades."
+        titulo={titulo}
+        subtitulo="Resumen de la organización. Trabaja sedes y periodos por separado."
         acciones={
-          <div className="gst-acciones">
-            <Link to="/gestion/organizaciones" className="hv-btn hv-btn-contorno">
-              <ArrowLeft size={16} />
-              Organizaciones
-            </Link>
-            {puedeCrear && organizacion?.estado === 'activo' ? (
-              <Button
-                onClick={() => {
-                  setEdicion(null)
-                  setModalSede(true)
-                }}
-              >
-                <Plus size={16} />
-                Nueva sede
-              </Button>
-            ) : null}
-          </div>
+          <Link to="/gestion/organizaciones" className="hv-btn hv-btn-contorno">
+            <ArrowLeft size={16} />
+            Organizaciones
+          </Link>
         }
       />
 
@@ -160,7 +159,8 @@ export default function OrganizacionDetalle() {
           <div className="org-overview-lado org-overview-lado--detalle">
             <h3 className="org-overview-detalle-titulo">Datos de la organización</h3>
             <p className="org-overview-detalle-texto">
-              Usa las sedes para organizar procesos y actividades del inventario de huella.
+              Abre una sede para gestionar procesos y actividades. Los periodos se configuran en su
+              propia pestaña.
             </p>
             <div className="org-overview-chips">
               {organizacion.direccion ? (
@@ -179,99 +179,153 @@ export default function OrganizacionDetalle() {
         </section>
       ) : null}
 
-      {organizacion ? <PeriodosOrganizacion organizacionId={id} /> : null}
+      <div className="org-pestanas" role="tablist" aria-label="Secciones de la organización">
+        <button
+          type="button"
+          role="tab"
+          id="tab-sedes"
+          aria-selected={pestana === 'sedes'}
+          aria-controls="panel-sedes"
+          className={`org-pestana${pestana === 'sedes' ? ' is-activa' : ''}`}
+          onClick={() => setPestana('sedes')}
+        >
+          <Warehouse size={15} aria-hidden="true" />
+          Sedes
+          <span className="org-pestana-cuenta">{sedes.length}</span>
+        </button>
+        {puedeVerPeriodos ? (
+          <button
+            type="button"
+            role="tab"
+            id="tab-periodos"
+            aria-selected={pestana === 'periodos'}
+            aria-controls="panel-periodos"
+            className={`org-pestana${pestana === 'periodos' ? ' is-activa' : ''}`}
+            onClick={() => setPestana('periodos')}
+          >
+            <CalendarRange size={15} aria-hidden="true" />
+            Periodos
+          </button>
+        ) : null}
+      </div>
 
-      <section className="org-seccion-bloque" aria-label="Sedes">
-        <div className="org-seccion-cabeza">
-          <div>
-            <h2>Sedes</h2>
-            <p>Cada sede concentra sus procesos operativos y actividades.</p>
-          </div>
-        </div>
-
-        {cargando ? (
-          <div className="gst-cargando" role="status">
-            <span className="gst-spinner" aria-hidden="true" />
-            Cargando sedes…
-          </div>
-        ) : sedes.length === 0 ? (
-          <div className="org-vacio-suave vst-tarjeta">
-            <h3>Aún no hay sedes</h3>
-            <p>Crea la primera sede para empezar a registrar procesos y actividades.</p>
-          </div>
-        ) : (
-          <div className="org-rejilla">
-            {sedes.map((sede) => (
-              <article
-                key={sede.id}
-                className={`org-tarjeta${sede.estado === 'inactivo' ? ' is-inactiva' : ''}`}
+      {pestana === 'sedes' ? (
+        <section
+          id="panel-sedes"
+          role="tabpanel"
+          aria-labelledby="tab-sedes"
+          className="org-seccion-bloque"
+        >
+          <div className="org-seccion-cabeza">
+            <div>
+              <h2>Sedes</h2>
+              <p>Entra a una sede para ver procesos y actividades. No mezclamos periodos aquí.</p>
+            </div>
+            {puedeCrear && organizacion?.estado === 'activo' ? (
+              <Button
+                onClick={() => {
+                  setEdicion(null)
+                  setModalSede(true)
+                }}
               >
-                <div className="org-tarjeta-arriba">
-                  <div className="org-tarjeta-identidad">
-                    <span className="org-tarjeta-icono" aria-hidden="true">
-                      <Warehouse size={18} />
+                <Plus size={16} />
+                Nueva sede
+              </Button>
+            ) : null}
+          </div>
+
+          {cargando ? (
+            <div className="gst-cargando" role="status">
+              <span className="gst-spinner" aria-hidden="true" />
+              Cargando sedes…
+            </div>
+          ) : sedes.length === 0 ? (
+            <div className="org-vacio-suave vst-tarjeta">
+              <h3>Aún no hay sedes</h3>
+              <p>Crea la primera sede para empezar a registrar procesos y actividades.</p>
+            </div>
+          ) : (
+            <div className="org-rejilla">
+              {sedes.map((sede) => (
+                <article
+                  key={sede.id}
+                  className={`org-tarjeta${sede.estado === 'inactivo' ? ' is-inactiva' : ''}`}
+                >
+                  <div className="org-tarjeta-arriba">
+                    <div className="org-tarjeta-identidad">
+                      <span className="org-tarjeta-icono" aria-hidden="true">
+                        <Warehouse size={18} />
+                      </span>
+                      <div>
+                        <h3>{sede.nombre}</h3>
+                        <p>{sede.codigo || sede.direccion || 'Sin código'}</p>
+                      </div>
+                    </div>
+                    <span
+                      className={`org-badge${sede.estado === 'inactivo' ? ' org-badge--inactivo' : ''}`}
+                    >
+                      <span className="org-badge-punto" aria-hidden="true" />
+                      {sede.estado === 'activo' ? 'Activa' : 'Inactiva'}
                     </span>
+                  </div>
+
+                  <div className="org-tarjeta-cuerpo">
                     <div>
-                      <h3>{sede.nombre}</h3>
-                      <p>{sede.codigo || sede.direccion || 'Sin código'}</p>
+                      Responsable: <b>{sede.responsableNombre || 'Sin responsable'}</b>
+                      {sede.responsableCargo ? ` · ${sede.responsableCargo}` : ''}
+                    </div>
+                    <div>
+                      Procesos activos: <b>{sede.procesosActivos}</b>
                     </div>
                   </div>
-                  <span className={`org-badge${sede.estado === 'inactivo' ? ' org-badge--inactivo' : ''}`}>
-                    <span className="org-badge-punto" aria-hidden="true" />
-                    {sede.estado === 'activo' ? 'Activa' : 'Inactiva'}
-                  </span>
-                </div>
 
-                <div className="org-tarjeta-cuerpo">
-                  <div>
-                    Responsable: <b>{sede.responsableNombre || 'Sin responsable'}</b>
-                    {sede.responsableCargo ? ` · ${sede.responsableCargo}` : ''}
-                  </div>
-                  <div>
-                    Procesos activos: <b>{sede.procesosActivos}</b>
-                  </div>
-                </div>
-
-                <div className="org-tarjeta-pie">
-                  {puedeVerProcesos ? (
-                    <button
-                      type="button"
-                      className="org-btn-suave org-btn-suave--primario"
-                      onClick={() => navigate(`/gestion/organizaciones/${id}/sedes/${sede.id}`)}
-                    >
-                      <ListTree size={14} />
-                      Procesos
-                    </button>
-                  ) : null}
-                  {puedeEditar ? (
-                    <>
+                  <div className="org-tarjeta-pie org-tarjeta-pie--principal">
+                    {puedeVerProcesos ? (
                       <button
                         type="button"
-                        className="org-btn-suave"
-                        onClick={() => {
-                          setEdicion(sede)
-                          setModalSede(true)
-                        }}
+                        className="org-btn-entrar"
+                        onClick={() => navigate(`/gestion/organizaciones/${id}/sedes/${sede.id}`)}
                       >
-                        <Pencil size={14} />
-                        Editar
+                        Abrir sede
+                        <ChevronRight size={16} aria-hidden="true" />
                       </button>
-                      <button
-                        type="button"
-                        className={`org-btn-suave ${sede.estado === 'activo' ? 'org-btn-suave--peligro' : 'org-btn-suave--ok'}`}
-                        onClick={() => void alternar(sede)}
-                      >
-                        <Power size={14} />
-                        {sede.estado === 'activo' ? 'Desactivar' : 'Activar'}
-                      </button>
-                    </>
-                  ) : null}
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
+                    ) : null}
+                    {puedeEditar ? (
+                      <div className="org-tarjeta-secundarias">
+                        <button
+                          type="button"
+                          className="org-btn-suave"
+                          onClick={() => {
+                            setEdicion(sede)
+                            setModalSede(true)
+                          }}
+                        >
+                          <Pencil size={14} />
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          className={`org-btn-suave ${sede.estado === 'activo' ? 'org-btn-suave--peligro' : 'org-btn-suave--ok'}`}
+                          onClick={() => void alternar(sede)}
+                        >
+                          <Power size={14} />
+                          {sede.estado === 'activo' ? 'Desactivar' : 'Activar'}
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : null}
+
+      {pestana === 'periodos' && organizacion ? (
+        <div id="panel-periodos" role="tabpanel" aria-labelledby="tab-periodos">
+          <PeriodosOrganizacion organizacionId={id} embebido />
+        </div>
+      ) : null}
 
       <ModalSede
         abierto={modalSede}
