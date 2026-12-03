@@ -697,18 +697,27 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin: 0 0 14px;
+  min-width: 0;
+}
+
+.org-bloque-cabeza > div {
+  min-width: 0;
+  flex: 1 1 220px;
 }
 
 .org-bloque-cabeza h2 {
   margin: 0;
   font-size: 1.05rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .org-bloque-cabeza p {
   margin: 4px 0 0;
   color: var(--hv-muted);
   font-size: 0.9rem;
+  line-height: 1.4;
 }
 
 @media (max-width: 920px) {

@@ -6,7 +6,6 @@
 
 /* La tarjeta de la tabla se cierra sin dobles bordes. */
 .gst-datos .gst-tabla-tarjeta {
-  overflow: hidden;
   padding-bottom: 4px;
 }
 

@@ -5,6 +5,5 @@
 @import '../gestion.css';
 
 .gst-usuarios .gst-tabla-tarjeta {
-  overflow: hidden;
   padding-bottom: 4px;
 }

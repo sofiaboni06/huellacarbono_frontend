@@ -1,7 +1,6 @@
 @import '../gestion.css';
 
 .gst-centros .gst-tabla-tarjeta {
-  overflow: hidden;
   padding-bottom: 4px;
   margin: 0;
 }

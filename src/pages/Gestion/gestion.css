@@ -166,6 +166,12 @@
 }
 
 /* --------------------------------- Tabla -------------------------------- */
+.gst-tabla-tarjeta {
+  overflow: hidden;
+  /* Evita que títulos/cabeceras se recorten con el border-radius + overflow. */
+  padding: 18px 22px 8px;
+}
+
 .gst-tabla-envoltura {
   overflow-x: auto;
   overflow-y: hidden;
