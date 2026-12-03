@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ListTree, Pencil, Plus, Power, Workflow } from 'lucide-react'
+import { ArrowLeft, ListTree, Pencil, Plus, Power } from 'lucide-react'
 import PlantillaVista, { useAviso } from '../../../components/layout/PlantillaVista'
 import PageHeader from '../../../components/common/PageHeader'
 import Button from '../../../components/common/Button'
@@ -21,6 +21,8 @@ import {
 import type { Ficha, FichaFormulario } from '../../../services/procesosService'
 import './Organizaciones.css'
 
+type Pestana = 'procesos' | 'actividades'
+
 export default function ProcesosSede() {
   const { id = '', sedeId = '' } = useParams()
   const avisar = useAviso()
@@ -36,6 +38,7 @@ export default function ProcesosSede() {
   const [actividades, setActividades] = useState<Ficha[]>([])
   const [procesoActivo, setProcesoActivo] = useState<Ficha | null>(null)
   const [cargando, setCargando] = useState(true)
+  const [pestana, setPestana] = useState<Pestana>('procesos')
   const [modalProceso, setModalProceso] = useState(false)
   const [edicionProceso, setEdicionProceso] = useState<Ficha | null>(null)
   const [modalActividad, setModalActividad] = useState(false)
@@ -61,8 +64,8 @@ export default function ProcesosSede() {
       setSede(lugar)
       setProcesos(lista)
       setProcesoActivo((actual) => {
-        if (!actual) return lista[0] ?? null
-        return lista.find((proceso) => proceso.id === actual.id) ?? lista[0] ?? null
+        if (!actual) return null
+        return lista.find((proceso) => proceso.id === actual.id) ?? null
       })
     } catch (error) {
       avisar(error instanceof Error ? error.message : 'No fue posible cargar los procesos.')
@@ -80,6 +83,11 @@ export default function ProcesosSede() {
       avisar(error instanceof Error ? error.message : 'No fue posible cargar las actividades.')
     })
   }, [procesoActivo, cargarActividades, avisar])
+
+  function abrirActividades(proceso: Ficha) {
+    setProcesoActivo(proceso)
+    setPestana('actividades')
+  }
 
   async function guardarProceso(datos: FichaFormulario) {
     try {
@@ -142,21 +150,24 @@ export default function ProcesosSede() {
     }
   }
 
-  const titulo = sede ? `Procesos de ${sede.nombre}` : 'Procesos'
-  const procesosActivos = procesos.filter((proceso) => proceso.estado === 'activo').length
+  const titulo = sede ? sede.nombre : 'Sede'
 
   return (
     <PlantillaVista titulo={titulo} className="gst gst-usuarios">
       <PageHeader
-        titulo="Procesos y actividades"
-        subtitulo="Elige un proceso a la izquierda y administra sus actividades a la derecha."
+        titulo={titulo}
+        subtitulo={
+          organizacion
+            ? `${organizacion.nombre} · ${organizacion.municipioNombre}`
+            : 'Procesos y actividades de la sede'
+        }
         acciones={
           <div className="gst-acciones">
             <Link to={`/gestion/organizaciones/${id}`} className="hv-btn hv-btn-contorno">
               <ArrowLeft size={16} />
               Sedes
             </Link>
-            {puedeCrearProceso && sede?.estado === 'activo' ? (
+            {pestana === 'procesos' && puedeCrearProceso && sede?.estado === 'activo' ? (
               <Button
                 onClick={() => {
                   setEdicionProceso(null)
@@ -167,244 +178,258 @@ export default function ProcesosSede() {
                 Nuevo proceso
               </Button>
             ) : null}
+            {pestana === 'actividades' &&
+            puedeCrearActividad &&
+            procesoActivo?.estado === 'activo' ? (
+              <Button
+                onClick={() => {
+                  setEdicionActividad(null)
+                  setModalActividad(true)
+                }}
+              >
+                <Plus size={16} />
+                Nueva actividad
+              </Button>
+            ) : null}
           </div>
         }
       />
 
-      {sede ? (
-        <section className="org-overview" aria-label="Resumen de la sede">
-          <div className="org-overview-lado org-overview-lado--resumen">
-            <div className="org-overview-icono" aria-hidden="true">
-              <Workflow size={24} />
-            </div>
-            <div>
-              <h2 className="org-overview-nombre">{sede.nombre}</h2>
-              <p className="org-overview-id">
-                {sede.codigo ? `Código ${sede.codigo}` : 'Sin código'}
-                {organizacion ? ` · ${organizacion.nombre}` : ''}
-              </p>
-            </div>
-            <span className={`org-badge${sede.estado === 'inactivo' ? ' org-badge--inactivo' : ''}`}>
-              <span className="org-badge-punto" aria-hidden="true" />
-              {sede.estado === 'activo' ? 'Activa' : 'Inactiva'}
-            </span>
-            <div className="org-meta">
-              <div className="org-meta-fila">
-                <span>Responsable</span>
-                <b>{sede.responsableNombre || 'Sin responsable'}</b>
-              </div>
-              <div className="org-meta-fila">
-                <span>Procesos activos</span>
-                <b>
-                  {procesosActivos} de {procesos.length}
-                </b>
-              </div>
-              <div className="org-meta-fila">
-                <span>Ubicación</span>
-                <b>
-                  {organizacion
-                    ? `${organizacion.municipioNombre}, ${organizacion.departamentoNombre}`
-                    : '—'}
-                </b>
-              </div>
-            </div>
-            <div className="org-overview-barra">
-              {sede.direccion || sede.correo || 'Sede operativa del inventario'}
-            </div>
-          </div>
+      <nav className="org-migas" aria-label="Ruta">
+        <Link to="/gestion/organizaciones">Organizaciones</Link>
+        <span>/</span>
+        <Link to={`/gestion/organizaciones/${id}`}>{organizacion?.nombre ?? 'Organización'}</Link>
+        <span>/</span>
+        <span>{sede?.nombre ?? 'Sede'}</span>
+        {procesoActivo && pestana === 'actividades' ? (
+          <>
+            <span>/</span>
+            <span>{procesoActivo.nombre}</span>
+          </>
+        ) : null}
+      </nav>
 
-          <div className="org-overview-lado org-overview-lado--detalle">
-            <h3 className="org-overview-detalle-titulo">Detalle de la sede</h3>
-            <p className="org-overview-detalle-texto">
-              Los procesos agrupan las actividades que luego alimentan la calculadora de huella.
-            </p>
-            <div className="org-overview-chips">
-              {sede.responsableCargo ? (
-                <span className="org-chip">{sede.responsableCargo}</span>
-              ) : null}
-              {sede.telefono ? <span className="org-chip">{sede.telefono}</span> : null}
-              {sede.correo ? <span className="org-chip">{sede.correo}</span> : null}
+      <div className="org-pestanas" role="tablist" aria-label="Procesos y actividades">
+        <button
+          type="button"
+          role="tab"
+          id="tab-procesos"
+          aria-selected={pestana === 'procesos'}
+          aria-controls="panel-procesos"
+          className={`org-pestana${pestana === 'procesos' ? ' is-activa' : ''}`}
+          onClick={() => setPestana('procesos')}
+        >
+          Procesos
+          <span className="org-pestana-cuenta">{procesos.length}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-actividades"
+          aria-selected={pestana === 'actividades'}
+          aria-controls="panel-actividades"
+          className={`org-pestana${pestana === 'actividades' ? ' is-activa' : ''}`}
+          onClick={() => setPestana('actividades')}
+          disabled={!procesoActivo}
+          title={procesoActivo ? undefined : 'Elige un proceso primero'}
+        >
+          Actividades
+          {procesoActivo ? (
+            <span className="org-pestana-cuenta">{actividades.length}</span>
+          ) : null}
+        </button>
+      </div>
+
+      {pestana === 'procesos' ? (
+        <section
+          id="panel-procesos"
+          role="tabpanel"
+          aria-labelledby="tab-procesos"
+          className="vst-tarjeta gst-tabla-tarjeta"
+        >
+          {cargando ? (
+            <div className="gst-cargando" role="status">
+              <span className="gst-spinner" aria-hidden="true" />
+              Cargando procesos…
             </div>
-          </div>
+          ) : procesos.length === 0 ? (
+            <div className="gst-vacio">
+              <p>Esta sede todavía no tiene procesos.</p>
+            </div>
+          ) : (
+            <div className="gst-tabla-envoltura">
+              <table className="gst-tabla">
+                <caption className="gst-sr-only">Procesos de la sede</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Proceso</th>
+                    <th scope="col">Actividades</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {procesos.map((proceso) => (
+                    <tr
+                      key={proceso.id}
+                      className={proceso.estado === 'inactivo' ? 'gst-fila--inactiva' : ''}
+                    >
+                      <td>
+                        <b>{proceso.nombre}</b>
+                        {proceso.descripcion ? (
+                          <div className="gst-correo">{proceso.descripcion}</div>
+                        ) : null}
+                      </td>
+                      <td>{proceso.actividadesActivas ?? 0}</td>
+                      <td>
+                        <span className={`gst-estado gst-estado--${proceso.estado}`}>
+                          {proceso.estado === 'activo' ? 'Activo' : 'Inactivo'}
+                        </span>
+                      </td>
+                      <td>
+                        <span className="gst-acciones">
+                          <button
+                            type="button"
+                            className="gst-accion"
+                            aria-label={`Ver actividades de ${proceso.nombre}`}
+                            title="Actividades"
+                            onClick={() => abrirActividades(proceso)}
+                          >
+                            <ListTree size={15} />
+                          </button>
+                          {puedeEditarProceso ? (
+                            <>
+                              <button
+                                type="button"
+                                className="gst-accion"
+                                aria-label={`Editar ${proceso.nombre}`}
+                                title="Editar"
+                                onClick={() => {
+                                  setEdicionProceso(proceso)
+                                  setModalProceso(true)
+                                }}
+                              >
+                                <Pencil size={15} />
+                              </button>
+                              <button
+                                type="button"
+                                className={`gst-accion ${proceso.estado === 'activo' ? 'gst-accion--apagar' : 'gst-accion--encender'}`}
+                                aria-label={
+                                  proceso.estado === 'activo'
+                                    ? `Desactivar ${proceso.nombre}`
+                                    : `Activar ${proceso.nombre}`
+                                }
+                                title={proceso.estado === 'activo' ? 'Desactivar' : 'Activar'}
+                                onClick={() => void alternarProceso(proceso)}
+                              >
+                                <Power size={15} />
+                              </button>
+                            </>
+                          ) : null}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       ) : null}
 
-      {cargando ? (
-        <div className="gst-cargando" role="status">
-          <span className="gst-spinner" aria-hidden="true" />
-          Cargando procesos…
-        </div>
-      ) : (
-        <div className="org-panel-doble">
-          <section className="org-panel" aria-label="Procesos">
-            <div className="org-panel-cabeza">
-              <h2>Procesos</h2>
-              {puedeCrearProceso && sede?.estado === 'activo' ? (
-                <button
-                  type="button"
-                  className="org-btn-suave"
-                  onClick={() => {
-                    setEdicionProceso(null)
-                    setModalProceso(true)
-                  }}
-                >
-                  <Plus size={14} />
-                  Nuevo
-                </button>
-              ) : null}
+      {pestana === 'actividades' ? (
+        <section
+          id="panel-actividades"
+          role="tabpanel"
+          aria-labelledby="tab-actividades"
+          className="vst-tarjeta gst-tabla-tarjeta"
+        >
+          <div className="org-bloque-cabeza">
+            <div>
+              <h2>Actividades de {procesoActivo?.nombre ?? 'proceso'}</h2>
+              <p>Registra aquí las actividades que alimentan el cálculo de huella.</p>
             </div>
+            <Button variante="contorno" onClick={() => setPestana('procesos')}>
+              <ArrowLeft size={15} />
+              Volver a procesos
+            </Button>
+          </div>
 
-            {procesos.length === 0 ? (
-              <div className="org-vacio-suave">
-                <h3>Sin procesos</h3>
-                <p>Crea el primer proceso de esta sede.</p>
-              </div>
-            ) : (
-              <div className="org-panel-lista">
-                {procesos.map((proceso) => {
-                  const activo = procesoActivo?.id === proceso.id
-                  return (
-                    <article
-                      key={proceso.id}
-                      className={`org-item${activo ? ' is-activo' : ''}${proceso.estado === 'inactivo' ? ' is-inactiva' : ''}`}
+          {!procesoActivo ? (
+            <div className="gst-vacio">
+              <p>Elige un proceso en la pestaña Procesos para ver sus actividades.</p>
+            </div>
+          ) : actividades.length === 0 ? (
+            <div className="gst-vacio">
+              <p>Este proceso todavía no tiene actividades.</p>
+            </div>
+          ) : (
+            <div className="gst-tabla-envoltura">
+              <table className="gst-tabla">
+                <caption className="gst-sr-only">Actividades del proceso</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Actividad</th>
+                    <th scope="col">Estado</th>
+                    {puedeEditarActividad ? <th scope="col">Acciones</th> : null}
+                  </tr>
+                </thead>
+                <tbody>
+                  {actividades.map((actividad) => (
+                    <tr
+                      key={actividad.id}
+                      className={actividad.estado === 'inactivo' ? 'gst-fila--inactiva' : ''}
                     >
-                      <button
-                        type="button"
-                        className="org-item-boton"
-                        onClick={() => setProcesoActivo(proceso)}
-                      >
-                        <div className="org-item-arriba">
-                          <div>
-                            <h3>{proceso.nombre}</h3>
-                            <p>{proceso.actividadesActivas ?? 0} actividades activas</p>
-                          </div>
-                          <span
-                            className={`org-badge${proceso.estado === 'inactivo' ? ' org-badge--inactivo' : ''}`}
-                          >
-                            <span className="org-badge-punto" aria-hidden="true" />
-                            {proceso.estado === 'activo' ? 'Activo' : 'Inactivo'}
-                          </span>
-                        </div>
-                        {proceso.descripcion ? (
-                          <p className="org-item-desc">{proceso.descripcion}</p>
+                      <td>
+                        <b>{actividad.nombre}</b>
+                        {actividad.descripcion ? (
+                          <div className="gst-correo">{actividad.descripcion}</div>
                         ) : null}
-                      </button>
-                      {puedeEditarProceso ? (
-                        <div className="org-item-acciones">
-                          <button
-                            type="button"
-                            className="org-btn-suave"
-                            onClick={() => {
-                              setEdicionProceso(proceso)
-                              setModalProceso(true)
-                            }}
-                          >
-                            <Pencil size={14} />
-                            Editar
-                          </button>
-                          <button
-                            type="button"
-                            className={`org-btn-suave ${proceso.estado === 'activo' ? 'org-btn-suave--peligro' : 'org-btn-suave--ok'}`}
-                            onClick={() => void alternarProceso(proceso)}
-                          >
-                            <Power size={14} />
-                            {proceso.estado === 'activo' ? 'Desactivar' : 'Activar'}
-                          </button>
-                        </div>
-                      ) : null}
-                    </article>
-                  )
-                })}
-              </div>
-            )}
-          </section>
-
-          <section className="org-panel" aria-label="Actividades del proceso">
-            <div className="org-panel-cabeza">
-              <h2>
-                {procesoActivo ? `Actividades · ${procesoActivo.nombre}` : 'Actividades'}
-              </h2>
-              {puedeCrearActividad && procesoActivo?.estado === 'activo' ? (
-                <button
-                  type="button"
-                  className="org-btn-suave org-btn-suave--primario"
-                  onClick={() => {
-                    setEdicionActividad(null)
-                    setModalActividad(true)
-                  }}
-                >
-                  <Plus size={14} />
-                  Nueva actividad
-                </button>
-              ) : null}
-            </div>
-
-            {!procesoActivo ? (
-              <div className="org-vacio-suave">
-                <ListTree size={22} aria-hidden="true" />
-                <h3>Selecciona un proceso</h3>
-                <p>Al elegirlo verás aquí sus actividades.</p>
-              </div>
-            ) : actividades.length === 0 ? (
-              <div className="org-vacio-suave">
-                <h3>Sin actividades</h3>
-                <p>Este proceso todavía no tiene actividades registradas.</p>
-              </div>
-            ) : (
-              <div className="org-panel-lista">
-                {actividades.map((actividad) => (
-                  <article
-                    key={actividad.id}
-                    className={`org-tarjeta${actividad.estado === 'inactivo' ? ' is-inactiva' : ''}`}
-                    style={{ boxShadow: 'none' }}
-                  >
-                    <div className="org-tarjeta-arriba">
-                      <div className="org-tarjeta-identidad">
-                        <span className="org-tarjeta-icono" aria-hidden="true">
-                          <ListTree size={16} />
+                      </td>
+                      <td>
+                        <span className={`gst-estado gst-estado--${actividad.estado}`}>
+                          {actividad.estado === 'activo' ? 'Activo' : 'Inactivo'}
                         </span>
-                        <div>
-                          <h3>{actividad.nombre}</h3>
-                          <p>{actividad.descripcion || 'Sin descripción'}</p>
-                        </div>
-                      </div>
-                      <span
-                        className={`org-badge${actividad.estado === 'inactivo' ? ' org-badge--inactivo' : ''}`}
-                      >
-                        <span className="org-badge-punto" aria-hidden="true" />
-                        {actividad.estado === 'activo' ? 'Activa' : 'Inactiva'}
-                      </span>
-                    </div>
-                    {puedeEditarActividad ? (
-                      <div className="org-tarjeta-pie">
-                        <button
-                          type="button"
-                          className="org-btn-suave"
-                          onClick={() => {
-                            setEdicionActividad(actividad)
-                            setModalActividad(true)
-                          }}
-                        >
-                          <Pencil size={14} />
-                          Editar
-                        </button>
-                        <button
-                          type="button"
-                          className={`org-btn-suave ${actividad.estado === 'activo' ? 'org-btn-suave--peligro' : 'org-btn-suave--ok'}`}
-                          onClick={() => void alternarActividad(actividad)}
-                        >
-                          <Power size={14} />
-                          {actividad.estado === 'activo' ? 'Desactivar' : 'Activar'}
-                        </button>
-                      </div>
-                    ) : null}
-                  </article>
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
-      )}
+                      </td>
+                      {puedeEditarActividad ? (
+                        <td>
+                          <span className="gst-acciones">
+                            <button
+                              type="button"
+                              className="gst-accion"
+                              aria-label={`Editar ${actividad.nombre}`}
+                              title="Editar"
+                              onClick={() => {
+                                setEdicionActividad(actividad)
+                                setModalActividad(true)
+                              }}
+                            >
+                              <Pencil size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              className={`gst-accion ${actividad.estado === 'activo' ? 'gst-accion--apagar' : 'gst-accion--encender'}`}
+                              aria-label={
+                                actividad.estado === 'activo'
+                                  ? `Desactivar ${actividad.nombre}`
+                                  : `Activar ${actividad.nombre}`
+                              }
+                              title={actividad.estado === 'activo' ? 'Desactivar' : 'Activar'}
+                              onClick={() => void alternarActividad(actividad)}
+                            >
+                              <Power size={15} />
+                            </button>
+                          </span>
+                        </td>
+                      ) : null}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ) : null}
 
       <ModalFicha
         abierto={modalProceso}

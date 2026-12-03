@@ -158,6 +158,30 @@
   color: var(--hv-blue);
 }
 
+.org-migas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0 0 12px;
+  color: var(--hv-muted);
+  font-size: 0.84rem;
+}
+
+.org-migas a {
+  color: var(--hv-blue);
+  font-weight: 600;
+}
+
+.org-migas a:hover {
+  text-decoration: underline;
+}
+
+.org-pestana:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .org-pestanas {
   display: flex;
   flex-wrap: wrap;
