@@ -76,8 +76,9 @@ export class Paginas {
     this.y = cabecera ? 111 : 0
     if (cabecera) {
       this.rect(0, 0, W, 82, AZUL)
-      this.imagen('Fabrica', M, 15, 166, 48)
-      this.text('REPORTE DE SOSTENIBILIDAD AMBIENTAL', 350, 49, 7.5, '#ffffff', false)
+      // Fábrica a la izquierda; el título a la derecha, sin solaparse.
+      this.imagen('Fabrica', M, 17, 148, 48)
+      this.text('REPORTE DE SOSTENIBILIDAD AMBIENTAL', 220, 48, 9, '#ffffff', true)
     }
   }
   finish() {
@@ -86,7 +87,22 @@ export class Paginas {
   }
   private pie(numero: number) {
     const [r, g, b] = color(AZUL_LINEA)
-    return `q ${r} ${g} ${b} RG 0.6 w ${M} 62 m ${W - M} 62 l S Q\n${this.imageOp('Sena', M + 8, 19, 40, 35)}\n${this.textOp('GEOVA · Plataforma de gestión ambiental', 229, 37, 7, '#5e91a8', false)}\n${this.imageOp('Geova', W - M - 73, 15, 68, 39)}\n${this.textOp(`Página ${numero}`, W - M - 58, 10, 6.4, '#688b9a', false)}`
+    // `imageOp`/`textOp` miden `top` desde arriba de la página.
+    // Antes se pasaban valores pequeños (19, 15…) y los logos del pie
+    // se dibujaban encima del encabezado, tapando Fábrica con SENA.
+    const senaH = 40
+    const geovaH = 40
+    const senaTop = H - 14 - senaH
+    const geovaTop = H - 14 - geovaH
+    const textoTop = H - 30 - 7.2
+    const paginaTop = H - 12 - 6.4
+    return [
+      `q ${r} ${g} ${b} RG 0.6 w ${M} 62 m ${W - M} 62 l S Q`,
+      this.imageOp('Sena', M + 2, senaTop, 40, senaH),
+      this.textOp('GEOVA · Plataforma de gestión ambiental', 175, textoTop, 7.2, '#5e91a8', false),
+      this.imageOp('Geova', W - M - 44, geovaTop, 40, geovaH),
+      this.textOp(`Página ${numero}`, W / 2 - 22, paginaTop, 6.4, '#688b9a', false),
+    ].join('\n')
   }
   textOp(texto: string, x: number, top: number, size: number, hex: string, bold: boolean) {
     const [r, g, b] = color(hex)

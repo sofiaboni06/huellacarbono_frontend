@@ -69,15 +69,15 @@ body:has(.hv-inicio) {
 }
 
 .hv-inicio .ini-lateral-marca-icono {
-  width: 40px;
-  height: 40px;
+  width: 56px;
+  height: 56px;
   object-fit: contain;
 }
 
 .hv-inicio .ini-lateral-marca-texto,
 .hv-inicio .ini-lateral-marca-texto b {
   color: var(--hv-noche);
-  font-size: 17px;
+  font-size: 20px;
   font-style: normal;
   font-weight: 650;
   letter-spacing: -0.03em;
@@ -85,7 +85,7 @@ body:has(.hv-inicio) {
 
 .hv-inicio .ini-lateral-marca-texto i {
   color: var(--hv-azul-intenso);
-  font-size: 17px;
+  font-size: 20px;
   font-style: normal;
   font-weight: 650;
   letter-spacing: -0.03em;

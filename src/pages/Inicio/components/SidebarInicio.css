@@ -42,14 +42,14 @@
 }
 
 .ini-lateral-marca-icono {
-  width: 22px;
-  height: 22px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   object-fit: contain;
 }
 
 .ini-lateral-marca-texto {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.3px;
   line-height: 1;
@@ -475,12 +475,12 @@
   }
 
   .ini-lateral-marca-texto {
-    font-size: 16px;
+    font-size: 18px;
   }
 
   .ini-lateral-marca-icono {
-    width: 26px;
-    height: 26px;
+    width: 44px;
+    height: 44px;
   }
 
   .ini-lateral-usuario-boton {
