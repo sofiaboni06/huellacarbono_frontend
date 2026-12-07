@@ -5,11 +5,13 @@ export const PERMISOS_CATALOGO = [
   'metodologia.ver',
   'factor_emision.ver',
   'parametro_hidrico.ver',
+  'asistente_lexico.ver',
 ] as const
 
 /** Código que abre cada vista de gestión. El resto de la app no tiene permiso en la API. */
 const CODIGO_POR_RUTA: { prefijo: string; codigo: string | readonly string[] }[] = [
   { prefijo: '/calculos', codigo: ['calculo_carbono.ver', 'calculo_carbono.crear'] },
+  { prefijo: '/asistente', codigo: ['calculo_carbono.ver', 'calculo_carbono.crear'] },
   { prefijo: '/reportes', codigo: 'calculo_carbono.ver' },
   { prefijo: '/datos-actividad', codigo: 'dato_actividad.ver' },
   { prefijo: '/gestion/usuarios', codigo: 'usuario.ver' },
@@ -48,7 +50,7 @@ export function esAdminGeneral(rol: string) {
   return rol === 'ADMINISTRADOR'
 }
 
-const RUTAS_OPERACION = ['/calculos', '/reportes', '/datos-actividad']
+const RUTAS_OPERACION = ['/calculos', '/asistente', '/reportes', '/datos-actividad']
 
 /** Procedimiento, historial, reportes y datos de actividad. */
 export function esRutaDeOperacion(pathname: string) {

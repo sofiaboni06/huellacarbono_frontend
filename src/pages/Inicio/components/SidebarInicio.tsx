@@ -19,6 +19,7 @@ import {
   Ruler,
   Settings,
   ShieldCheck,
+  Sparkles,
   UserRound,
   Users,
   X,
@@ -41,10 +42,10 @@ interface EnlaceLateral {
 
 const ICONO_HIJO: Record<HijoCarbono['id'], LucideIcon> = {
   procedimiento: ClipboardList,
+  asistente: Sparkles,
   datos: ClipboardList,
   reportes: BarChart3,
   historial: History,
-  guias: BookOpen,
 }
 
 /** Datos normalizados que carga el administrador general. */

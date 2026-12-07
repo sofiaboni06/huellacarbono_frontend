@@ -11,6 +11,7 @@ import Login from './pages/Login/Login'
 import Landing from './pages/Landing/Landing'
 import Inicio from './pages/Inicio/Inicio'
 import Calculos from './pages/Calculos/Calculos'
+import Asistente from './pages/Asistente/Asistente'
 import Reportes from './pages/Reportes/Reportes'
 import Configuracion from './pages/Configuracion/Configuracion'
 import Ayuda from './pages/Ayuda/Ayuda'
@@ -97,6 +98,7 @@ function App() {
                 <Route element={<RutaPrivada><MarcoAplicacion /></RutaPrivada>}>
                   <Route path="/inicio" element={<Inicio />} />
                   <Route path="/calculos" element={<RutaConPermiso><Calculos /></RutaConPermiso>} />
+                  <Route path="/asistente" element={<RutaConPermiso><Asistente /></RutaConPermiso>} />
                   <Route path="/reportes" element={<RutaConPermiso><Reportes /></RutaConPermiso>} />
                   <Route path="/configuracion" element={<Configuracion />} />
                   <Route path="/ayuda" element={<Ayuda />} />

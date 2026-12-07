@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { PARAMETRO_GUIA, cargarGuia } from '../../Asistente/guia'
 import {
   AlertTriangle,
   ArrowLeft,
@@ -270,6 +271,10 @@ export default function CalculoCarbono() {
   const avisar = useAviso()
   const [paso, setPaso] = useState<PasoCarbono>(1)
   const [verGuia, setVerGuia] = useState(false)
+  const [parametrosUrl] = useSearchParams()
+  const idGuia = parametrosUrl.get(PARAMETRO_GUIA)
+  const guia = useMemo(() => cargarGuia(idGuia), [idGuia])
+  const guiaAplicada = useRef(false)
 
   const [organizaciones, setOrganizaciones] = useState<Organizacion[]>([])
   const [periodos, setPeriodos] = useState<PeriodoCalculo[]>([])
@@ -354,6 +359,16 @@ export default function CalculoCarbono() {
       })
     return () => { activo = false }
   }, [organizacionId, periodoId])
+
+  // Si se llegó desde la guía, la organización ya elegida allí queda seleccionada.
+  useEffect(() => {
+    if (!guia || guiaAplicada.current || organizaciones.length === 0) return
+    guiaAplicada.current = true
+    if (guia.organizacionId && organizaciones.some((item) => item.id === guia.organizacionId)) {
+      seleccionarOrganizacion(guia.organizacionId)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guia, organizaciones])
 
   function seleccionarOrganizacion(id: string) {
     setOrganizacionId(id)
@@ -885,6 +900,7 @@ export default function CalculoCarbono() {
               resultadoTrazable={resultadoTrazable?.periodoId === periodoId ? resultadoTrazable : null}
               errorConsultaTraza={periodoErrorTraza === periodoId}
               onPapelesCambio={alCambiarPapeles}
+              guia={guia}
             />
 
             <div className="cal-acciones cal-acciones--entre">

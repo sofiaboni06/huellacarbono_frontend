@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { BarChart3, BookOpen, ClipboardList, Clock, FileText } from 'lucide-react'
+import { BarChart3, ClipboardList, Clock, FileText, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { usePerfil } from '../../../context/PerfilContext'
 import { HIJOS_CARBONO, hijoCarbonoActivo } from '../familiaCarbono'
@@ -9,10 +9,10 @@ import './MarcoCarbono.css'
 
 const ICONO_HIJO: Record<HijoCarbono['id'], LucideIcon> = {
   procedimiento: ClipboardList,
+  asistente: Sparkles,
   datos: BarChart3,
   reportes: FileText,
   historial: Clock,
-  guias: BookOpen,
 }
 
 function permitido(

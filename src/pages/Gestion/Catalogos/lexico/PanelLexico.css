@@ -1,0 +1,162 @@
+.lex-vistas {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #e9eff6;
+}
+
+.lex-vista {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #172b46;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lex-vista:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.lex-vista:focus-visible {
+  outline: 2px solid #22a6c7;
+  outline-offset: 2px;
+}
+
+.lex-vista.activo {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(23, 43, 70, 0.14);
+}
+
+.lex-contador {
+  min-width: 20px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #22a6c7;
+  color: #fff;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.lex-nota {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #172b46;
+}
+
+.lex-ayuda {
+  display: block;
+  margin-top: 6px;
+  color: var(--hv-muted);
+  line-height: 1.45;
+}
+
+.lex-entidades {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lex-entidades legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.lex-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.lex-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.lex-check--filtro {
+  align-self: flex-end;
+  padding-bottom: 10px;
+}
+
+.lex-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+
+.lex-texto {
+  max-width: 520px;
+  overflow-wrap: anywhere;
+}
+
+.lex-paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+  color: var(--hv-muted);
+}
+
+.lex-paginacion .gst-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.lex-importar,
+.lex-reporte {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.lex-reporte {
+  margin-top: 16px;
+}
+
+.lex-reporte h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.lex-importar-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.lex-archivo {
+  color: var(--hv-muted);
+}
+
+.lex-csv {
+  width: 100%;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.85rem;
+  resize: vertical;
+}
+
+.lex-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

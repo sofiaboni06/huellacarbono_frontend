@@ -4,7 +4,7 @@
  * de actividad y lo que solo existe para esa huella.
  */
 export interface HijoCarbono {
-  id: 'procedimiento' | 'datos' | 'reportes' | 'historial' | 'guias'
+  id: 'procedimiento' | 'asistente' | 'datos' | 'reportes' | 'historial'
   to: string
   etiqueta: string
   /** Si falta, el hijo se muestra a quien ya entró a Carbono. */
@@ -16,6 +16,12 @@ export const HIJOS_CARBONO: HijoCarbono[] = [
     id: 'procedimiento',
     to: '/calculos?tipo=carbono',
     etiqueta: 'Procedimiento',
+    permiso: ['calculo_carbono.ver', 'calculo_carbono.crear'],
+  },
+  {
+    id: 'asistente',
+    to: '/asistente',
+    etiqueta: 'Guía',
     permiso: ['calculo_carbono.ver', 'calculo_carbono.crear'],
   },
   {
@@ -36,14 +42,13 @@ export const HIJOS_CARBONO: HijoCarbono[] = [
     etiqueta: 'Historial',
     permiso: ['calculo_carbono.ver', 'calculo_carbono.crear'],
   },
-  { id: 'guias', to: '/guias', etiqueta: 'Guías' },
 ]
 
 /** Hijo visible según la ruta. La huella hídrica no pertenece a esta familia. */
 export function hijoCarbonoActivo(pathname: string, search: string): HijoCarbono['id'] | null {
   if (pathname.startsWith('/reportes')) return 'reportes'
   if (pathname.startsWith('/datos-actividad')) return 'datos'
-  if (pathname.startsWith('/guias')) return 'guias'
+  if (pathname.startsWith('/asistente')) return 'asistente'
   if (!pathname.startsWith('/calculos')) return null
   const tipo = new URLSearchParams(search).get('tipo')
   if (tipo === 'hidrica') return null

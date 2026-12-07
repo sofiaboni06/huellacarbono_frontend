@@ -5,6 +5,7 @@ import PlantillaVista from '../../../components/layout/PlantillaVista'
 import { usePerfil } from '../../../context/PerfilContext'
 import PanelCadena from './PanelCadena'
 import PanelFactores from './PanelFactores'
+import PanelLexico from './lexico/PanelLexico'
 import PanelMetodologias from './PanelMetodologias'
 import PanelParametros from './PanelParametros'
 import PanelSimple from './PanelSimple'
@@ -45,6 +46,11 @@ const SECCIONES = [
     id: 'parametros',
     etiqueta: 'Parámetros hídricos',
     permiso: 'parametro_hidrico.ver',
+  },
+  {
+    id: 'lexico',
+    etiqueta: 'Léxico de la guía',
+    permiso: 'asistente_lexico.ver',
   },
 ] as const
 
@@ -106,6 +112,7 @@ export default function Catalogos() {
       {activa === 'metodologias' ? <PanelMetodologias /> : null}
       {activa === 'factores' ? <PanelFactores /> : null}
       {activa === 'parametros' ? <PanelParametros /> : null}
+      {activa === 'lexico' ? <PanelLexico /> : null}
     </PlantillaVista>
   )
 }

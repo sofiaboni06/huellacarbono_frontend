@@ -6,6 +6,8 @@ import { ErrorApi } from '../../../services/api'
 import { consultarCoberturaFactores, factoresDisponibles } from '../../../services/calculosService'
 import { clasificarFactores, mensajeFactores } from '../clasificacionFactores'
 import EquivalenciaUnidad from './EquivalenciaUnidad'
+import GuiaCaracterizacion from './GuiaCaracterizacion'
+import type { Caracterizacion } from '../../Asistente/motor/tipos'
 import type { CoberturaFuenteFecha, FactorDisponible } from '../../../services/calculosService'
 import type { CalculoCarbono as ResultadoCalculo } from '../../../services/calculosService'
 import {
@@ -38,6 +40,8 @@ interface Props {
   resultadoTrazable?: ResultadoCalculo | null
   errorConsultaTraza?: boolean
   onPapelesCambio?: (cantidadActivos: number) => void
+  /** Caracterización de la guía (asistente) desde la que se llegó; opcional. */
+  guia?: Caracterizacion | null
 }
 
 const VACIO = {
@@ -211,6 +215,7 @@ export default function PapelesCarbono({
   resultadoTrazable = null,
   errorConsultaTraza = false,
   onPapelesCambio,
+  guia = null,
 }: Props) {
   const avisar = useAviso()
   const [opciones, setOpciones] = useState<OpcionesPapel | null>(null)
@@ -967,6 +972,18 @@ export default function PapelesCarbono({
             no es posible clasificar el dato por alcance y fuente; carga el catálogo antes de registrar consumos.
           </span>
         </div>
+      ) : null}
+
+      {guia && abierto && opciones && !sinCatalogo ? (
+        <GuiaCaracterizacion
+          guia={guia}
+          opciones={opciones}
+          actividadesRegistradas={new Set(activos.map((item) => item.actividadEmisionCodigo))}
+          onAplicar={(alcanceId, actividadId) => {
+            cambiar('alcanceId', alcanceId)
+            cambiar('actividadEmisionId', actividadId)
+          }}
+        />
       ) : null}
 
       {abierto && opciones && !sinCatalogo ? (

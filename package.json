@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "lexico": "node --experimental-strip-types scripts/generar-lexico.ts",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "test:componentes": "vitest run",
     "preview": "vite preview"
