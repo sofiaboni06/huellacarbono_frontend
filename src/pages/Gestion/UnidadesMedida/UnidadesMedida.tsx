@@ -179,7 +179,7 @@ export default function UnidadesMedida() {
         setErroresApi(campos)
         return false
       }
-      avisar(mensaje)
+      avisar(mensaje, 'error')
       return false
     }
   }
@@ -225,7 +225,7 @@ export default function UnidadesMedida() {
         navigate('/login', { replace: true })
         return
       }
-      avisar(mensajeDe(e))
+      avisar(mensajeDe(e), 'error')
     } finally {
       setCambiandoEstado(false)
     }

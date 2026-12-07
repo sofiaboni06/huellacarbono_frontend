@@ -68,7 +68,7 @@ export default function ProcesosSede() {
         return lista.find((proceso) => proceso.id === actual.id) ?? null
       })
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible cargar los procesos.')
+      avisar(error instanceof Error ? error.message : 'No fue posible cargar los procesos.', 'error')
     } finally {
       setCargando(false)
     }
@@ -80,7 +80,7 @@ export default function ProcesosSede() {
 
   useEffect(() => {
     void cargarActividades(procesoActivo).catch((error: unknown) => {
-      avisar(error instanceof Error ? error.message : 'No fue posible cargar las actividades.')
+      avisar(error instanceof Error ? error.message : 'No fue posible cargar las actividades.', 'error')
     })
   }, [procesoActivo, cargarActividades, avisar])
 
@@ -102,7 +102,7 @@ export default function ProcesosSede() {
       await recargar()
       return true
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo guardar el proceso.')
+      avisar(error instanceof Error ? error.message : 'No se pudo guardar el proceso.', 'error')
       return false
     }
   }
@@ -115,7 +115,7 @@ export default function ProcesosSede() {
       avisar(siguiente === 'activo' ? 'Proceso activado.' : 'Proceso desactivado.')
       await recargar()
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado del proceso.')
+      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado del proceso.', 'error')
     }
   }
 
@@ -133,7 +133,7 @@ export default function ProcesosSede() {
       await recargar()
       return true
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo guardar la actividad.')
+      avisar(error instanceof Error ? error.message : 'No se pudo guardar la actividad.', 'error')
       return false
     }
   }
@@ -146,7 +146,7 @@ export default function ProcesosSede() {
       await cargarActividades(procesoActivo)
       await recargar()
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado de la actividad.')
+      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado de la actividad.', 'error')
     }
   }
 

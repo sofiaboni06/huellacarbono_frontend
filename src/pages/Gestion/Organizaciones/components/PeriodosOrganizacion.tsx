@@ -43,7 +43,7 @@ export default function PeriodosOrganizacion({
     try {
       setPeriodos(await listarPeriodos(organizacionId))
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudieron cargar los periodos.')
+      avisar(error instanceof Error ? error.message : 'No se pudieron cargar los periodos.', 'error')
     } finally {
       setCargando(false)
     }
@@ -65,7 +65,7 @@ export default function PeriodosOrganizacion({
       await recargar()
       return true
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo guardar el periodo.')
+      avisar(error instanceof Error ? error.message : 'No se pudo guardar el periodo.', 'error')
       return false
     }
   }

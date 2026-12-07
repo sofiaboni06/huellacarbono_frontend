@@ -107,7 +107,7 @@ export default function RolesPermisos() {
         const valido = recordado && lista.some((perfil) => perfil.id === recordado)
         setPerfilId((actual) => actual || (valido ? recordado : '') || lista[0]?.id || '')
       } catch (error) {
-        if (vivo) avisar(error instanceof Error ? error.message : 'No fue posible cargar los perfiles.')
+        if (vivo) avisar(error instanceof Error ? error.message : 'No fue posible cargar los perfiles.', 'error')
       } finally {
         if (vivo) setCargandoPerfiles(false)
       }
@@ -129,7 +129,7 @@ export default function RolesPermisos() {
         setMatriz(matrizServidor)
         setGuardado(matrizServidor)
       } catch (error) {
-        if (vivo) avisar(error instanceof Error ? error.message : 'No fue posible cargar los permisos.')
+        if (vivo) avisar(error instanceof Error ? error.message : 'No fue posible cargar los permisos.', 'error')
       } finally {
         if (vivo) setCargandoPermisos(false)
       }
@@ -189,7 +189,7 @@ export default function RolesPermisos() {
       setMatriz(resultado)
       avisar(`Permisos de «${perfilActual?.nombre ?? 'perfil'}» guardados correctamente.`)
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible guardar los permisos.')
+      avisar(error instanceof Error ? error.message : 'No fue posible guardar los permisos.', 'error')
     } finally {
       setGuardando(false)
     }

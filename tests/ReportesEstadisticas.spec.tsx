@@ -370,7 +370,7 @@ describe('Estadísticas de huella de carbono', () => {
     // Opciones y estadísticas fallan con el mismo 404: un solo aviso.
     await new Promise((resolver) => setTimeout(resolver, 20))
     expect(avisarMock).toHaveBeenCalledTimes(1)
-    expect(avisarMock).toHaveBeenCalledWith('No tienes acceso a esa organización o ya no existe.')
+    expect(avisarMock).toHaveBeenCalledWith('No tienes acceso a esa organización o ya no existe.', 'error')
   })
 
   it('errores distintos sí se avisan por separado', async () => {
@@ -379,8 +379,8 @@ describe('Estadísticas de huella de carbono', () => {
     estadisticasMock.mockRejectedValue(new ErrorApi('Unidades mezcladas', 409))
     renderReportes()
     await waitFor(() => expect(avisarMock).toHaveBeenCalledTimes(2))
-    expect(avisarMock).toHaveBeenCalledWith('No fue posible comunicarse con el servicio. Revisa tu conexión.')
-    expect(avisarMock).toHaveBeenCalledWith('Unidades mezcladas')
+    expect(avisarMock).toHaveBeenCalledWith('No fue posible comunicarse con el servicio. Revisa tu conexión.', 'error')
+    expect(avisarMock).toHaveBeenCalledWith('Unidades mezcladas', 'error')
   })
 
   it('muestra la tabla con su cálculo de origen y la trazabilidad', async () => {

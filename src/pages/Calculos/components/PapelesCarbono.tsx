@@ -187,6 +187,19 @@ type EstadoFactores =
   | { tipo: 'listo'; factores: FactorDisponible[] }
   | { tipo: 'no-disponible' }
 
+/** Encabezado numerado de cada fase del formulario (el número lo pone un contador CSS). */
+function FaseCabecera({ titulo, ayuda }: { titulo: string; ayuda: string }) {
+  return (
+    <header className="cal-fase-cab">
+      <span className="cal-fase-num" aria-hidden="true" />
+      <div>
+        <h3>{titulo}</h3>
+        <p>{ayuda}</p>
+      </div>
+    </header>
+  )
+}
+
 export default function PapelesCarbono({
   organizacionId,
   periodoId,
@@ -234,7 +247,7 @@ export default function PapelesCarbono({
         const mensaje =
           error instanceof ErrorApi ? error.message : 'No se pudieron cargar las listas del registro.'
         setErrorOpciones(mensaje)
-        avisar(mensaje)
+        avisar(mensaje, 'error')
       })
     void listarUnidades()
       .then((lista) => {
@@ -261,7 +274,7 @@ export default function PapelesCarbono({
       })
       .catch((error: unknown) => {
         if (activo) {
-          avisar(error instanceof ErrorApi ? error.message : 'No se pudieron cargar los registros del periodo.')
+          avisar(error instanceof ErrorApi ? error.message : 'No se pudieron cargar los registros del periodo.', 'error')
         }
       })
       .finally(() => {
@@ -830,7 +843,7 @@ export default function PapelesCarbono({
     } catch (error) {
       const mensaje = error instanceof ErrorApi ? error.message : 'No se pudo guardar el registro.'
       setErrorGuardar(mensaje)
-      avisar(mensaje)
+      avisar(mensaje, 'error')
     } finally {
       setGuardando(false)
     }
@@ -842,7 +855,7 @@ export default function PapelesCarbono({
       await recargar()
       avisar('Registro quitado del periodo.')
     } catch (error) {
-      avisar(error instanceof ErrorApi ? error.message : 'No se pudo quitar el registro.')
+      avisar(error instanceof ErrorApi ? error.message : 'No se pudo quitar el registro.', 'error')
     }
   }
 
@@ -958,6 +971,8 @@ export default function PapelesCarbono({
 
       {abierto && opciones && !sinCatalogo ? (
         <div className="cal-papeles-form">
+          <section className="cal-fase" aria-label="Qué se emite">
+          <FaseCabecera titulo="Qué se emite" ayuda="Alcance, actividad y fuente de emisión." />
           {/* 1. Alcance */}
           <fieldset className="cal-alcances">
             <legend>Alcance *</legend>
@@ -1053,7 +1068,11 @@ export default function PapelesCarbono({
               </select>
             </div>
           </div>
+          </section>
 
+          {fuente || factorUltimo ? (
+          <section className="cal-fase" aria-label="Factor de emisión">
+          <FaseCabecera titulo="Factor de emisión" ayuda="Con qué factor se convierte el dato a CO₂e." />
           {fuente && estadoLinea ? (
             <p
               className={`cal-estado-linea${estadoLinea.alerta ? ' cal-estado-linea--alerta' : ''}`}
@@ -1164,11 +1183,14 @@ export default function PapelesCarbono({
               </p>
             </fieldset>
           ) : null}
+          </section>
+          ) : null}
 
           {/* 3. Dato de actividad */}
           {fuente ? (
-            <>
-            <div className="cal-carbono-campos">
+            <section className="cal-fase" aria-label="Dato de actividad">
+            <FaseCabecera titulo="Dato de actividad" ayuda="Cuánto se consumió y en qué parte de la organización ocurre." />
+            <div className="cal-carbono-campos cal-carbono-campos--dos">
               <div className="vst-campo">
                 <label htmlFor="papel-actividad">Actividad o proceso de la organización *</label>
                 <select
@@ -1187,6 +1209,19 @@ export default function PapelesCarbono({
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div className="vst-campo">
+                <label htmlFor="papel-fecha">Fecha del dato (opcional)</label>
+                <input
+                  id="papel-fecha"
+                  className="vst-input"
+                  type="date"
+                  min={fechaInicio}
+                  max={fechaFin}
+                  value={formulario.fechaDato}
+                  onChange={(evento) => cambiar('fechaDato', evento.target.value)}
+                />
               </div>
 
               <div className="vst-campo">
@@ -1276,19 +1311,6 @@ export default function PapelesCarbono({
                 </div>
               ) : null}
 
-              <div className="vst-campo">
-                <label htmlFor="papel-fecha">Fecha del dato (opcional)</label>
-                <input
-                  id="papel-fecha"
-                  className="vst-input"
-                  type="date"
-                  min={fechaInicio}
-                  max={fechaFin}
-                  value={formulario.fechaDato}
-                  onChange={(evento) => cambiar('fechaDato', evento.target.value)}
-                />
-              </div>
-
             </div>
 
             <details className="cal-pliegue" open={Boolean(archivoSoporte)}>
@@ -1365,7 +1387,7 @@ export default function PapelesCarbono({
                 </div>
               </div>
             </details>
-            </>
+            </section>
           ) : null}
 
           {pideDatosExtra ? <h3 className="cal-subtitulo">Datos de esta fuente</h3> : null}
@@ -1949,7 +1971,7 @@ export default function PapelesCarbono({
 
       {cargandoLista ? (
         <p className="cal-ayuda">Cargando registros del periodo…</p>
-      ) : papeles.length ? (
+      ) : activos.length ? (
         <>
         <h3 className="cal-subtitulo">Registros del periodo</h3>
         {errorConsultaTraza ? (
@@ -1974,7 +1996,7 @@ export default function PapelesCarbono({
               </tr>
             </thead>
             <tbody>
-              {papeles.map((papel) => {
+              {activos.map((papel) => {
                 const badge = etiquetaEstado(papel.estadoRegistro)
                 const estadoMetodo = estadoFuente(opciones?.fuentes.find((item) => item.id === papel.fuenteEmisionId))
                 return (
@@ -2035,6 +2057,7 @@ export default function PapelesCarbono({
                                 error instanceof ErrorApi
                                   ? error.message
                                   : 'No se pudo descargar el PDF de soporte',
+                                'error',
                               )
                             })
                           }}

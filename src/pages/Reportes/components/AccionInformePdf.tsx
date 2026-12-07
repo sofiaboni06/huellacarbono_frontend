@@ -50,7 +50,7 @@ export default function AccionInformePdf({
     const generado = new Date()
     const modelo = construirInformeEstadisticas(datos, opciones, filtros, generado)
     if (!modelo) {
-      avisar(MENSAJE_SIN_RESULTADOS_PDF)
+      avisar(MENSAJE_SIN_RESULTADOS_PDF, 'aviso')
       return
     }
     setDescargando(true)
@@ -59,7 +59,7 @@ export default function AccionInformePdf({
       descargarArchivo(nombreArchivoInforme(modelo.organizacion, generado), blob)
       avisar('Informe de estadísticas descargado.')
     } catch {
-      avisar('No se pudo generar el PDF de estadísticas.')
+      avisar('No se pudo generar el PDF de estadísticas.', 'error')
     } finally {
       setDescargando(false)
     }

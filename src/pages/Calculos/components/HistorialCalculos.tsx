@@ -32,7 +32,7 @@ export default function HistorialCalculos() {
     void listarCalculosCarbono()
       .then(setCalculos)
       .catch((error: unknown) => {
-        avisar(error instanceof ErrorApi ? error.message : 'No se pudo cargar el historial.')
+        avisar(error instanceof ErrorApi ? error.message : 'No se pudo cargar el historial.', 'error')
       })
       .finally(() => setCargando(false))
   }, [avisar])
@@ -45,7 +45,7 @@ export default function HistorialCalculos() {
         detalleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
       })
     } catch (error) {
-      avisar(error instanceof ErrorApi ? error.message : 'No se pudo abrir el cálculo.')
+      avisar(error instanceof ErrorApi ? error.message : 'No se pudo abrir el cálculo.', 'error')
     }
   }
 
@@ -159,6 +159,7 @@ export default function HistorialCalculos() {
                     .catch((error: unknown) => {
                       avisar(
                         error instanceof ErrorApi ? error.message : 'No se pudo armar el informe.',
+                        'error',
                       )
                     })
                 }}

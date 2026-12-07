@@ -125,7 +125,7 @@ export default function PanelCadena() {
       setFuentes(listaFuentes)
       setAlcanceId((actual) => actual || listaAlcances.find((item) => item.estado === 'activo')?.id || listaAlcances[0]?.id || '')
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible cargar la cadena de emisión.')
+      avisar(error instanceof Error ? error.message : 'No fue posible cargar la cadena de emisión.', 'error')
     } finally {
       setCargando(false)
     }
@@ -192,7 +192,7 @@ export default function PanelCadena() {
       setFactores(await listarFactoresDeFuente(fila.id))
     } catch (error) {
       setFactores([])
-      avisar(error instanceof Error ? error.message : 'No fue posible cargar los factores.')
+      avisar(error instanceof Error ? error.message : 'No fue posible cargar los factores.', 'error')
     } finally {
       setCargandoFactores(false)
     }
@@ -247,7 +247,7 @@ export default function PanelCadena() {
       setModal(null)
       await recargar()
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo guardar la actividad.')
+      avisar(error instanceof Error ? error.message : 'No se pudo guardar la actividad.', 'error')
     } finally {
       setEnviando(false)
     }
@@ -263,7 +263,7 @@ export default function PanelCadena() {
       setModal(null)
       await recargar()
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo guardar la subcategoría.')
+      avisar(error instanceof Error ? error.message : 'No se pudo guardar la subcategoría.', 'error')
     } finally {
       setEnviando(false)
     }
@@ -279,7 +279,7 @@ export default function PanelCadena() {
       setModal(null)
       await recargar()
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo guardar la fuente.')
+      avisar(error instanceof Error ? error.message : 'No se pudo guardar la fuente.', 'error')
     } finally {
       setEnviando(false)
     }
@@ -294,7 +294,7 @@ export default function PanelCadena() {
       avisar(fila.estado === 'activo' ? 'Actividad desactivada.' : 'Actividad activada.')
       await recargar()
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado.')
+      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado.', 'error')
     }
   }
 
@@ -314,7 +314,7 @@ export default function PanelCadena() {
       avisar(fila.estado === 'activo' ? 'Fuente desactivada.' : 'Fuente activada.')
       await recargar()
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado.')
+      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado.', 'error')
     }
   }
 

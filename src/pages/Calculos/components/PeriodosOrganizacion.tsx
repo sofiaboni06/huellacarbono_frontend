@@ -103,7 +103,7 @@ export default function PeriodosOrganizacion({ organizacionId, organizacionNombr
       onCambio()
       avisar(`Periodo «${periodo.nombre}»: ${ETIQUETA[estado].texto.toLowerCase()}.`)
     } catch (problema) {
-      avisar(problema instanceof ErrorApi ? problema.message : 'No se pudo cambiar el estado del periodo.')
+      avisar(problema instanceof ErrorApi ? problema.message : 'No se pudo cambiar el estado del periodo.', 'error')
     }
   }
 

@@ -62,7 +62,7 @@ export default function PanelMetodologias() {
       setFilas(lista)
       setSeleccion((actual) => lista.find((item) => item.id === actual?.id) ?? lista[0] ?? null)
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible cargar las metodologías.')
+      avisar(error instanceof Error ? error.message : 'No fue posible cargar las metodologías.', 'error')
     } finally {
       setCargando(false)
     }
@@ -83,7 +83,7 @@ export default function PanelMetodologias() {
         if (vivo) setVersiones(lista)
       })
       .catch((error: unknown) => {
-        if (vivo) avisar(error instanceof Error ? error.message : 'No fue posible cargar las versiones.')
+        if (vivo) avisar(error instanceof Error ? error.message : 'No fue posible cargar las versiones.', 'error')
       })
     return () => {
       vivo = false
@@ -117,7 +117,7 @@ export default function PanelMetodologias() {
       setModalMetodo(false)
       await recargar()
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo guardar la metodología.')
+      avisar(error instanceof Error ? error.message : 'No se pudo guardar la metodología.', 'error')
     } finally {
       setEnviando(false)
     }
@@ -153,7 +153,7 @@ export default function PanelMetodologias() {
       setVersiones(await listarVersiones(seleccion.id))
       await recargar()
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo guardar la versión.')
+      avisar(error instanceof Error ? error.message : 'No se pudo guardar la versión.', 'error')
     } finally {
       setEnviando(false)
     }
@@ -282,7 +282,7 @@ export default function PanelMetodologias() {
                                     await recargar()
                                   })
                                   .catch((error: unknown) => {
-                                    avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado.')
+                                    avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado.', 'error')
                                   })
                               }
                             >

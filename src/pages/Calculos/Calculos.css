@@ -6,6 +6,7 @@
 @import './components/AsistenteCalculo.css';
 @import './components/HistorialCalculos.css';
 @import './calculos-premium.css';
+@import './calculos-fases.css';
 
 /* ---------------------- Shell compartido con Dashboard ------------------- */
 body:has(.hv-vista.cal) {

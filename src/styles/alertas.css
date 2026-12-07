@@ -1,0 +1,252 @@
+/* Alertas SweetAlert2: toasts y alerta de huella calculada. */
+
+/* ------------------------------- Toast ---------------------------------- */
+.swal2-container.swal2-top-end {
+  z-index: 2000;
+}
+
+.hv-toast.swal2-popup {
+  align-items: center;
+  min-width: 300px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 12px 14px 14px;
+  border: 1px solid rgba(22, 119, 242, 0.14);
+  border-left: 4px solid #1677f2;
+  border-radius: 14px;
+  background: #fff;
+  color: #12324a;
+  box-shadow: 0 18px 44px rgba(10, 40, 80, 0.2);
+  font-family: inherit;
+}
+
+.hv-toast--exito.swal2-popup {
+  border-left-color: #22b573;
+}
+.hv-toast--error.swal2-popup {
+  border-left-color: #e2574c;
+}
+.hv-toast--aviso.swal2-popup {
+  border-left-color: #f59e0b;
+}
+
+.hv-toast .hv-toast-titulo {
+  margin: 0 8px;
+  padding: 0;
+  color: #12324a;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.hv-toast .swal2-icon {
+  width: 2em;
+  height: 2em;
+  min-width: 2em;
+  margin: 0 4px 0 0;
+}
+
+.hv-toast .swal2-icon .swal2-icon-content {
+  font-size: 1.2em;
+}
+
+.hv-toast .hv-toast-barra {
+  height: 3px;
+  background: linear-gradient(90deg, #1677f2, #42d879);
+}
+
+.hv-toast .hv-toast-cerrar {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  font-size: 20px;
+  color: #6b8296;
+}
+
+/* ------------------------- Alerta de huella ----------------------------- */
+.hv-swal.swal2-popup {
+  width: min(460px, calc(100vw - 32px));
+  padding: 2rem 1.75rem 1.75rem;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(66, 216, 121, 0.22), transparent 55%),
+    radial-gradient(circle at 0% 100%, rgba(22, 119, 242, 0.14), transparent 55%),
+    #ffffff;
+  box-shadow: 0 30px 80px rgba(10, 40, 80, 0.32);
+  font-family: inherit;
+}
+
+.hv-swal .hv-swal-titulo {
+  color: #0b3d24;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.hv-swal .hv-swal-cuerpo {
+  margin: 0.25rem 0 0;
+  padding: 0;
+}
+
+.hv-huella {
+  display: grid;
+  gap: 6px;
+  padding: 18px 16px;
+  border: 1px solid rgba(34, 181, 115, 0.25);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(66, 216, 121, 0.12), rgba(22, 119, 242, 0.08));
+}
+
+.hv-huella p {
+  margin: 0;
+}
+
+.hv-huella-contexto {
+  color: #4d6a80;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.hv-huella-etiqueta {
+  color: #35566d;
+  font-size: 14px;
+}
+
+.hv-huella-valor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(90deg, #1677f2, #14a86a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hv-huella-valor span {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.hv-huella-ton {
+  color: #0e4a2a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hv-huella-nota {
+  margin-top: 4px;
+  color: #6b5a1e;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.hv-swal .hv-swal-boton.swal2-confirm {
+  min-height: 44px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1677f2, #14a86a);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgba(22, 119, 242, 0.32);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hv-swal .hv-swal-boton.swal2-confirm:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(22, 119, 242, 0.4);
+}
+
+.hv-swal .hv-swal-boton.swal2-confirm:focus-visible {
+  outline: 3px solid rgba(22, 119, 242, 0.45);
+  outline-offset: 2px;
+}
+
+.hv-swal .hv-swal-acciones {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 1.25rem;
+}
+
+.hv-swal .hv-swal-boton.swal2-deny,
+.hv-swal .hv-swal-boton.swal2-cancel {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hv-swal .hv-swal-boton.hv-swal-boton--suave {
+  background: #eaf2fc;
+  color: #1456b8;
+  box-shadow: none;
+}
+
+.hv-swal .hv-swal-boton.hv-swal-boton--texto {
+  background: transparent;
+  color: #4d6a80;
+  box-shadow: none;
+}
+
+.hv-nuevo-texto {
+  margin: 0;
+  color: #12324a;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.hv-nuevo-nota {
+  margin: 10px 0 0;
+  color: #4d6a80;
+  font-size: 13px;
+}
+
+.hv-swal-entra {
+  animation: hv-swal-entra 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hv-swal-sale {
+  animation: hv-swal-sale 0.18s ease-in forwards;
+}
+
+@keyframes hv-swal-entra {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hv-swal-sale {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hv-swal-entra,
+  .hv-swal-sale {
+    animation: none;
+  }
+  .hv-swal .hv-swal-boton.swal2-confirm {
+    transition: none;
+  }
+}

@@ -56,7 +56,7 @@ export default function Organizaciones() {
       setOrganizaciones(lista)
       setDepartamentos(territorios)
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible cargar las organizaciones.')
+      avisar(error instanceof Error ? error.message : 'No fue posible cargar las organizaciones.', 'error')
     } finally {
       setCargando(false)
     }
@@ -80,7 +80,7 @@ export default function Organizaciones() {
         setMunicipioId((actual) => (lista.some((item) => item.id === actual) ? actual : ''))
       })
       .catch((error: unknown) => {
-        if (vivo) avisar(error instanceof Error ? error.message : 'No fue posible cargar los municipios.')
+        if (vivo) avisar(error instanceof Error ? error.message : 'No fue posible cargar los municipios.', 'error')
       })
     return () => {
       vivo = false
@@ -121,7 +121,7 @@ export default function Organizaciones() {
       await recargar()
       return true
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo guardar la organización.')
+      avisar(error instanceof Error ? error.message : 'No se pudo guardar la organización.', 'error')
       return false
     }
   }
@@ -133,7 +133,7 @@ export default function Organizaciones() {
       avisar(siguiente === 'activo' ? 'Organización activada.' : 'Organización desactivada.')
       await recargar()
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado.')
+      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado.', 'error')
     }
   }
 

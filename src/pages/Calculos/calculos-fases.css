@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Paso 2 — Datos de actividad: formulario en fases numeradas.
+   Un riel vertical une las fases (Qué se emite → Factor → Dato) para que se
+   lea como un recorrido y no como una pila de campos sueltos.
+   ========================================================================== */
+
+.hv-vista.cal .cal-papeles-form {
+  counter-reset: fase;
+  gap: 30px;
+}
+
+.hv-vista.cal .cal-fase {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding-left: 50px;
+}
+
+/* Riel que conecta una fase con la siguiente */
+.hv-vista.cal .cal-fase::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 40px;
+  bottom: -26px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(34, 181, 115, 0.55), rgba(34, 181, 115, 0.06));
+}
+
+.hv-vista.cal .cal-fase:last-of-type::before {
+  display: none;
+}
+
+.hv-vista.cal .cal-fase-cab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+.hv-vista.cal .cal-fase-num {
+  position: absolute;
+  left: -50px;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #2fc37f, #15804b);
+  box-shadow: 0 6px 14px rgba(21, 128, 75, 0.28);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hv-vista.cal .cal-fase-num::before {
+  counter-increment: fase;
+  content: counter(fase);
+}
+
+.hv-vista.cal .cal-fase-cab h3 {
+  margin: 0;
+  color: var(--p-tinta);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.hv-vista.cal .cal-fase-cab p {
+  margin: 2px 0 0;
+  color: var(--p-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* Dentro de una fase los grupos ya no necesitan caja propia */
+.hv-vista.cal .cal-fase .cal-parametros {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.hv-vista.cal .cal-fase .cal-parametros legend {
+  padding: 0;
+  margin-bottom: 8px;
+  color: var(--p-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Valor del último factor oficial: la cifra es lo importante */
+.hv-vista.cal .cal-fase .cal-parametros legend + .cal-ayuda {
+  max-width: none;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--p-verde-suave);
+  color: var(--p-texto);
+  font-size: 13px;
+}
+
+.hv-vista.cal .cal-fase .cal-parametros legend + .cal-ayuda strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--p-tinta);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra de acción: separada del formulario */
+.hv-vista.cal .cal-papeles-form > .cal-papeles-acciones {
+  padding-top: 20px;
+  border-top: 1px solid var(--p-linea);
+}
+
+@media (max-width: 640px) {
+  .hv-vista.cal .cal-fase {
+    padding-left: 0;
+  }
+
+  .hv-vista.cal .cal-fase::before {
+    display: none;
+  }
+
+  .hv-vista.cal .cal-fase-num {
+    position: static;
+    flex: none;
+    margin-right: 12px;
+  }
+}

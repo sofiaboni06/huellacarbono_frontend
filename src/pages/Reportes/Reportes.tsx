@@ -115,7 +115,7 @@ export default function Reportes() {
     (mensaje: string) => {
       if (ultimoAviso.current === mensaje) return
       ultimoAviso.current = mensaje
-      avisar(mensaje)
+      avisar(mensaje, 'error')
     },
     [avisar],
   )

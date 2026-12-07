@@ -53,7 +53,7 @@ export default function PanelSimple({
     try {
       setFilas(await listarCatalogo(ruta))
     } catch (fallo) {
-      avisar(fallo instanceof Error ? fallo.message : 'No fue posible cargar el catálogo.')
+      avisar(fallo instanceof Error ? fallo.message : 'No fue posible cargar el catálogo.', 'error')
     } finally {
       setCargando(false)
     }
@@ -120,7 +120,7 @@ export default function PanelSimple({
       setAbierto(false)
       await recargar()
     } catch (fallo) {
-      avisar(fallo instanceof Error ? fallo.message : 'No se pudo guardar.')
+      avisar(fallo instanceof Error ? fallo.message : 'No se pudo guardar.', 'error')
     } finally {
       setEnviando(false)
     }
@@ -137,7 +137,7 @@ export default function PanelSimple({
       avisar(fila.estado === 'activo' ? 'Registro desactivado.' : 'Registro activado.')
       await recargar()
     } catch (fallo) {
-      avisar(fallo instanceof Error ? fallo.message : 'No se pudo cambiar el estado.')
+      avisar(fallo instanceof Error ? fallo.message : 'No se pudo cambiar el estado.', 'error')
     }
   }
 

@@ -59,7 +59,7 @@ export default function Centros() {
       setRegionales(listaRegionales)
       setCentros(listaCentros)
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible cargar los centros.')
+      avisar(error instanceof Error ? error.message : 'No fue posible cargar los centros.', 'error')
     } finally {
       setCargando(false)
     }
@@ -81,7 +81,7 @@ export default function Centros() {
       await recargar()
       return true
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo guardar la regional.')
+      avisar(error instanceof Error ? error.message : 'No se pudo guardar la regional.', 'error')
       return false
     }
   }
@@ -98,7 +98,7 @@ export default function Centros() {
       await recargar()
       return true
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo guardar el centro.')
+      avisar(error instanceof Error ? error.message : 'No se pudo guardar el centro.', 'error')
       return false
     }
   }
@@ -109,7 +109,7 @@ export default function Centros() {
       avisar(regional.activo ? 'Regional desactivada.' : 'Regional activada.')
       await recargar()
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado de la regional.')
+      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado de la regional.', 'error')
     }
   }
 
@@ -119,7 +119,7 @@ export default function Centros() {
       avisar(centro.activo ? 'Centro desactivado.' : 'Centro activado.')
       await recargar()
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado del centro.')
+      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado del centro.', 'error')
     }
   }
 

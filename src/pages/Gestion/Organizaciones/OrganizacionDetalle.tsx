@@ -43,7 +43,7 @@ export default function OrganizacionDetalle() {
       setOrganizacion(ficha)
       setSedes(lista)
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible cargar la organización.')
+      avisar(error instanceof Error ? error.message : 'No fue posible cargar la organización.', 'error')
     } finally {
       setCargando(false)
     }
@@ -69,7 +69,7 @@ export default function OrganizacionDetalle() {
       await recargar()
       return true
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo guardar la sede.')
+      avisar(error instanceof Error ? error.message : 'No se pudo guardar la sede.', 'error')
       return false
     }
   }
@@ -81,7 +81,7 @@ export default function OrganizacionDetalle() {
       avisar(siguiente === 'activo' ? 'Sede activada.' : 'Sede desactivada.')
       await recargar()
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado de la sede.')
+      avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado de la sede.', 'error')
     }
   }
 

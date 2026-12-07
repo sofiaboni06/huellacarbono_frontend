@@ -69,7 +69,7 @@ export default function PanelFactores() {
       setFuentes(opciones.fuentes)
       setUnidades(opciones.unidades)
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible cargar los factores.')
+      avisar(error instanceof Error ? error.message : 'No fue posible cargar los factores.', 'error')
     } finally {
       setCargando(false)
     }
@@ -90,7 +90,7 @@ export default function PanelFactores() {
         if (vivo) setVersiones(lista.filter((item) => item.estado === 'activo'))
       })
       .catch((error: unknown) => {
-        if (vivo) avisar(error instanceof Error ? error.message : 'No fue posible cargar las versiones.')
+        if (vivo) avisar(error instanceof Error ? error.message : 'No fue posible cargar las versiones.', 'error')
       })
     return () => {
       vivo = false
@@ -142,7 +142,7 @@ export default function PanelFactores() {
       setAbierto(false)
       await recargar()
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo guardar el factor.')
+      avisar(error instanceof Error ? error.message : 'No se pudo guardar el factor.', 'error')
     } finally {
       setEnviando(false)
     }
@@ -236,7 +236,7 @@ export default function PanelFactores() {
                                   avisar('Factor actualizado.')
                                   await recargar()
                                 })
-                                .catch((error: unknown) => avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado.'))
+                                .catch((error: unknown) => avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado.', 'error'))
                             }
                           >
                             <Power size={15} />

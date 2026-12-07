@@ -42,7 +42,7 @@ export default function Perfiles() {
     try {
       setPerfiles(await listarPerfiles())
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible cargar los perfiles.')
+      avisar(error instanceof Error ? error.message : 'No fue posible cargar los perfiles.', 'error')
     } finally {
       setCargando(false)
     }
@@ -74,7 +74,7 @@ export default function Perfiles() {
       await recargar()
       return true
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible guardar el perfil.')
+      avisar(error instanceof Error ? error.message : 'No fue posible guardar el perfil.', 'error')
       return false
     }
   }
@@ -84,7 +84,7 @@ export default function Perfiles() {
     try {
       await cambiarEstadoPerfil(perfil.id, nuevo)
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible cambiar el estado del perfil.')
+      avisar(error instanceof Error ? error.message : 'No fue posible cambiar el estado del perfil.', 'error')
       return
     }
     avisar(
@@ -102,7 +102,7 @@ export default function Perfiles() {
       await eliminarPerfil(confirmacion.id)
       avisar(`Perfil «${confirmacion.nombre}» desactivado.`)
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible desactivar el perfil.')
+      avisar(error instanceof Error ? error.message : 'No fue posible desactivar el perfil.', 'error')
     }
     setEliminando(false)
     setConfirmacion(null)

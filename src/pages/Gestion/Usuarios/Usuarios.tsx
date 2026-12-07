@@ -77,7 +77,7 @@ export default function Usuarios() {
       setPerfiles(listaPerfiles)
       setCentros(listaCentros)
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible cargar los usuarios.')
+      avisar(error instanceof Error ? error.message : 'No fue posible cargar los usuarios.', 'error')
     } finally {
       setCargando(false)
     }
@@ -150,7 +150,7 @@ export default function Usuarios() {
       await recargar()
       return true
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible guardar el usuario.')
+      avisar(error instanceof Error ? error.message : 'No fue posible guardar el usuario.', 'error')
       return false
     }
   }
@@ -161,7 +161,7 @@ export default function Usuarios() {
     try {
       await cambiarEstadoUsuario(usuario.id, nuevo)
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible cambiar el estado del usuario.')
+      avisar(error instanceof Error ? error.message : 'No fue posible cambiar el estado del usuario.', 'error')
       return
     }
     avisar(
@@ -181,7 +181,7 @@ export default function Usuarios() {
       await eliminarUsuario(usuario.id)
       avisar(`Usuario «${usuario.nombres} ${usuario.apellidos}» desactivado.`)
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible desactivar el usuario.')
+      avisar(error instanceof Error ? error.message : 'No fue posible desactivar el usuario.', 'error')
     }
     setEliminando(false)
     setConfirmacion(null)

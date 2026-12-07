@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { mostrarToast } from '../../utils/alertas'
+import type { TipoAviso } from '../../utils/alertas'
 import type { CSSProperties, ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Landmark } from 'lucide-react'
@@ -10,15 +12,15 @@ import { usePreferencias } from '../../context/PreferenciasContext'
 import '../../styles/variables.css'
 import './PlantillaVista.css'
 
-type AvisoFn = (mensaje: string) => void
+/** Sin `tipo`, se deduce del texto: éxito por defecto, error si empieza con «No…». */
+type AvisoFn = (mensaje: string, tipo?: TipoAviso) => void
 
 interface AvisoValor {
   avisar: AvisoFn
-  mensaje: string
 }
 
 /**
- * Aviso flotante compartido por toda la aplicación.
+ * Aviso (toast SweetAlert2) compartido por toda la aplicación.
  *
  * El proveedor se monta en `App.tsx` (no dentro de `PlantillaVista`) para que
  * cualquier componente — incluidos los encabezados de las páginas, que se
@@ -26,32 +28,17 @@ interface AvisoValor {
  */
 const AvisoContext = createContext<AvisoValor>({
   avisar: () => undefined,
-  mensaje: '',
 })
 
-/** Emite el aviso flotante compartido. Funciona desde cualquier componente. */
+/** Emite el toast compartido. Funciona desde cualquier componente. */
 export function useAviso(): AvisoFn {
   return useContext(AvisoContext).avisar
 }
 
-/** Mensaje visible en este momento; lo consume `PlantillaVista` para pintarlo. */
-export function useAvisoActual(): string {
-  return useContext(AvisoContext).mensaje
-}
-
 /** Proveedor global del aviso (se monta una sola vez, en `App.tsx`). */
 export function AvisoProvider({ children }: { children: ReactNode }) {
-  const [mensaje, setMensaje] = useState('')
-
-  const avisar = useCallback<AvisoFn>((texto) => setMensaje(texto), [])
-
-  useEffect(() => {
-    if (!mensaje) return
-    const temporizador = window.setTimeout(() => setMensaje(''), 4200)
-    return () => window.clearTimeout(temporizador)
-  }, [mensaje])
-
-  const valor = useMemo<AvisoValor>(() => ({ avisar, mensaje }), [avisar, mensaje])
+  const avisar = useCallback<AvisoFn>((texto, tipo) => mostrarToast(texto, tipo), [])
+  const valor = useMemo<AvisoValor>(() => ({ avisar }), [avisar])
 
   return <AvisoContext.Provider value={valor}>{children}</AvisoContext.Provider>
 }
@@ -97,7 +84,6 @@ interface PlantillaVistaProps {
 export function MarcoAplicacion() {
   const { pathname } = useLocation()
   const { tema, hojasVisibles, animacionesActivas } = usePreferencias()
-  const aviso = useAvisoActual()
   const [lateralAbierto, setLateralAbierto] = useState(false)
   const [claseVista, setClaseVista] = useState('')
   const esInicio = pathname === '/inicio'
@@ -216,11 +202,6 @@ export function MarcoAplicacion() {
           </main>
         </div>
 
-        {aviso ? (
-          <div className="vst-aviso" role="status" aria-live="polite">
-            {aviso}
-          </div>
-        ) : null}
       </div>
     </ClaseVistaContext.Provider>
   )

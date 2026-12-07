@@ -285,7 +285,7 @@ export default function DatosActividad() {
         setErroresForm(campos)
         return false
       }
-      avisar(mensajeDe(e))
+      avisar(mensajeDe(e), 'error')
       return false
     }
   }
@@ -321,7 +321,7 @@ export default function DatosActividad() {
         navigate('/login', { replace: true })
         return
       }
-      avisar(mensajeDe(e))
+      avisar(mensajeDe(e), 'error')
     } finally {
       setEliminando(false)
     }

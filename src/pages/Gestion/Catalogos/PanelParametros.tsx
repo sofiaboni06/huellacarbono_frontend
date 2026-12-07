@@ -61,7 +61,7 @@ export default function PanelParametros() {
       setMetodologias(metodos)
       setUnidades(opciones)
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No fue posible cargar los parámetros.')
+      avisar(error instanceof Error ? error.message : 'No fue posible cargar los parámetros.', 'error')
     } finally {
       setCargando(false)
     }
@@ -82,7 +82,7 @@ export default function PanelParametros() {
         if (vivo) setVersiones(lista.filter((item) => item.estado === 'activo'))
       })
       .catch((error: unknown) => {
-        if (vivo) avisar(error instanceof Error ? error.message : 'No fue posible cargar las versiones.')
+        if (vivo) avisar(error instanceof Error ? error.message : 'No fue posible cargar las versiones.', 'error')
       })
     return () => {
       vivo = false
@@ -125,7 +125,7 @@ export default function PanelParametros() {
       setAbierto(false)
       await recargar()
     } catch (error) {
-      avisar(error instanceof Error ? error.message : 'No se pudo guardar el parámetro.')
+      avisar(error instanceof Error ? error.message : 'No se pudo guardar el parámetro.', 'error')
     } finally {
       setEnviando(false)
     }
@@ -203,7 +203,7 @@ export default function PanelParametros() {
                                   avisar('Parámetro actualizado.')
                                   await recargar()
                                 })
-                                .catch((error: unknown) => avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado.'))
+                                .catch((error: unknown) => avisar(error instanceof Error ? error.message : 'No se pudo cambiar el estado.', 'error'))
                             }
                           >
                             <Power size={15} />

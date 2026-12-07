@@ -18,6 +18,8 @@ import {
 } from 'lucide-react'
 import Button from '../../../components/common/Button'
 import { useAviso } from '../../../components/layout/PlantillaVista'
+import { alertaHuellaCalculada, confirmarNuevoCalculo } from '../../../utils/alertas'
+import { listarPapeles, rechazarPapel } from '../../../services/papelesService'
 import { ErrorApi } from '../../../services/api'
 import {
   calcularCarbono,
@@ -160,7 +162,7 @@ function PlanReduccion({
       descargarArchivo(`informe-carbono-${calculoId}.pdf`, blob)
       avisar('Informe PDF descargado.')
     } catch (error) {
-      avisar(error instanceof ErrorApi ? error.message : 'No se pudo armar el informe.')
+      avisar(error instanceof ErrorApi ? error.message : 'No se pudo armar el informe.', 'error')
     }
   }
 
@@ -301,7 +303,7 @@ export default function CalculoCarbono() {
     void listarOrganizacionesCalculo()
       .then(setOrganizaciones)
       .catch((error: unknown) => {
-        avisar(error instanceof ErrorApi ? error.message : 'No se pudieron cargar las organizaciones.')
+        avisar(error instanceof ErrorApi ? error.message : 'No se pudieron cargar las organizaciones.', 'error')
       })
   }, [avisar])
 
@@ -318,7 +320,7 @@ export default function CalculoCarbono() {
         }
       })
       .catch((error: unknown) => {
-        if (activo) avisar(error instanceof ErrorApi ? error.message : 'No se pudieron cargar los periodos.')
+        if (activo) avisar(error instanceof ErrorApi ? error.message : 'No se pudieron cargar los periodos.', 'error')
       })
       .finally(() => {
         if (activo) setCargandoOpciones(false)
@@ -442,6 +444,7 @@ export default function CalculoCarbono() {
         detalle
           ? `Ninguno de los ${detalle.datosRecuperados} datos se pudo calcular. Revisa el diagnóstico.`
           : mensaje,
+        'error',
       )
       setCargando(false)
       return
@@ -452,11 +455,14 @@ export default function CalculoCarbono() {
     setResultadoTrazable(calculo)
     setAcciones([])
     setPaso(4)
-    avisar(
-      calculo.totalCo2e
-        ? `Resultado: ${calculo.totalCo2e} ${calculo.unidadResultado}${calculo.toneladasCo2e ? `, ${calculo.toneladasCo2e} t CO2e` : ''}.${avisoIntensidad}`
-        : `El cálculo se guardó. Revisa las filas que no entraron en la suma.${avisoIntensidad}`,
-    )
+    void alertaHuellaCalculada({
+      total: calculo.totalCo2e || null,
+      unidad: calculo.unidadResultado,
+      toneladas: calculo.toneladasCo2e || null,
+      organizacion: organizacionActual?.nombre,
+      periodo: periodoActual?.nombre,
+      nota: avisoIntensidad,
+    })
     try {
       setAcciones(await listarReduccion(calculo.id))
     } catch (error) {
@@ -464,6 +470,53 @@ export default function CalculoCarbono() {
         `El cálculo se guardó, pero no se pudo cargar el plan de reducción: ${
           error instanceof ErrorApi ? error.message : 'error desconocido.'
         }`,
+        'aviso',
+      )
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  /**
+   * «Iniciar nuevo cálculo»: pregunta si se limpian los registros del periodo
+   * para no tener que quitarlos uno por uno. El cálculo hecho queda en el historial.
+   */
+  async function iniciarNuevo() {
+    if (!organizacionId || !periodoId) {
+      reiniciar()
+      return
+    }
+    setCargando(true)
+    try {
+      const activos = (await listarPapeles(organizacionId, periodoId)).filter(
+        (item) => item.estadoRegistro !== 'RECHAZADO',
+      )
+      if (activos.length === 0) {
+        reiniciar()
+        return
+      }
+      const decision = await confirmarNuevoCalculo({
+        cantidad: activos.length,
+        periodo: periodoActual?.nombre,
+      })
+      if (decision === 'cancelar') return
+      if (decision === 'limpiar') {
+        const respuestas = await Promise.allSettled(activos.map((item) => rechazarPapel(item.id)))
+        const fallidos = respuestas.filter((item) => item.status === 'rejected').length
+        if (fallidos > 0) {
+          avisar(
+            `Se limpiaron ${activos.length - fallidos} registros, pero ${fallidos} no se pudieron quitar.`,
+            'aviso',
+          )
+        } else {
+          avisar('Registros del periodo limpiados. Puedes empezar de cero.', 'exito')
+        }
+      }
+      reiniciar()
+    } catch (error) {
+      avisar(
+        error instanceof ErrorApi ? error.message : 'No se pudieron revisar los registros del periodo.',
+        'error',
       )
     } finally {
       setCargando(false)
@@ -1138,7 +1191,7 @@ export default function CalculoCarbono() {
                   <History size={15} strokeWidth={2.3} aria-hidden="true" />
                   Ver historial de cálculos
                 </Link>
-                <Button variante="contorno" onClick={reiniciar}>
+                <Button variante="contorno" onClick={() => void iniciarNuevo()} disabled={cargando}>
                   <RotateCcw size={15} strokeWidth={2.3} aria-hidden="true" />
                   Iniciar nuevo cálculo
                 </Button>
