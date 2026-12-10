@@ -1,23 +1,135 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import AsistenteCalculo from '../src/pages/Calculos/components/AsistenteCalculo'
 
-/**
- * Pruebas del asistente hídrico renderizado de verdad (jsdom):
- * ejecutan `validarPaso1`, `validarPaso2` y `calcularHuella` a través de la interfaz,
- * sin simularlas ni reimplementarlas.
- */
+const listarOrganizacionesHidricas = vi.fn()
+const opcionesCalculoHidrico = vi.fn()
+const opcionesDatosHidricos = vi.fn()
+const calcularHidrico = vi.fn()
+const persistirRegistroHidrico = vi.fn()
+const buscarProductosCatalogo = vi.fn()
+const rechazarDatoHidrico = vi.fn()
 
-const CAMPOS_HIDRICOS = [
-  'Agua potable',
-  'Agua para riego',
-  'Agua industrial',
-  'Agua de refrigeración',
-  'Agua para saneamiento',
-  'Agua de lavado',
-] as const
+vi.mock('../src/services/hidricosService', async () => {
+  const actual = await vi.importActual<typeof import('../src/services/hidricosService')>(
+    '../src/services/hidricosService',
+  )
+  return {
+    ...actual,
+    listarOrganizacionesHidricas: (...args: unknown[]) => listarOrganizacionesHidricas(...args),
+    opcionesCalculoHidrico: (...args: unknown[]) => opcionesCalculoHidrico(...args),
+    opcionesDatosHidricos: (...args: unknown[]) => opcionesDatosHidricos(...args),
+    calcularHidrico: (...args: unknown[]) => calcularHidrico(...args),
+    persistirRegistroHidrico: (...args: unknown[]) => persistirRegistroHidrico(...args),
+    buscarProductosCatalogo: (...args: unknown[]) => buscarProductosCatalogo(...args),
+    rechazarDatoHidrico: (...args: unknown[]) => rechazarDatoHidrico(...args),
+  }
+})
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.clearAllMocks()
+})
+
+beforeEach(() => {
+  listarOrganizacionesHidricas.mockResolvedValue([
+    {
+      id: '1',
+      nombre: 'SENA',
+      nombreCorto: 'SENA',
+      nit: '1',
+      tipo: 'INSTITUCION_EDUCATIVA',
+      sectorEconomico: '',
+      correo: '',
+      telefono: '',
+      direccion: '',
+      departamentoId: '1',
+      departamentoNombre: '',
+      municipioId: '1',
+      municipioNombre: '',
+      representanteNombre: '',
+      representanteTipoDocumento: '',
+      representanteNumeroDocumento: '',
+      representanteCorreo: '',
+      representanteTelefono: '',
+      estado: 'activo',
+      sedesActivas: 1,
+    },
+  ])
+  opcionesCalculoHidrico.mockResolvedValue({
+    periodos: [
+      {
+        id: '10',
+        nombre: '2026-I',
+        fechaInicio: '2026-01-01',
+        fechaFin: '2026-06-30',
+        estado: 'ABIERTO',
+      },
+    ],
+    sedes: [{ id: '20', nombre: 'Sede Principal', codigo: 'SP' }],
+    versiones: [
+      {
+        id: '30',
+        numeroVersion: '1.0',
+        metodologiaId: '3',
+        metodologiaNombre: 'Water Footprint Network',
+        fechaInicioVigencia: '2020-01-01',
+        fechaFinVigencia: null,
+      },
+    ],
+  })
+  opcionesDatosHidricos.mockResolvedValue({
+    periodos: [],
+    actividades: [
+      {
+        id: '40',
+        nombre: 'Cultivo de cafe',
+        procesoId: '5',
+        sedeId: '20',
+        sedeNombre: 'Sede Principal',
+      },
+    ],
+    unidades: [
+      { id: '1', codigo: 'UM-HA', simbolo: 'ha', nombre: 'Hectárea', magnitud: 'Área' },
+      { id: '2', codigo: 'UM-M3', simbolo: 'm³', nombre: 'Metro cúbico', magnitud: 'Volumen' },
+    ],
+    contaminantes: [{ id: '1', codigo: 'DQO', nombre: 'DQO' }],
+    componentes: [
+      { id: '1', codigo: 'VERDE', nombre: 'Verde' },
+      { id: '2', codigo: 'AZUL', nombre: 'Azul' },
+      { id: '3', codigo: 'GRIS', nombre: 'Gris' },
+    ],
+  })
+  buscarProductosCatalogo.mockResolvedValue([])
+  persistirRegistroHidrico.mockResolvedValue('99')
+  calcularHidrico.mockResolvedValue({
+    id: '100',
+    organizacionId: '1',
+    organizacionNombre: 'SENA',
+    sedeId: '20',
+    sedeNombre: 'Sede Principal',
+    ambito: 'SEDE',
+    periodoId: '10',
+    periodoNombre: '2026-I',
+    versionId: '30',
+    metodologiaNombre: 'Water Footprint Network',
+    numeroVersion: '1.0',
+    estado: 'CALCULADO',
+    unidadResultadoSimbolo: 'm³',
+    versionMotor: 'hidrica-1.0.0',
+    totalHuella: '7200',
+    totalConsumoFisico: '7200',
+    totalVerde: '7200',
+    totalAzul: '0',
+    totalGris: '0',
+    totalIndirecto: '0',
+    porcentajeVerde: 100,
+    porcentajeAzul: 0,
+    observacion: null,
+    fechaCalculo: '2026-03-09T00:00:00.000Z',
+    resultados: [],
+  })
+})
 
 function renderizar() {
   return render(<AsistenteCalculo tipo="hidrica" />)
@@ -27,17 +139,16 @@ function pulsar(nombre: RegExp | string) {
   fireEvent.click(screen.getByRole('button', { name: nombre }))
 }
 
-function completarPaso1() {
-  fireEvent.change(screen.getByLabelText('Organización'), { target: { value: 'SENA' } })
-  fireEvent.change(screen.getByLabelText('Periodo de medición'), { target: { value: '2026-I' } })
-  fireEvent.change(screen.getByLabelText('Sede'), { target: { value: 'Sede Principal' } })
+async function completarPaso1() {
+  await screen.findByRole('option', { name: 'SENA' })
+  fireEvent.change(screen.getByLabelText('Organización'), { target: { value: '1' } })
+  await screen.findByRole('option', { name: '2026-I' })
+  fireEvent.change(screen.getByLabelText('Periodo de medición'), { target: { value: '10' } })
+  fireEvent.change(screen.getByLabelText('Sede'), { target: { value: '20' } })
+  fireEvent.change(screen.getByLabelText('Versión metodológica'), {
+    target: { value: '30' },
+  })
   pulsar(/Siguiente/)
-}
-
-function escribirConsumos(valores: Partial<Record<(typeof CAMPOS_HIDRICOS)[number], string>>) {
-  for (const etiqueta of CAMPOS_HIDRICOS) {
-    fireEvent.change(screen.getByLabelText(etiqueta), { target: { value: valores[etiqueta] ?? '0' } })
-  }
 }
 
 function pasoActivo() {
@@ -45,9 +156,12 @@ function pasoActivo() {
 }
 
 describe('Asistente de huella hídrica', () => {
-  it('conserva sus tres pasos', () => {
+  it('conserva sus tres pasos', async () => {
     renderizar()
-    const pasos = within(screen.getByRole('list', { name: 'Progreso del cálculo' })).getAllByRole('listitem')
+    await screen.findByLabelText('Organización')
+    const pasos = within(screen.getByRole('list', { name: 'Progreso del cálculo' })).getAllByRole(
+      'listitem',
+    )
     expect(pasos.map((paso) => paso.querySelector('.cal-paso-etiqueta')?.textContent)).toEqual([
       'Datos básicos',
       'Consumo',
@@ -56,87 +170,46 @@ describe('Asistente de huella hídrica', () => {
     expect(pasoActivo()).toBe('Datos básicos')
   })
 
-  it('paso 1: exige organización, periodo y sede', () => {
+  it('paso 1: exige organización, periodo, sede y versión', async () => {
     renderizar()
+    await screen.findByLabelText('Organización')
     pulsar(/Siguiente/)
     expect(screen.getByText('Selecciona una organización.')).toBeTruthy()
     expect(screen.getByText('Selecciona un periodo de medición.')).toBeTruthy()
     expect(screen.getByText('Selecciona una sede.')).toBeTruthy()
+    expect(screen.getByText('Selecciona una versión metodológica hídrica.')).toBeTruthy()
     expect(pasoActivo()).toBe('Datos básicos')
   })
 
-  it('paso 2: conserva sus seis campos hídricos en m³', () => {
+  it('paso 2: monta formularios Meble sin consumos ficticios', async () => {
     renderizar()
-    completarPaso1()
+    await completarPaso1()
     expect(pasoActivo()).toBe('Consumo')
-    const entradas = screen.getAllByRole('spinbutton')
-    expect(entradas).toHaveLength(6)
-    for (const etiqueta of CAMPOS_HIDRICOS) {
-      const entrada = screen.getByLabelText(etiqueta)
-      expect(entrada.parentElement?.querySelector('.cal-unidad')?.textContent).toBe('m³')
-    }
-    // Ningún campo de carbono en el asistente.
-    expect(screen.queryByText(/kWh|tCO₂e|Electricidad|diésel|Residuos/)).toBeNull()
+    expect(await screen.findByText('Registro de datos')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Agua verde/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Agua azul/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Agua gris/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Productos/i })).toBeTruthy()
+    expect(screen.queryByLabelText('Agua potable')).toBeNull()
   })
 
-  it('paso 2: los campos vacíos son obligatorios', () => {
+  it('paso 2: no calcula sin registros persistidos', async () => {
     renderizar()
-    completarPaso1()
-    pulsar(/Calcular huella/)
-    expect(screen.getAllByText('Campo obligatorio.')).toHaveLength(6)
-    expect(pasoActivo()).toBe('Consumo')
-  })
-
-  it('paso 2: rechaza valores negativos', () => {
-    renderizar()
-    completarPaso1()
-    escribirConsumos({ 'Agua potable': '100', 'Agua industrial': '-5' })
-    pulsar(/Calcular huella/)
-    const errores = screen.getAllByText('El valor no puede ser negativo.')
-    expect(errores).toHaveLength(1)
-    expect(screen.getByLabelText('Agua industrial').getAttribute('aria-invalid')).toBe('true')
+    await completarPaso1()
+    await screen.findByText('Registro de datos')
+    pulsar(/Calcular huella hídrica/)
+    expect(await screen.findByText('Registra al menos un dato hídrico antes de calcular.')).toBeTruthy()
+    expect(calcularHidrico).not.toHaveBeenCalled()
     expect(pasoActivo()).toBe('Consumo')
   })
 
-  it('paso 2: rechaza un consumo total igual a cero', () => {
+  it('permite volver al paso anterior y reiniciar', async () => {
     renderizar()
-    completarPaso1()
-    escribirConsumos({})
-    pulsar(/Calcular huella/)
-    expect(screen.getByText('Registra al menos un consumo mayor que cero.')).toBeTruthy()
-    expect(screen.getByLabelText('Agua potable').getAttribute('aria-invalid')).toBe('true')
-    expect(pasoActivo()).toBe('Consumo')
-  })
-
-  it('paso 2 → 3: con consumos positivos válidos calcula 100 + 50 m³ = 177 m³', () => {
-    renderizar()
-    completarPaso1()
-    escribirConsumos({ 'Agua potable': '100', 'Agua para riego': '50' })
-    pulsar(/Calcular huella/)
-
-    expect(pasoActivo()).toBe('Resultados')
-    expect(screen.queryByText('Campo obligatorio.')).toBeNull()
-    expect(screen.getByRole('heading', { name: 'Huella Hídrica Total' })).toBeTruthy()
-    expect(document.querySelector('.cal-resultado-valor')?.textContent).toBe('177 m³')
-
-    const desglose = document.querySelector('.cal-indicadores') as HTMLElement
-    expect(within(desglose).getByText('2026-I')).toBeTruthy()
-    expect(within(desglose).getByText('Sede Principal')).toBeTruthy()
-    expect(within(desglose).getByText('15 m³')).toBeTruthy()
-    expect(screen.queryByText(/tCO₂e/)).toBeNull()
-  })
-
-  it('permite volver al paso anterior y reiniciar el formulario', () => {
-    renderizar()
-    completarPaso1()
-    escribirConsumos({ 'Agua potable': '100', 'Agua para riego': '50' })
-    pulsar(/Calcular huella/)
+    await completarPaso1()
+    await screen.findByText('Registro de datos')
     pulsar(/Anterior/)
-    expect(pasoActivo()).toBe('Consumo')
-    expect((screen.getByLabelText('Agua potable') as HTMLInputElement).value).toBe('100')
-    pulsar(/Calcular huella/)
-    pulsar(/Reiniciar formulario/)
     expect(pasoActivo()).toBe('Datos básicos')
+    pulsar(/Reiniciar formulario|Cancelar/)
     expect((screen.getByLabelText('Organización') as HTMLSelectElement).value).toBe('')
   })
 })

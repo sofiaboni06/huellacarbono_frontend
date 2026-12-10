@@ -10,7 +10,15 @@ export const PERMISOS_CATALOGO = [
 
 /** Código que abre cada vista de gestión. El resto de la app no tiene permiso en la API. */
 const CODIGO_POR_RUTA: { prefijo: string; codigo: string | readonly string[] }[] = [
-  { prefijo: '/calculos', codigo: ['calculo_carbono.ver', 'calculo_carbono.crear'] },
+  {
+    prefijo: '/calculos',
+    codigo: [
+      'calculo_carbono.ver',
+      'calculo_carbono.crear',
+      'calculo_hidrico.ver',
+      'calculo_hidrico.crear',
+    ],
+  },
   { prefijo: '/asistente', codigo: ['calculo_carbono.ver', 'calculo_carbono.crear'] },
   { prefijo: '/reportes', codigo: 'calculo_carbono.ver' },
   { prefijo: '/datos-actividad', codigo: 'dato_actividad.ver' },

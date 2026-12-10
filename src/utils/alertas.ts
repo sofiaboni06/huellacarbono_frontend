@@ -83,6 +83,77 @@ export function mostrarToast(mensaje: string, tipo: TipoAviso = deducirTipo(mens
 
 export type DecisionNuevoCalculo = 'limpiar' | 'mantener' | 'cancelar'
 
+/** Confirma quitar todos los registros hídricos de la captura actual. */
+export async function confirmarLimpiarRegistrosHidricos(cantidad: number): Promise<boolean> {
+  const registros = cantidad === 1 ? '1 registro' : `${cantidad} registros`
+  const promesa = Swal.fire({
+    icon: 'warning',
+    title: 'Quitar todos los registros',
+    html: `<p class="hv-nuevo-texto">Vas a quitar <b>${registros}</b> de esta captura.<br>
+      Podrás volver a cargar verde, azul, gris o productos desde cero.</p>
+      <p class="hv-nuevo-nota">La organización, sede, periodo y metodología se conservan.</p>`,
+    showCancelButton: true,
+    confirmButtonText: 'Sí, quitar todos',
+    cancelButtonText: 'Cancelar',
+    reverseButtons: true,
+    focusCancel: true,
+    buttonsStyling: false,
+    showClass: { popup: 'hv-swal-entra' },
+    hideClass: { popup: 'hv-swal-sale' },
+    customClass: {
+      popup: 'hv-swal',
+      title: 'hv-swal-titulo',
+      htmlContainer: 'hv-swal-cuerpo',
+      actions: 'hv-swal-acciones',
+      confirmButton: 'hv-swal-boton hv-swal-boton--peligro',
+      cancelButton: 'hv-swal-boton hv-swal-boton--texto',
+    },
+  })
+  const registro: Promise<unknown> = promesa.finally(() => {
+    if (modalPendiente === registro) modalPendiente = null
+  })
+  modalPendiente = registro
+  const resultado = await promesa
+  return resultado.isConfirmed
+}
+
+/** Confirma reiniciar todo el asistente hídrico (alcance + registros). */
+export async function confirmarEmpezarCalculoHidricoNuevo(cantidad: number): Promise<boolean> {
+  const registros =
+    cantidad === 0
+      ? 'No hay registros cargados todavía.'
+      : `Tienes <b>${cantidad === 1 ? '1 registro' : `${cantidad} registros`}</b> en esta captura.`
+  const promesa = Swal.fire({
+    icon: 'question',
+    title: 'Empezar un cálculo nuevo',
+    html: `<p class="hv-nuevo-texto">${registros}<br>
+      ¿Quieres volver al paso 1 y elegir otra vez organización, sede, periodo y metodología?</p>
+      <p class="hv-nuevo-nota">Los registros de esta captura se quitarán de la pantalla.</p>`,
+    showCancelButton: true,
+    confirmButtonText: 'Sí, empezar de nuevo',
+    cancelButtonText: 'Cancelar',
+    reverseButtons: true,
+    focusConfirm: true,
+    buttonsStyling: false,
+    showClass: { popup: 'hv-swal-entra' },
+    hideClass: { popup: 'hv-swal-sale' },
+    customClass: {
+      popup: 'hv-swal',
+      title: 'hv-swal-titulo',
+      htmlContainer: 'hv-swal-cuerpo',
+      actions: 'hv-swal-acciones',
+      confirmButton: 'hv-swal-boton',
+      cancelButton: 'hv-swal-boton hv-swal-boton--texto',
+    },
+  })
+  const registro: Promise<unknown> = promesa.finally(() => {
+    if (modalPendiente === registro) modalPendiente = null
+  })
+  modalPendiente = registro
+  const resultado = await promesa
+  return resultado.isConfirmed
+}
+
 /**
  * Pregunta qué hacer con los registros del periodo al iniciar un cálculo nuevo.
  * El cálculo anterior siempre queda en el historial.

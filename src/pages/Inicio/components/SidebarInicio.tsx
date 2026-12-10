@@ -94,7 +94,12 @@ interface SidebarInicioProps {
 export default function SidebarInicio({ abierto, onCerrar }: SidebarInicioProps) {
   const { puede, rol } = usePerfil()
   const adminGeneral = esAdminGeneral(rol)
-  const verCalculo = !adminGeneral && (puede('calculo_carbono.ver') || puede('calculo_carbono.crear'))
+  const verCalculo =
+    !adminGeneral &&
+    (puede('calculo_carbono.ver') ||
+      puede('calculo_carbono.crear') ||
+      puede('calculo_hidrico.ver') ||
+      puede('calculo_hidrico.crear'))
   const hijosCarbono = HIJOS_CARBONO.filter((hijo) => {
     if (!hijo.permiso) return true
     const codigos = Array.isArray(hijo.permiso) ? hijo.permiso : [hijo.permiso]

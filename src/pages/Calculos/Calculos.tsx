@@ -19,7 +19,8 @@ const ENCABEZADOS: Record<VistaCalculos, { titulo: string; subtitulo: string }> 
   },
   hidrica: {
     titulo: 'Calculadora de Huella Hídrica',
-    subtitulo: 'Completa los 3 pasos para registrar el consumo hídrico del periodo y obtener el resultado.',
+    subtitulo:
+      'Completa los 3 pasos: define el alcance, registra verde/azul/gris/productos y calcula con el motor hídrico del backend.',
   },
   historial: {
     titulo: 'Historial de cálculos',

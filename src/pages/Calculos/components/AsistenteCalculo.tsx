@@ -1,62 +1,44 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, RotateCcw, Save } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Loader2, RotateCcw } from 'lucide-react'
 import Button from '../../../components/common/Button'
+import { useAviso } from '../../../components/layout/PlantillaVista'
 import waterdrop from '../../../assets/images/waterdrop.png'
-import { PERIODOS, SEDES } from '../../../data/demo'
-import { calcularHuella } from '../../../utils/calculationEngine'
-import type { TipoHuellaDemostracion } from '../../../utils/calculationEngine'
+import follaje from '../../../assets/images/follaje-dashboard.jpg'
+import plantula from '../../../assets/images/plantula-dashboard.jpg'
+import headerHojas from '../../../assets/images/header-hojas.jpg'
+import RegistroDatoHidrico from './hidrica/RegistroDatoHidrico'
+import ResultadosCalculoHidrico from './hidrica/ResultadosCalculoHidrico'
+import {
+  buscarProductosCatalogo,
+  calcularHidrico,
+  formatearVolumen,
+  listarOrganizacionesHidricas,
+  mensajeUsuarioCalculoHidrico,
+  opcionesCalculoHidrico,
+  opcionesDatosHidricos,
+  persistirRegistroHidrico,
+  rechazarDatoHidrico,
+} from '../../../services/hidricosService'
+import {
+  confirmarEmpezarCalculoHidricoNuevo,
+  confirmarLimpiarRegistrosHidricos,
+} from '../../../utils/alertas'
+import type { Organizacion } from '../../../services/organizacionesService'
+import type {
+  ProductoCatalogoHidrico,
+  RegistroDatoHidrico as RegistroHidrico,
+} from '../../../types/hidricos'
+import type {
+  ActividadHidrica,
+  CalculoHidrico,
+  OpcionesDatosHidricos,
+  PeriodoHidrico,
+  SedeHidrica,
+  VersionHidrica,
+} from '../../../types/hidricosCalculo'
 import './AsistenteCalculo.css'
 
 type Paso = 1 | 2 | 3
-
-interface CampoConsumo {
-  id: string
-  etiqueta: string
-  unidad: string
-}
-
-interface GrupoConsumo {
-  titulo: string
-  campos: CampoConsumo[]
-}
-
-/**
- * Campos de consumo del asistente de demostración.
- * Solo existe la huella hídrica: la huella de carbono se calcula
- * exclusivamente con el backend desde `CalculoCarbono`.
- */
-const GRUPOS: Record<TipoHuellaDemostracion, GrupoConsumo[]> = {
-  hidrica: [
-    {
-      titulo: 'Abastecimiento',
-      campos: [
-        { id: 'potable', etiqueta: 'Agua potable', unidad: 'm³' },
-        { id: 'riego', etiqueta: 'Agua para riego', unidad: 'm³' },
-      ],
-    },
-    {
-      titulo: 'Procesos productivos',
-      campos: [
-        { id: 'industrial', etiqueta: 'Agua industrial', unidad: 'm³' },
-        { id: 'refrigeracion', etiqueta: 'Agua de refrigeración', unidad: 'm³' },
-      ],
-    },
-    {
-      titulo: 'Saneamiento y limpieza',
-      campos: [
-        { id: 'saneamiento', etiqueta: 'Agua para saneamiento', unidad: 'm³' },
-        { id: 'lavado', etiqueta: 'Agua de lavado', unidad: 'm³' },
-      ],
-    },
-  ],
-}
-
-const ORGANIZACIONES = [
-  'SENA',
-  'SENA Regional Antioquia',
-  'SENA Regional Bogotá',
-  'SENA Regional Costa',
-]
 
 const PASOS: { n: Paso; titulo: string }[] = [
   { n: 1, titulo: 'Datos básicos' },
@@ -65,30 +47,165 @@ const PASOS: { n: Paso; titulo: string }[] = [
 ]
 
 interface AsistenteCalculoProps {
-  tipo: TipoHuellaDemostracion
+  /** Conservado por compatibilidad de ruta; el asistente solo opera huella hídrica real. */
+  tipo?: 'hidrica'
 }
 
-/** Asistente de tres pasos (demostración) para registrar y calcular la huella hídrica. */
-export default function AsistenteCalculo({ tipo }: AsistenteCalculoProps) {
+/**
+ * Asistente hídrico de 3 pasos:
+ * 1) alcance real (org/sede/periodo/versión)
+ * 2) formularios Meble + persistencia API
+ * 3) cálculo real del motor Sofía
+ */
+export default function AsistenteCalculo(_props: AsistenteCalculoProps) {
+  const avisar = useAviso()
   const [paso, setPaso] = useState<Paso>(1)
-  const [organizacion, setOrganizacion] = useState('')
-  const [periodo, setPeriodo] = useState('')
-  const [sede, setSede] = useState('')
-  const [consumo, setConsumo] = useState<Record<string, string>>({})
+  const [organizaciones, setOrganizaciones] = useState<Organizacion[]>([])
+  const [periodos, setPeriodos] = useState<PeriodoHidrico[]>([])
+  const [sedes, setSedes] = useState<SedeHidrica[]>([])
+  const [versiones, setVersiones] = useState<VersionHidrica[]>([])
+  const [opcionesDatos, setOpcionesDatos] = useState<OpcionesDatosHidricos | null>(null)
+  const [productos, setProductos] = useState<ProductoCatalogoHidrico[]>([])
+
+  const [organizacionId, setOrganizacionId] = useState('')
+  const [periodoId, setPeriodoId] = useState('')
+  const [sedeId, setSedeId] = useState('')
+  const [versionId, setVersionId] = useState('')
+  const [actividadId, setActividadId] = useState('')
+
+  const [registros, setRegistros] = useState<RegistroHidrico[]>([])
+  const [idsServidor, setIdsServidor] = useState<Record<string, string>>({})
+
+  const [cargandoCatalogos, setCargandoCatalogos] = useState(true)
+  const [cargandoOpciones, setCargandoOpciones] = useState(false)
+  const [guardando, setGuardando] = useState(false)
+  const [calculando, setCalculando] = useState(false)
   const [errores, setErrores] = useState<Record<string, string>>({})
+  const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
+  const [resultado, setResultado] = useState<CalculoHidrico | null>(null)
 
-  const grupos = GRUPOS[tipo]
-  const titulo = 'Huella Hídrica'
-
-  // Al cambiar de tipo de huella se reinicia por completo el asistente.
   useEffect(() => {
-    setPaso(1)
-    setOrganizacion('')
-    setPeriodo('')
-    setSede('')
-    setConsumo({})
-    setErrores({})
-  }, [tipo])
+    let vivo = true
+    setCargandoCatalogos(true)
+    void listarOrganizacionesHidricas()
+      .then((lista) => {
+        if (vivo) setOrganizaciones(lista)
+      })
+      .catch((error) => {
+        if (!vivo) return
+        const mensaje = mensajeUsuarioCalculoHidrico(error)
+        setErrorGeneral(mensaje)
+        avisar(mensaje, 'error')
+      })
+      .finally(() => {
+        if (vivo) setCargandoCatalogos(false)
+      })
+    return () => {
+      vivo = false
+    }
+  }, [avisar])
+
+  useEffect(() => {
+    if (!organizacionId) {
+      setPeriodos([])
+      setSedes([])
+      setVersiones([])
+      setPeriodoId('')
+      setSedeId('')
+      setVersionId('')
+      return
+    }
+
+    let vivo = true
+    setCargandoOpciones(true)
+    setErrorGeneral(null)
+    void opcionesCalculoHidrico(organizacionId)
+      .then((opciones) => {
+        if (!vivo) return
+        setPeriodos(opciones.periodos)
+        setSedes(opciones.sedes)
+        setVersiones(opciones.versiones)
+        setPeriodoId('')
+        setSedeId('')
+        setVersionId('')
+      })
+      .catch((error) => {
+        if (!vivo) return
+        const mensaje = mensajeUsuarioCalculoHidrico(error)
+        setErrorGeneral(mensaje)
+        avisar(mensaje, 'error')
+      })
+      .finally(() => {
+        if (vivo) setCargandoOpciones(false)
+      })
+
+    return () => {
+      vivo = false
+    }
+  }, [organizacionId, avisar])
+
+  useEffect(() => {
+    if (!organizacionId || !sedeId || paso < 2) return
+    let vivo = true
+    void opcionesDatosHidricos(organizacionId, sedeId)
+      .then((opciones) => {
+        if (!vivo) return
+        setOpcionesDatos(opciones)
+        if (!actividadId && opciones.actividades.length === 1) {
+          setActividadId(opciones.actividades[0].id)
+        }
+      })
+      .catch((error) => {
+        if (!vivo) return
+        const mensaje = mensajeUsuarioCalculoHidrico(error)
+        setErrorGeneral(mensaje)
+        avisar(mensaje, 'error')
+      })
+    return () => {
+      vivo = false
+    }
+  }, [organizacionId, sedeId, paso, actividadId, avisar])
+
+  useEffect(() => {
+    if (paso < 2 || !periodoId) return
+    const periodo = periodos.find((item) => item.id === periodoId)
+    let vivo = true
+    void buscarProductosCatalogo('', periodo?.fechaFin || undefined)
+      .then((lista) => {
+        if (vivo) setProductos(lista)
+      })
+      .catch(() => {
+        if (vivo) setProductos([])
+      })
+    return () => {
+      vivo = false
+    }
+  }, [paso, periodoId, periodos])
+
+  const organizacion = useMemo(
+    () => organizaciones.find((item) => item.id === organizacionId) ?? null,
+    [organizaciones, organizacionId],
+  )
+  const periodo = useMemo(
+    () => periodos.find((item) => item.id === periodoId) ?? null,
+    [periodos, periodoId],
+  )
+  const sede = useMemo(() => sedes.find((item) => item.id === sedeId) ?? null, [sedes, sedeId])
+  const version = useMemo(
+    () => versiones.find((item) => item.id === versionId) ?? null,
+    [versiones, versionId],
+  )
+  const actividades: ActividadHidrica[] = opcionesDatos?.actividades ?? []
+
+  const pendientes = useMemo(() => {
+    if (!resultado?.observacion) return [] as string[]
+    const coincidencia = /Pendientes:\s*(.+?)(?:\s*\|\s*Balance:|$)/i.exec(resultado.observacion)
+    if (!coincidencia?.[1]) return []
+    return coincidencia[1]
+      .split(';')
+      .map((item) => item.trim())
+      .filter(Boolean)
+  }, [resultado])
 
   const limpiarError = (clave: string) => {
     setErrores((prev) => {
@@ -101,85 +218,243 @@ export default function AsistenteCalculo({ tipo }: AsistenteCalculoProps) {
 
   const validarPaso1 = () => {
     const fallos: Record<string, string> = {}
-    if (!organizacion) fallos.organizacion = 'Selecciona una organización.'
-    if (!periodo) fallos.periodo = 'Selecciona un periodo de medición.'
-    if (!sede) fallos.sede = 'Selecciona una sede.'
+    if (!organizacionId) fallos.organizacion = 'Selecciona una organización.'
+    if (!periodoId) fallos.periodo = 'Selecciona un periodo de medición.'
+    if (!sedeId) fallos.sede = 'Selecciona una sede.'
+    if (!versionId) fallos.version = 'Selecciona una versión metodológica hídrica.'
     setErrores(fallos)
     return Object.keys(fallos).length === 0
   }
 
-  const validarPaso2 = () => {
-    const fallos: Record<string, string> = {}
-    let positivos = 0
-
-    for (const grupo of grupos) {
-      for (const campo of grupo.campos) {
-        const crudo = (consumo[campo.id] ?? '').trim()
-        if (crudo === '') {
-          fallos[campo.id] = 'Campo obligatorio.'
-          continue
-        }
-        const valor = Number(crudo)
-        if (!Number.isFinite(valor)) {
-          fallos[campo.id] = 'Ingresa un valor numérico.'
-          continue
-        }
-        if (valor < 0) {
-          fallos[campo.id] = 'El valor no puede ser negativo.'
-          continue
-        }
-        if (valor > 0) positivos += 1
-      }
+  const contextoPersistencia = () => {
+    if (!opcionesDatos) {
+      throw new Error('Aún se están cargando las opciones de captura hídrica')
     }
-
-    if (Object.keys(fallos).length === 0 && positivos === 0) {
-      fallos[grupos[0].campos[0].id] = 'Registra al menos un consumo mayor que cero.'
+    return {
+      organizacionId,
+      periodoId,
+      sedeId,
+      actividadId: actividadId || null,
+      opciones: opcionesDatos,
     }
-
-    setErrores(fallos)
-    return Object.keys(fallos).length === 0
   }
 
-  const consumoNumerico = useMemo(() => {
-    const salida: Record<string, number> = {}
-    for (const grupo of grupos) {
-      for (const campo of grupo.campos) {
-        const valor = Number(consumo[campo.id] ?? 0)
-        salida[campo.id] = Number.isFinite(valor) && valor > 0 ? valor : 0
-      }
+  const agregarRegistro = async (registro: RegistroHidrico) => {
+    setGuardando(true)
+    setErrorGeneral(null)
+    try {
+      const idServidor = await persistirRegistroHidrico(registro, contextoPersistencia())
+      setIdsServidor((prev) => ({ ...prev, [registro.id]: idServidor }))
+      setRegistros((actuales) => [...actuales, registro])
+      avisar('Registro hídrico guardado.', 'exito')
+    } catch (error) {
+      const mensaje = mensajeUsuarioCalculoHidrico(error)
+      setErrorGeneral(mensaje)
+      avisar(mensaje, 'error')
+    } finally {
+      setGuardando(false)
     }
-    return salida
-  }, [grupos, consumo])
+  }
 
-  const resultado = paso === 3
-    ? calcularHuella({ tipo, organizacion, periodo, sede, consumo: consumoNumerico })
-    : null
+  const actualizarRegistro = async (registro: RegistroHidrico) => {
+    setGuardando(true)
+    setErrorGeneral(null)
+    try {
+      const idExistente = idsServidor[registro.id]
+      const idServidor = await persistirRegistroHidrico(
+        registro,
+        contextoPersistencia(),
+        idExistente,
+      )
+      setIdsServidor((prev) => ({ ...prev, [registro.id]: idServidor }))
+      setRegistros((actuales) =>
+        actuales.map((actual) => (actual.id === registro.id ? registro : actual)),
+      )
+      avisar('Registro hídrico actualizado.', 'exito')
+    } catch (error) {
+      const mensaje = mensajeUsuarioCalculoHidrico(error)
+      setErrorGeneral(mensaje)
+      avisar(mensaje, 'error')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const eliminarRegistro = async (id: string) => {
+    setGuardando(true)
+    setErrorGeneral(null)
+    try {
+      const idServidor = idsServidor[id]
+      const registro = registros.find((item) => item.id === id)
+      if (idServidor && registro?.tipo !== 'producto') {
+        await rechazarDatoHidrico(idServidor)
+      }
+      setRegistros((actuales) => actuales.filter((item) => item.id !== id))
+      setIdsServidor((prev) => {
+        const copia = { ...prev }
+        delete copia[id]
+        return copia
+      })
+      avisar('Registro eliminado.', 'exito')
+    } catch (error) {
+      const mensaje = mensajeUsuarioCalculoHidrico(error)
+      setErrorGeneral(mensaje)
+      avisar(mensaje, 'error')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const buscarProductos = async (texto: string) => {
+    try {
+      return await buscarProductosCatalogo(texto, periodo?.fechaFin || undefined)
+    } catch {
+      return productos.filter((item) =>
+        item.producto.toLowerCase().includes(texto.trim().toLowerCase()),
+      )
+    }
+  }
 
   const reiniciar = () => {
     setPaso(1)
-    setOrganizacion('')
-    setPeriodo('')
-    setSede('')
-    setConsumo({})
+    setOrganizacionId('')
+    setPeriodoId('')
+    setSedeId('')
+    setVersionId('')
+    setActividadId('')
+    setRegistros([])
+    setIdsServidor({})
     setErrores({})
+    setErrorGeneral(null)
+    setResultado(null)
   }
 
-  const avanzar = () => {
-    if (paso === 1 && !validarPaso1()) return
-    if (paso === 2 && !validarPaso2()) return
-    setErrores({})
-    setPaso((p) => (p === 1 ? 2 : 3) as Paso)
+  const limpiarTodosLosRegistros = async () => {
+    if (registros.length === 0) return
+    const acepta = await confirmarLimpiarRegistrosHidricos(registros.length)
+    if (!acepta) return
+
+    setGuardando(true)
+    setErrorGeneral(null)
+    try {
+      for (const registro of registros) {
+        const idServidor = idsServidor[registro.id]
+        if (idServidor && registro.tipo !== 'producto') {
+          await rechazarDatoHidrico(idServidor)
+        }
+      }
+      setRegistros([])
+      setIdsServidor({})
+      setResultado(null)
+      avisar('Se quitaron todos los registros de esta captura.', 'exito')
+    } catch (error) {
+      const mensaje = mensajeUsuarioCalculoHidrico(error)
+      setErrorGeneral(mensaje)
+      avisar(mensaje, 'error')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const empezarDeNuevo = async () => {
+    const acepta = await confirmarEmpezarCalculoHidricoNuevo(registros.length)
+    if (!acepta) return
+
+    setGuardando(true)
+    setErrorGeneral(null)
+    try {
+      for (const registro of registros) {
+        const idServidor = idsServidor[registro.id]
+        if (idServidor && registro.tipo !== 'producto') {
+          await rechazarDatoHidrico(idServidor)
+        }
+      }
+      reiniciar()
+      avisar('Listo: puedes empezar un cálculo hídrico nuevo.', 'exito')
+    } catch (error) {
+      const mensaje = mensajeUsuarioCalculoHidrico(error)
+      setErrorGeneral(mensaje)
+      avisar(mensaje, 'error')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const avanzar = async () => {
+    if (paso === 1) {
+      if (!validarPaso1()) return
+      setErrores({})
+      setErrorGeneral(null)
+      setPaso(2)
+      return
+    }
+
+    if (paso === 2) {
+      if (registros.length === 0) {
+        const mensaje = 'Registra al menos un dato hídrico antes de calcular.'
+        setErrorGeneral(mensaje)
+        avisar(mensaje, 'error')
+        return
+      }
+      if (!actividadId && actividades.length > 1 && registros.length > 0) {
+        const mensaje = 'Selecciona la actividad del proceso que aplica a los registros directos.'
+        setErrorGeneral(mensaje)
+        avisar(mensaje, 'error')
+        return
+      }
+      setCalculando(true)
+      setErrorGeneral(null)
+      try {
+        const idsDirectos: string[] = []
+        const idsProducto: string[] = []
+        for (const registro of registros) {
+          const idServidor = idsServidor[registro.id]
+          if (!idServidor) continue
+          if (registro.tipo === 'producto') idsProducto.push(idServidor)
+          else idsDirectos.push(idServidor)
+        }
+        if (idsDirectos.length + idsProducto.length === 0) {
+          const mensaje =
+            'Los registros de esta sesión no quedaron guardados en el servidor. Vuelve a agregarlos y calcula de nuevo.'
+          setErrorGeneral(mensaje)
+          avisar(mensaje, 'error')
+          return
+        }
+        // Siempre mandar ambos arrays: [] en productos evita arrastrar demos viejos del periodo.
+        const calculo = await calcularHidrico({
+          organizacionId,
+          periodoId,
+          versionId,
+          sedeId,
+          ambito: 'SEDE',
+          datoHidricoIds: idsDirectos,
+          datoHidricoProductoIds: idsProducto,
+        })
+        setResultado(calculo)
+        setPaso(3)
+        avisar(
+          `Huella hídrica calculada: ${formatearVolumen(calculo.totalHuella, calculo.unidadResultadoSimbolo ?? 'm³')}.`,
+          'exito',
+        )
+      } catch (error) {
+        const mensaje = mensajeUsuarioCalculoHidrico(error)
+        setErrorGeneral(mensaje)
+        avisar(mensaje, 'error')
+      } finally {
+        setCalculando(false)
+      }
+    }
   }
 
   const retroceder = () => {
     setErrores({})
+    setErrorGeneral(null)
     setPaso((p) => (p === 3 ? 2 : 1) as Paso)
   }
 
   return (
-    <div className="cal-formulario">
+    <div className={`cal-formulario${paso === 3 ? ' cal-formulario--resultados' : ''}`}>
       <div className="cal-form-principal vst-tarjeta">
-        {/* ---------------------------- Asistente ---------------------------- */}
         <ol className="cal-pasos" aria-label="Progreso del cálculo">
           {PASOS.map((item, indice) => {
             const estado = item.n < paso ? 'hecho' : item.n === paso ? 'activo' : 'pendiente'
@@ -200,11 +475,15 @@ export default function AsistenteCalculo({ tipo }: AsistenteCalculoProps) {
           })}
         </ol>
 
+        {errorGeneral ? <p className="vst-error" role="alert">{errorGeneral}</p> : null}
+        {guardando ? <p className="cal-seccion-texto">Guardando registro en el servidor…</p> : null}
+
         {paso === 1 ? (
           <section className="cal-seccion" aria-label="Paso 1: datos básicos">
             <h2 className="cal-seccion-titulo">Información general</h2>
             <p className="cal-seccion-texto">
-              Define el alcance del cálculo antes de registrar el consumo.
+              Define el alcance real del cálculo hídrico. Organizaciones, sedes, periodos y
+              metodologías provienen del backend.
             </p>
 
             <div className="cal-rejilla-campos">
@@ -213,23 +492,24 @@ export default function AsistenteCalculo({ tipo }: AsistenteCalculoProps) {
                 <select
                   id="cal-organizacion"
                   className="vst-select"
-                  value={organizacion}
+                  value={organizacionId}
+                  disabled={cargandoCatalogos}
                   aria-invalid={errores.organizacion ? true : undefined}
                   onChange={(e) => {
-                    setOrganizacion(e.target.value)
+                    setOrganizacionId(e.target.value)
                     limpiarError('organizacion')
                   }}
                 >
-                  <option value="">Seleccione una organización</option>
-                  {ORGANIZACIONES.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
+                  <option value="">
+                    {cargandoCatalogos ? 'Cargando organizaciones…' : 'Seleccione una organización'}
+                  </option>
+                  {organizaciones.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.nombre}
                     </option>
                   ))}
                 </select>
-                {errores.organizacion ? (
-                  <p className="vst-error">{errores.organizacion}</p>
-                ) : null}
+                {errores.organizacion ? <p className="vst-error">{errores.organizacion}</p> : null}
               </div>
 
               <div className="vst-campo">
@@ -237,17 +517,20 @@ export default function AsistenteCalculo({ tipo }: AsistenteCalculoProps) {
                 <select
                   id="cal-periodo"
                   className="vst-select"
-                  value={periodo}
+                  value={periodoId}
+                  disabled={!organizacionId || cargandoOpciones}
                   aria-invalid={errores.periodo ? true : undefined}
                   onChange={(e) => {
-                    setPeriodo(e.target.value)
+                    setPeriodoId(e.target.value)
                     limpiarError('periodo')
                   }}
                 >
-                  <option value="">Seleccione un periodo</option>
-                  {PERIODOS.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
+                  <option value="">
+                    {cargandoOpciones ? 'Cargando periodos…' : 'Seleccione un periodo'}
+                  </option>
+                  {periodos.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.nombre}
                     </option>
                   ))}
                 </select>
@@ -259,21 +542,49 @@ export default function AsistenteCalculo({ tipo }: AsistenteCalculoProps) {
                 <select
                   id="cal-sede"
                   className="vst-select"
-                  value={sede}
+                  value={sedeId}
+                  disabled={!organizacionId || cargandoOpciones}
                   aria-invalid={errores.sede ? true : undefined}
                   onChange={(e) => {
-                    setSede(e.target.value)
+                    setSedeId(e.target.value)
                     limpiarError('sede')
                   }}
                 >
-                  <option value="">Seleccione una sede</option>
-                  {SEDES.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
+                  <option value="">
+                    {cargandoOpciones ? 'Cargando sedes…' : 'Seleccione una sede'}
+                  </option>
+                  {sedes.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.nombre}
                     </option>
                   ))}
                 </select>
                 {errores.sede ? <p className="vst-error">{errores.sede}</p> : null}
+              </div>
+
+              <div className="vst-campo">
+                <label htmlFor="cal-version">Versión metodológica</label>
+                <select
+                  id="cal-version"
+                  className="vst-select"
+                  value={versionId}
+                  disabled={!organizacionId || cargandoOpciones}
+                  aria-invalid={errores.version ? true : undefined}
+                  onChange={(e) => {
+                    setVersionId(e.target.value)
+                    limpiarError('version')
+                  }}
+                >
+                  <option value="">
+                    {cargandoOpciones ? 'Cargando metodologías…' : 'Seleccione una versión'}
+                  </option>
+                  {versiones.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.metodologiaNombre} — {item.numeroVersion}
+                    </option>
+                  ))}
+                </select>
+                {errores.version ? <p className="vst-error">{errores.version}</p> : null}
               </div>
             </div>
           </section>
@@ -281,121 +592,127 @@ export default function AsistenteCalculo({ tipo }: AsistenteCalculoProps) {
 
         {paso === 2 ? (
           <section className="cal-seccion" aria-label="Paso 2: consumo">
-            <h2 className="cal-seccion-titulo">Registro de consumo</h2>
+            <h2 className="cal-seccion-titulo">Registro de consumo hídrico</h2>
             <p className="cal-seccion-texto">
-              Ingresa los valores del periodo. Todos los campos son obligatorios.
+              Completa los formularios de captura. Cada registro se guarda en el backend antes del
+              cálculo.
             </p>
 
-            <div className="cal-grupos">
-              {grupos.map((grupo) => (
-                <fieldset key={grupo.titulo} className="cal-grupo">
-                  <legend className="cal-grupo-titulo">{grupo.titulo}</legend>
-                  <div className="cal-grupo-rejilla">
-                    {grupo.campos.map((campo) => (
-                      <div className="vst-campo" key={campo.id}>
-                        <label htmlFor={`cal-campo-${campo.id}`}>{campo.etiqueta}</label>
-                        <span className="cal-unidad-envoltura">
-                          <input
-                            id={`cal-campo-${campo.id}`}
-                            className="vst-input"
-                            type="number"
-                            min={0}
-                            step="any"
-                            inputMode="decimal"
-                            placeholder="0"
-                            value={consumo[campo.id] ?? ''}
-                            aria-invalid={errores[campo.id] ? true : undefined}
-                            onChange={(e) => {
-                              const valor = e.target.value
-                              setConsumo((prev) => ({ ...prev, [campo.id]: valor }))
-                              limpiarError(campo.id)
-                            }}
-                          />
-                          <span className="cal-unidad">{campo.unidad}</span>
-                        </span>
-                        {errores[campo.id] ? (
-                          <p className="vst-error">{errores[campo.id]}</p>
-                        ) : null}
-                      </div>
-                    ))}
-                  </div>
-                </fieldset>
-              ))}
+            <div className="cal-rejilla-campos" style={{ marginBottom: '1rem' }}>
+              <div className="vst-campo">
+                <label htmlFor="cal-actividad">Actividad del proceso</label>
+                <select
+                  id="cal-actividad"
+                  className="vst-select"
+                  value={actividadId}
+                  onChange={(e) => setActividadId(e.target.value)}
+                >
+                  <option value="">Seleccione una actividad</option>
+                  {actividades.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.nombre}
+                      {item.sedeNombre ? ` (${item.sedeNombre})` : ''}
+                    </option>
+                  ))}
+                </select>
+                <p className="cal-seccion-texto">
+                  Es la actividad de tu organización (sede → proceso → actividad). Ahí se cuelga el
+                  dato en el sistema. No es el nombre del cultivo.
+                </p>
+              </div>
+              <div className="vst-campo">
+                <label>Alcance</label>
+                <p className="cal-seccion-texto">
+                  {organizacion?.nombre ?? '—'} · {periodo?.nombre ?? '—'} · {sede?.nombre ?? '—'}
+                </p>
+              </div>
             </div>
+
+            <RegistroDatoHidrico
+              registros={registros}
+              actividadSugerida={
+                actividades.find((item) => item.id === actividadId)?.nombre ?? ''
+              }
+              onAgregar={(registro) => {
+                void agregarRegistro(registro)
+              }}
+              onActualizar={(registro) => {
+                void actualizarRegistro(registro)
+              }}
+              onEliminar={(id) => {
+                void eliminarRegistro(id)
+              }}
+              onLimpiarTodos={() => {
+                void limpiarTodosLosRegistros()
+              }}
+              onEmpezarDeNuevo={() => {
+                void empezarDeNuevo()
+              }}
+              limpiando={guardando}
+              productos={productos}
+              buscarProductos={buscarProductos}
+            />
           </section>
         ) : null}
 
         {paso === 3 && resultado ? (
           <section className="cal-seccion" aria-label="Paso 3: resultados">
-            <div className="cal-resultado">
-              <span className="cal-resultado-icono" aria-hidden="true">
-                <Check size={22} strokeWidth={3} />
-              </span>
-              <div>
-                <p className="cal-resultado-etiqueta">Cálculo completado</p>
-                <h2 className="cal-resultado-titulo">{resultado.titulo}</h2>
+            <ResultadosCalculoHidrico
+              resultado={resultado}
+              registros={registros}
+              organizacionNombre={organizacion?.nombre}
+              sedeNombre={sede?.nombre}
+              periodoNombre={periodo?.nombre}
+              actividadNombre={actividades.find((item) => item.id === actividadId)?.nombre}
+              metodologiaNombre={version?.metodologiaNombre ?? resultado.metodologiaNombre}
+              numeroVersion={version?.numeroVersion ?? resultado.numeroVersion}
+            />
+            {pendientes.length > 0 ? (
+              <div className="cal-nota" role="status" style={{ marginTop: '1rem' }}>
+                <strong>Datos pendientes:</strong> {pendientes.join('; ')}
               </div>
-              <p className="cal-resultado-valor">{resultado.valorPrincipal}</p>
-            </div>
-
-            <dl className="cal-indicadores">
-              {resultado.desglose.map((item) => (
-                <div key={item.etiqueta} className="cal-indicador">
-                  <dt>{item.etiqueta}</dt>
-                  <dd>{item.valor}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <h3 className="cal-subtitulo">Consumo registrado</h3>
-            <div className="cal-detalle">
-              {grupos.map((grupo) => (
-                <div key={grupo.titulo} className="cal-detalle-grupo">
-                  <p className="cal-detalle-grupo-titulo">{grupo.titulo}</p>
-                  <ul>
-                    {grupo.campos.map((campo) => (
-                      <li key={campo.id}>
-                        <span>{campo.etiqueta}</span>
-                        <strong>
-                          {(consumoNumerico[campo.id] ?? 0).toLocaleString('es-CO')}{' '}
-                          {campo.unidad}
-                        </strong>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-
-            <p className="cal-nota">{resultado.nota}</p>
+            ) : null}
           </section>
         ) : null}
 
-        {/* ----------------------------- Acciones ---------------------------- */}
         <div className="cal-acciones">
           {paso === 1 ? (
             <Button variante="contorno" onClick={reiniciar}>
               Cancelar
             </Button>
           ) : (
-            <Button variante="contorno" onClick={retroceder}>
+            <Button variante="contorno" onClick={retroceder} disabled={calculando || guardando}>
               <ArrowLeft size={15} strokeWidth={2.3} aria-hidden="true" />
               Anterior
             </Button>
           )}
 
           {paso === 3 ? (
-            <Button variante="primario" onClick={reiniciar}>
+            <Button
+              variante="primario"
+              onClick={() => void empezarDeNuevo()}
+              disabled={guardando}
+            >
               <RotateCcw size={15} strokeWidth={2.3} aria-hidden="true" />
-              Reiniciar formulario
+              Empezar de nuevo
             </Button>
           ) : paso === 2 ? (
-            <Button variante="primario" onClick={avanzar}>
-              <Save size={15} strokeWidth={2.3} aria-hidden="true" />
-              Calcular huella {titulo}
+            <Button
+              variante="primario"
+              onClick={() => void avanzar()}
+              disabled={calculando || guardando}
+            >
+              {calculando ? (
+                <Loader2 size={15} strokeWidth={2.3} className="cal-spin" aria-hidden="true" />
+              ) : null}
+              {calculando ? 'Calculando…' : 'Calcular huella hídrica'}
             </Button>
           ) : (
-            <Button variante="primario" onClick={avanzar}>
+            <Button
+              variante="primario"
+              onClick={() => void avanzar()}
+              disabled={cargandoCatalogos || cargandoOpciones}
+            >
               Siguiente
               <ArrowRight size={15} strokeWidth={2.3} aria-hidden="true" />
             </Button>
@@ -403,15 +720,49 @@ export default function AsistenteCalculo({ tipo }: AsistenteCalculoProps) {
         </div>
       </div>
 
-      {/* ------------------------- Imagen decorativa ------------------------- */}
-      <aside className="cal-lamina" aria-hidden="true">
-        <img className="cal-lamina-img" src={waterdrop} alt="" />
-        <p className="cal-lamina-texto">
-          Pequeñas acciones,
-          <br />
-          grandes cambios.
-        </p>
-      </aside>
+      {paso !== 3 ? (
+        <aside className={`cal-lamina cal-lamina--paso-${paso}`} aria-hidden="true">
+          <div className="cal-lamina-mosaico">
+            <img className="cal-lamina-img cal-lamina-img--principal" src={waterdrop} alt="" />
+            <img className="cal-lamina-img cal-lamina-img--sec" src={follaje} alt="" />
+            <img className="cal-lamina-img cal-lamina-img--ter" src={plantula} alt="" />
+            <img className="cal-lamina-img cal-lamina-img--fondo" src={headerHojas} alt="" />
+          </div>
+
+          <div className="cal-lamina-copy">
+            <p className="cal-lamina-kicker">Huella hídrica</p>
+            <p className="cal-lamina-texto">
+              Pequeñas acciones,
+              <br />
+              grandes cambios.
+            </p>
+            <p className="cal-lamina-sub">
+              {paso === 1
+                ? 'Define alcance y metodología antes de capturar consumos.'
+                : 'Registra verde, azul, gris o productos según tu estudio.'}
+            </p>
+          </div>
+
+          <ul className="cal-lamina-tips">
+            <li className="cal-lamina-tip cal-lamina-tip--verde">
+              <strong>Verde</strong>
+              <span>Lluvia del cultivo · ET × área</span>
+            </li>
+            <li className="cal-lamina-tip cal-lamina-tip--azul">
+              <strong>Azul</strong>
+              <span>Captación − retorno válido</span>
+            </li>
+            <li className="cal-lamina-tip cal-lamina-tip--gris">
+              <strong>Gris</strong>
+              <span>Dilución · L / (Cmax − Cnat)</span>
+            </li>
+            <li className="cal-lamina-tip cal-lamina-tip--producto">
+              <strong>Producto</strong>
+              <span>Indirecto · cantidad × factor</span>
+            </li>
+          </ul>
+        </aside>
+      ) : null}
     </div>
   )
 }

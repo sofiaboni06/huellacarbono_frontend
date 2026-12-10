@@ -202,6 +202,17 @@
   box-shadow: none;
 }
 
+.hv-swal .hv-swal-boton.hv-swal-boton--peligro {
+  background: linear-gradient(135deg, #e2574c, #c43c32);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(196, 60, 50, 0.32);
+}
+
+.hv-swal .hv-swal-boton.hv-swal-boton--peligro:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(196, 60, 50, 0.4);
+}
+
 .hv-nuevo-texto {
   margin: 0;
   color: #12324a;
