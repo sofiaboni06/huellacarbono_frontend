@@ -14,6 +14,7 @@ import type {
   ActividadHidrica,
   CalculoHidrico,
   ContaminanteHidrico,
+  CriterioCalidadOpcion,
   OpcionesDatosHidricos,
   PeriodoHidrico,
   ResultadoHidricoLinea,
@@ -249,6 +250,16 @@ export async function opcionesDatosHidricos(
       }[]
       contaminantes: { id: number; codigo: string; nombre: string }[]
       componentes: { id: number; codigo: string; nombre: string }[]
+      criteriosCalidad?: {
+        id: number
+        contaminanteHidricoId: number
+        cuerpoReceptor: string
+        concentracionMaxima: string
+        concentracionNatural: string
+        unidadConcentracionSimbolo: string | null
+        fuente: string
+        fechaCriterio: string | null
+      }[]
     }
   }>(`/datos-hidricos/opciones?${qs.toString()}`)
 
@@ -290,6 +301,18 @@ export async function opcionesDatosHidricos(
       codigo: item.codigo,
       nombre: item.nombre,
     })),
+    criteriosCalidad: (respuesta.data.criteriosCalidad ?? []).map(
+      (item): CriterioCalidadOpcion => ({
+        id: String(item.id),
+        contaminanteId: String(item.contaminanteHidricoId),
+        cuerpoReceptor: item.cuerpoReceptor,
+        concentracionMaxima: Number(item.concentracionMaxima),
+        concentracionNatural: Number(item.concentracionNatural),
+        unidadSimbolo: item.unidadConcentracionSimbolo,
+        fuente: item.fuente,
+        fechaCriterio: item.fechaCriterio,
+      }),
+    ),
   }
 }
 
@@ -492,6 +515,7 @@ async function persistirGris(
     fuenteDato: registro.fuenteDocumental || null,
     detalleVertimiento: {
       contaminanteHidricoId: Number(contaminante.id),
+      criterioCalidadHidricoId: registro.criterioCalidadId ? Number(registro.criterioCalidadId) : null,
       volumenDescarga: decimal(registro.volumenVertimiento),
       unidadVolumenId: Number(unidadVolumen.id),
       concentracionEfluente: decimal(registro.concentracion),

@@ -4,6 +4,7 @@ import PageHeader from '../../../components/common/PageHeader'
 import PlantillaVista from '../../../components/layout/PlantillaVista'
 import { usePerfil } from '../../../context/PerfilContext'
 import PanelCadena from './PanelCadena'
+import PanelCriteriosCalidad from './PanelCriteriosCalidad'
 import PanelFactores from './PanelFactores'
 import PanelLexico from './lexico/PanelLexico'
 import PanelMetodologias from './PanelMetodologias'
@@ -46,6 +47,11 @@ const SECCIONES = [
   {
     id: 'parametros',
     etiqueta: 'Parámetros hídricos',
+    permiso: 'parametro_hidrico.ver',
+  },
+  {
+    id: 'criterios-calidad',
+    etiqueta: 'Criterios agua gris',
     permiso: 'parametro_hidrico.ver',
   },
   {
@@ -118,6 +124,7 @@ export default function Catalogos() {
       {activa === 'metodologias' ? <PanelMetodologias /> : null}
       {activa === 'factores' ? <PanelFactores /> : null}
       {activa === 'parametros' ? <PanelParametros /> : null}
+      {activa === 'criterios-calidad' ? <PanelCriteriosCalidad /> : null}
       {activa === 'productos-hidricos' ? <PanelProductosHidricos /> : null}
       {activa === 'lexico' ? <PanelLexico /> : null}
     </PlantillaVista>

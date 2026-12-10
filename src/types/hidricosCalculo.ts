@@ -92,10 +92,22 @@ export interface ComponenteHidricoOpcion {
   nombre: string
 }
 
+export interface CriterioCalidadOpcion {
+  id: string
+  contaminanteId: string
+  cuerpoReceptor: string
+  concentracionMaxima: number
+  concentracionNatural: number
+  unidadSimbolo: string | null
+  fuente: string
+  fechaCriterio: string | null
+}
+
 export interface OpcionesDatosHidricos {
   periodos: PeriodoHidrico[]
   actividades: ActividadHidrica[]
   unidades: UnidadHidrica[]
   contaminantes: ContaminanteHidrico[]
   componentes: ComponenteHidricoOpcion[]
+  criteriosCalidad: CriterioCalidadOpcion[]
 }

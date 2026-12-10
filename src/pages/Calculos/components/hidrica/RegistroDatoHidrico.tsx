@@ -3,6 +3,7 @@ import type {
   DatosAzul, DatosGris, DatosProducto, DatosVerde, EstadoRegistroHidrico,
   ProductoCatalogoHidrico, RegistroDatoHidrico, TipoRegistroHidrico,
 } from '../../../../types/hidricos'
+import type { ContaminanteHidrico, CriterioCalidadOpcion } from '../../../../types/hidricosCalculo'
 import FormularioAzul from './FormularioAzul'
 import FormularioGris from './FormularioGris'
 import FormularioProducto from './FormularioProducto'
@@ -22,6 +23,8 @@ interface Props {
   productos?: ProductoCatalogoHidrico[]
   /** Conecta búsqueda al servicio real cuando el backend publique el catálogo. */
   buscarProductos?: (texto: string) => Promise<ProductoCatalogoHidrico[]>
+  contaminantes?: ContaminanteHidrico[]
+  criteriosCalidad?: CriterioCalidadOpcion[]
   onLimpiarTodos?: () => void
   onEmpezarDeNuevo?: () => void
   limpiando?: boolean
@@ -46,6 +49,8 @@ export default function RegistroDatoHidrico({
   actividadSugerida = '',
   productos,
   buscarProductos,
+  contaminantes,
+  criteriosCalidad,
   onLimpiarTodos,
   onEmpezarDeNuevo,
   limpiando = false,
@@ -127,6 +132,8 @@ export default function RegistroDatoHidrico({
             <FormularioGris
               initialValue={edicion?.tipo === 'gris' ? edicion : undefined}
               actividadPorDefecto={actividadSugerida}
+              contaminantes={contaminantes}
+              criterios={criteriosCalidad}
               onSubmit={guardar}
               onCancel={edicion ? cancelarEdicion : undefined}
             />

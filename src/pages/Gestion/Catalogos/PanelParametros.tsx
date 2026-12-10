@@ -134,7 +134,7 @@ export default function PanelParametros() {
   return (
     <>
       <p className="cat-ayuda">
-        Coeficientes del cálculo de agua: escasez de la cuenca, consumo o el límite para el agua gris. La unidad es opcional.
+        Coeficientes de referencia por metodología (por ejemplo, escasez de la cuenca). Hoy el cálculo no los usa; el límite del agua gris se carga en «Criterios agua gris».
       </p>
       <div className="cat-cabecera">
         <label className="gst-filtro">

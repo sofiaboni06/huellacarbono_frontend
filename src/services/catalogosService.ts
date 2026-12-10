@@ -535,6 +535,113 @@ export async function actualizarParametro(id: string, datos: ParametroFormulario
   return aParametro(respuesta.data)
 }
 
+export interface CriterioCalidadCatalogo {
+  id: string
+  contaminanteId: string
+  contaminanteNombre: string
+  unidadId: string
+  unidadSimbolo: string
+  cuerpoReceptor: string
+  concentracionMaxima: string
+  concentracionNatural: string
+  fuente: string
+  fechaCriterio: string
+  fechaInicioVigencia: string
+  fechaFinVigencia: string
+  estado: EstadoCatalogo
+}
+
+export type CriterioCalidadFormulario = Omit<
+  CriterioCalidadCatalogo,
+  'id' | 'contaminanteNombre' | 'unidadSimbolo'
+>
+
+interface CriterioCalidadApi {
+  id: number
+  contaminanteHidricoId: number
+  contaminanteNombre: string | null
+  unidadConcentracionId: number
+  unidadConcentracionSimbolo: string | null
+  cuerpoReceptor: string
+  concentracionMaxima: string
+  concentracionNatural: string
+  fuente: string
+  fechaCriterio: string
+  fechaInicioVigencia: string
+  fechaFinVigencia: string | null
+  active: boolean
+}
+
+function aCriterio(item: CriterioCalidadApi): CriterioCalidadCatalogo {
+  return {
+    id: String(item.id),
+    contaminanteId: String(item.contaminanteHidricoId),
+    contaminanteNombre: item.contaminanteNombre ?? '',
+    unidadId: String(item.unidadConcentracionId),
+    unidadSimbolo: item.unidadConcentracionSimbolo ?? '',
+    cuerpoReceptor: item.cuerpoReceptor,
+    concentracionMaxima: item.concentracionMaxima,
+    concentracionNatural: item.concentracionNatural,
+    fuente: item.fuente,
+    fechaCriterio: item.fechaCriterio,
+    fechaInicioVigencia: item.fechaInicioVigencia,
+    fechaFinVigencia: item.fechaFinVigencia ?? '',
+    estado: estadoDe(item.active),
+  }
+}
+
+export async function listarCriteriosCalidad(): Promise<CriterioCalidadCatalogo[]> {
+  const respuesta = await api<{ data: CriterioCalidadApi[] }>(
+    '/criterios-calidad-hidricos?includeInactive=true',
+  )
+  return respuesta.data.map(aCriterio)
+}
+
+export async function opcionesCriteriosCalidad(): Promise<{
+  contaminantes: { id: string; nombre: string }[]
+  unidades: OpcionReferencia[]
+}> {
+  const respuesta = await api<{
+    data: {
+      contaminantes: { id: number; codigo: string; nombre: string }[]
+      unidades: { id: number; codigo: string; nombre: string; simbolo: string }[]
+    }
+  }>('/criterios-calidad-hidricos/opciones')
+  return {
+    contaminantes: respuesta.data.contaminantes.map((c) => ({ id: String(c.id), nombre: c.nombre })),
+    unidades: respuesta.data.unidades.map((u) => ({
+      id: String(u.id),
+      codigo: u.codigo,
+      nombre: u.nombre,
+      simbolo: u.simbolo,
+    })),
+  }
+}
+
+export async function guardarCriterioCalidad(
+  datos: CriterioCalidadFormulario,
+  id?: string,
+): Promise<CriterioCalidadCatalogo> {
+  const decimalTexto = (valor: string) => valor.trim().replace(',', '.')
+  const cuerpo: Record<string, unknown> = {
+    contaminanteHidricoId: Number(datos.contaminanteId),
+    unidadConcentracionId: Number(datos.unidadId),
+    cuerpoReceptor: datos.cuerpoReceptor.trim(),
+    concentracionMaxima: decimalTexto(datos.concentracionMaxima),
+    concentracionNatural: decimalTexto(datos.concentracionNatural) || '0',
+    fuente: datos.fuente.trim(),
+    fechaCriterio: datos.fechaCriterio,
+    fechaInicioVigencia: datos.fechaInicioVigencia,
+    fechaFinVigencia: datos.fechaFinVigencia || null,
+  }
+  if (id) cuerpo.active = datos.estado === 'activo'
+  const respuesta = await api<{ data: CriterioCalidadApi }>(
+    id ? `/criterios-calidad-hidricos/${id}` : '/criterios-calidad-hidricos',
+    { method: id ? 'PATCH' : 'POST', body: JSON.stringify(cuerpo) },
+  )
+  return aCriterio(respuesta.data)
+}
+
 export const CATEGORIAS_PRODUCTO_HIDRICO = [
   { valor: 'ALIMENTO', etiqueta: 'Alimento' },
   { valor: 'AGRICOLA', etiqueta: 'Agrícola' },

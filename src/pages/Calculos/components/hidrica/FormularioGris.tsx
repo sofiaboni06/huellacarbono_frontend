@@ -1,14 +1,31 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { DatosGris, RegistroGris, UnidadVolumenHidrico, UnidadConcentracionHidrica } from '../../../../types/hidricos'
+import type { ContaminanteHidrico, CriterioCalidadOpcion } from '../../../../types/hidricosCalculo'
 import CampoHidrico from './CampoHidrico'
 import './hidrica.css'
 
 interface Props {
   initialValue?: RegistroGris
   actividadPorDefecto?: string
+  /** Contaminantes activos del catálogo; sin ellos se ofrece la lista básica. */
+  contaminantes?: ContaminanteHidrico[]
+  /** Criterios de calidad vigentes del catálogo (Cmax/Cnat oficiales por receptor). */
+  criterios?: CriterioCalidadOpcion[]
   onSubmit: (datos: DatosGris) => void
   onCancel?: () => void
+}
+
+const CONTAMINANTES_BASICOS = [
+  'Demanda química de oxígeno',
+  'Demanda bioquímica de oxígeno',
+  'Sólidos suspendidos totales',
+]
+
+function unidadSoportada(simbolo: string | null): UnidadConcentracionHidrica | null {
+  if (simbolo === 'mg/L') return 'mg/L'
+  if (simbolo === 'µg/L' || simbolo === 'ug/L') return 'µg/L'
+  return null
 }
 
 type Valores = {
@@ -23,18 +40,33 @@ type Valores = {
   unidadConcentracion: UnidadConcentracionHidrica
   fuenteDocumental: string
   soporteLaboratorio: File | null
+  criterioCalidadId: string
 }
 type ClaveValor = keyof Valores
 
 const VACIO: Valores = {
   actividad: '', cuerpoReceptor: '', volumenVertimiento: '', unidadVolumen: 'm³',
   contaminante: '', concentracion: '', concentracionNatural: '', criterioCalidadAmbiental: '',
-  unidadConcentracion: 'mg/L', fuenteDocumental: '', soporteLaboratorio: null,
+  unidadConcentracion: 'mg/L', fuenteDocumental: '', soporteLaboratorio: null, criterioCalidadId: '',
 }
 
-export default function FormularioGris({ initialValue, actividadPorDefecto = '', onSubmit, onCancel }: Props) {
+export default function FormularioGris({
+  initialValue, actividadPorDefecto = '', contaminantes = [], criterios = [], onSubmit, onCancel,
+}: Props) {
   const [valores, setValores] = useState<Valores>(VACIO)
   const [errores, setErrores] = useState<Partial<Record<ClaveValor, string>>>({})
+
+  const nombresContaminantes = contaminantes.length
+    ? contaminantes.map((c) => c.nombre)
+    : CONTAMINANTES_BASICOS
+  const criteriosDelContaminante = useMemo(() => {
+    const contaminante = contaminantes.find((c) => c.nombre === valores.contaminante)
+    if (!contaminante) return []
+    return criterios.filter(
+      (c) => c.contaminanteId === contaminante.id && unidadSoportada(c.unidadSimbolo),
+    )
+  }, [contaminantes, criterios, valores.contaminante])
+  const desdeCatalogo = Boolean(valores.criterioCalidadId)
 
   useEffect(() => {
     setValores(initialValue ? {
@@ -43,7 +75,7 @@ export default function FormularioGris({ initialValue, actividadPorDefecto = '',
       contaminante: initialValue.contaminante, concentracion: String(initialValue.concentracion),
       concentracionNatural: String(initialValue.concentracionNatural), criterioCalidadAmbiental: String(initialValue.criterioCalidadAmbiental),
       unidadConcentracion: initialValue.unidadConcentracion, fuenteDocumental: initialValue.fuenteDocumental,
-      soporteLaboratorio: initialValue.soporteLaboratorio,
+      soporteLaboratorio: initialValue.soporteLaboratorio, criterioCalidadId: initialValue.criterioCalidadId ?? '',
     } : { ...VACIO, actividad: actividadPorDefecto })
     setErrores({})
   }, [initialValue, actividadPorDefecto])
@@ -51,6 +83,35 @@ export default function FormularioGris({ initialValue, actividadPorDefecto = '',
   function cambiar(campo: ClaveValor, valor: any) {
     setValores((actual) => ({ ...actual, [campo]: valor }))
     setErrores((actual) => ({ ...actual, [campo]: undefined }))
+  }
+
+  function cambiarContaminante(nombre: string) {
+    setValores((actual) => ({ ...actual, contaminante: nombre, criterioCalidadId: '' }))
+    setErrores((actual) => ({ ...actual, contaminante: undefined }))
+  }
+
+  function elegirCriterio(id: string) {
+    const criterio = criteriosDelContaminante.find((c) => c.id === id)
+    if (!criterio) {
+      cambiar('criterioCalidadId', '')
+      return
+    }
+    setValores((actual) => ({
+      ...actual,
+      criterioCalidadId: criterio.id,
+      criterioCalidadAmbiental: String(criterio.concentracionMaxima),
+      concentracionNatural: String(criterio.concentracionNatural),
+      unidadConcentracion: unidadSoportada(criterio.unidadSimbolo) ?? actual.unidadConcentracion,
+      fuenteDocumental: criterio.fuente,
+      cuerpoReceptor: actual.cuerpoReceptor.trim() ? actual.cuerpoReceptor : criterio.cuerpoReceptor,
+    }))
+    setErrores((actual) => ({
+      ...actual,
+      criterioCalidadAmbiental: undefined,
+      concentracionNatural: undefined,
+      fuenteDocumental: undefined,
+      cuerpoReceptor: undefined,
+    }))
   }
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
@@ -74,7 +135,7 @@ export default function FormularioGris({ initialValue, actividadPorDefecto = '',
       contaminante: valores.contaminante, concentracion: Number(valores.concentracion),
       concentracionNatural: Number(valores.concentracionNatural), criterioCalidadAmbiental: Number(valores.criterioCalidadAmbiental),
       unidadConcentracion: valores.unidadConcentracion, fuenteDocumental: valores.fuenteDocumental.trim(),
-      soporteLaboratorio: valores.soporteLaboratorio,
+      soporteLaboratorio: valores.soporteLaboratorio, criterioCalidadId: valores.criterioCalidadId || null,
     })
   }
 
@@ -102,11 +163,11 @@ export default function FormularioGris({ initialValue, actividadPorDefecto = '',
           </CampoHidrico>
 
           <CampoHidrico id="gris-contaminante" etiqueta="Contaminante" pista="Sustancia presente en el agua sucia. Selecciónala del catálogo." error={errores.contaminante}>
-            <select id="gris-contaminante" value={valores.contaminante} onChange={(e) => cambiar('contaminante', e.target.value)} aria-invalid={Boolean(errores.contaminante)}>
+            <select id="gris-contaminante" value={valores.contaminante} onChange={(e) => cambiarContaminante(e.target.value)} aria-invalid={Boolean(errores.contaminante)}>
               <option value="" disabled>Seleccione un contaminante</option>
-              <option value="Demanda química de oxígeno">Demanda química de oxígeno</option>
-              <option value="Demanda bioquímica de oxígeno">Demanda bioquímica de oxígeno</option>
-              <option value="Sólidos suspendidos totales">Sólidos suspendidos totales</option>
+              {nombresContaminantes.map((nombre) => (
+                <option key={nombre} value={nombre}>{nombre}</option>
+              ))}
             </select>
           </CampoHidrico>
         </div>
@@ -115,27 +176,40 @@ export default function FormularioGris({ initialValue, actividadPorDefecto = '',
       <fieldset className="hidrica-seccion">
         <legend>Calidad del agua y evidencia</legend>
         <div className="hidrica-campos">
+          {criteriosDelContaminante.length ? (
+            <CampoHidrico id="gris-criterio-catalogo" etiqueta="Criterio oficial del receptor" obligatorio={false} pista="Límite cargado por el administrador en Catálogos. Al elegirlo se llenan Cmax, Cnat, unidad y fuente." ayuda="Elige «Ingresar manualmente» si tu receptor no aparece.">
+              <select id="gris-criterio-catalogo" value={valores.criterioCalidadId} onChange={(e) => elegirCriterio(e.target.value)}>
+                <option value="">Ingresar manualmente</option>
+                {criteriosDelContaminante.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.cuerpoReceptor} · Cmax {c.concentracionMaxima} {c.unidadSimbolo} · {c.fuente}
+                  </option>
+                ))}
+              </select>
+            </CampoHidrico>
+          ) : null}
+
           <CampoHidrico id="gris-concentracion" etiqueta="Concentración" pista="Nivel del contaminante en el agua que sale de tu proceso." error={errores.concentracion}>
             <input id="gris-concentracion" type="number" min="0" step="any" value={valores.concentracion} onChange={(e) => cambiar('concentracion', e.target.value)} aria-invalid={Boolean(errores.concentracion)} />
           </CampoHidrico>
 
           <CampoHidrico id="gris-concentracion-natural" etiqueta="Concentración natural" pista="Nivel del contaminante que ya tenía el cuerpo receptor antes de recibir tu agua." error={errores.concentracionNatural}>
-            <input id="gris-concentracion-natural" type="number" min="0" step="any" value={valores.concentracionNatural} onChange={(e) => cambiar('concentracionNatural', e.target.value)} aria-invalid={Boolean(errores.concentracionNatural)} />
+            <input id="gris-concentracion-natural" type="number" min="0" step="any" value={valores.concentracionNatural} readOnly={desdeCatalogo} onChange={(e) => cambiar('concentracionNatural', e.target.value)} aria-invalid={Boolean(errores.concentracionNatural)} />
           </CampoHidrico>
 
           <CampoHidrico id="gris-criterio" etiqueta="Criterio de calidad ambiental" pista="Límite máximo permitido por la ley para ese cuerpo de agua." error={errores.criterioCalidadAmbiental}>
-            <input id="gris-criterio" type="number" min="0" step="any" value={valores.criterioCalidadAmbiental} onChange={(e) => cambiar('criterioCalidadAmbiental', e.target.value)} aria-invalid={Boolean(errores.criterioCalidadAmbiental)} />
+            <input id="gris-criterio" type="number" min="0" step="any" value={valores.criterioCalidadAmbiental} readOnly={desdeCatalogo} onChange={(e) => cambiar('criterioCalidadAmbiental', e.target.value)} aria-invalid={Boolean(errores.criterioCalidadAmbiental)} />
           </CampoHidrico>
 
           <CampoHidrico id="gris-unidad" etiqueta="Unidad de concentración" pista="Unidad de medida de las concentraciones. Usualmente mg/L.">
-            <select id="gris-unidad" value={valores.unidadConcentracion} onChange={(e) => cambiar('unidadConcentracion', e.target.value)}>
+            <select id="gris-unidad" value={valores.unidadConcentracion} disabled={desdeCatalogo} onChange={(e) => cambiar('unidadConcentracion', e.target.value)}>
               <option value="mg/L">mg/L</option>
               <option value="µg/L">µg/L</option>
             </select>
           </CampoHidrico>
 
           <CampoHidrico id="gris-fuente" etiqueta="Fuente documental" pista="Norma, ley o estudio que respalda el criterio usado." error={errores.fuenteDocumental}>
-            <input id="gris-fuente" value={valores.fuenteDocumental} onChange={(e) => cambiar('fuenteDocumental', e.target.value)} aria-invalid={Boolean(errores.fuenteDocumental)} />
+            <input id="gris-fuente" value={valores.fuenteDocumental} readOnly={desdeCatalogo} onChange={(e) => cambiar('fuenteDocumental', e.target.value)} aria-invalid={Boolean(errores.fuenteDocumental)} />
           </CampoHidrico>
 
           <CampoHidrico id="gris-soporte" etiqueta="Soporte de laboratorio" obligatorio={false} pista="Archivo PDF o imagen con los resultados del análisis (opcional)." ayuda="Opcional para guardar como pendiente; adjunta PDF, PNG o JPG para dejar evidencia.">

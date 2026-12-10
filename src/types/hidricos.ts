@@ -76,6 +76,8 @@ export interface RegistroGris extends RegistroBaseHidrico {
   unidadConcentracion: UnidadConcentracionHidrica
   fuenteDocumental: string
   soporteLaboratorio: File | null
+  /** Criterio oficial del catálogo; si existe, el backend toma de él Cmax, Cnat y la fuente. */
+  criterioCalidadId?: string | null
 }
 
 export interface RegistroProducto extends RegistroBaseHidrico {

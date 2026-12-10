@@ -677,6 +677,8 @@ export default function AsistenteCalculo(_props: AsistenteCalculoProps) {
               limpiando={guardando}
               productos={productos}
               buscarProductos={buscarProductos}
+              contaminantes={opcionesDatos?.contaminantes}
+              criteriosCalidad={opcionesDatos?.criteriosCalidad}
             />
           </section>
         ) : null}
