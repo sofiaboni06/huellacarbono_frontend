@@ -1,0 +1,1900 @@
+/* ------------------------------------------------------------------ */
+/* Resultados hídricos: estados, pestañas, desglose y trazabilidad     */
+/* ------------------------------------------------------------------ */
+
+.hidrica-board__cabecera-lado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.hidrica-estado-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+}
+
+.hidrica-estado-badge--exito {
+  border-color: rgba(22, 163, 74, 0.3);
+  background: #eaf8ef;
+  color: #15803d;
+}
+.hidrica-estado-badge--aviso {
+  border-color: rgba(217, 119, 6, 0.3);
+  background: #fef3c7;
+  color: #92400e;
+}
+.hidrica-estado-badge--error {
+  border-color: rgba(185, 56, 56, 0.3);
+  background: #fee2e2;
+  color: #b93838;
+}
+.hidrica-estado-badge--neutro {
+  border-color: rgba(100, 116, 139, 0.3);
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.hidrica-resultados-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid rgba(22, 119, 242, 0.14);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(59, 164, 247, 0.12), transparent 45%),
+    linear-gradient(180deg, #f3f8ff, #eaf2fd);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.hidrica-resultados-tab {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #4b6480;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.hidrica-resultados-tab svg {
+  color: #6b87a6;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.hidrica-resultados-tab:hover {
+  border-color: rgba(22, 119, 242, 0.14);
+  background: rgba(255, 255, 255, 0.8);
+  color: #12304a;
+  transform: translateY(-1px);
+}
+
+.hidrica-resultados-tab:hover svg {
+  color: #1677f2;
+}
+
+.hidrica-resultados-tab.activa {
+  border-color: rgba(22, 119, 242, 0.2);
+  background: linear-gradient(135deg, #1677f2 0%, #258fef 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(22, 119, 242, 0.26);
+}
+
+.hidrica-resultados-tab.activa svg {
+  color: #ffffff;
+  transform: scale(1.05);
+}
+
+.hidrica-resultados-tab:focus-visible {
+  outline: 2px solid #258fef;
+  outline-offset: 2px;
+}
+
+/* ------------------------------ Desglose ------------------------------ */
+
+.hidrica-analisis {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hidrica-analisis__directos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.hidrica-analisis__tarjeta {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 16px;
+  border: 1px solid rgba(15, 39, 64, 0.1);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(15, 39, 64, 0.05);
+}
+
+.hidrica-analisis__tarjeta--directa {
+  border-color: rgba(14, 116, 144, 0.22);
+  background: linear-gradient(135deg, #f0fafc, #ffffff);
+}
+.hidrica-analisis__tarjeta--indirecta {
+  border-color: rgba(37, 99, 235, 0.2);
+  background: linear-gradient(135deg, #f3f7ff, #ffffff);
+}
+
+.hidrica-analisis__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: #e8f3fb;
+  color: #0e7490;
+}
+
+.hidrica-analisis__tarjeta p {
+  margin: 0;
+  color: #5a738a;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.hidrica-analisis__tarjeta strong {
+  display: block;
+  margin: 3px 0;
+  color: #0f2740;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.hidrica-analisis__tarjeta span {
+  color: #547889;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.hidrica-analisis__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.hidrica-analisis__card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px 16px;
+  border: 1px solid rgba(15, 39, 64, 0.1);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(15, 39, 64, 0.05);
+}
+
+.hidrica-analisis__card-cabecera {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.hidrica-analisis__card-cabecera h4 {
+  margin: 0;
+  color: #0f2740;
+  font-size: 13.5px;
+  font-weight: 750;
+}
+
+.hidrica-analisis__card-cabecera p {
+  margin: 3px 0 0;
+  color: #5a738a;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.hidrica-analisis__tabla-envoltura {
+  max-height: 280px;
+  overflow: auto;
+  border: 1px solid rgba(15, 39, 64, 0.08);
+  border-radius: 11px;
+}
+
+.hidrica-analisis__tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.hidrica-analisis__tabla thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(15, 39, 64, 0.1);
+  background: #f1f7fc;
+  color: #547889;
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.hidrica-analisis__tabla tbody th,
+.hidrica-analisis__tabla tbody td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(15, 39, 64, 0.06);
+  color: #0f2740;
+  font-size: 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.hidrica-analisis__tabla tbody th {
+  font-weight: 650;
+}
+
+.hidrica-analisis__tabla tbody td:nth-child(2) {
+  color: #0e7490;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hidrica-analisis__tabla tbody td:nth-child(3) {
+  color: #5a738a;
+  font-size: 11.5px;
+}
+
+.hidrica-analisis__vacio {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed rgba(15, 39, 64, 0.18);
+  border-radius: 11px;
+  color: #5a738a;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ---------------------------- Trazabilidad ---------------------------- */
+
+.hidrica-trazabilidad {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hidrica-trazabilidad__cabecera {
+  display: flex;
+  gap: 11px;
+  padding: 14px 16px;
+  border: 1px solid rgba(14, 116, 144, 0.2);
+  border-radius: 15px;
+  background: linear-gradient(135deg, #f0fafc, #ffffff);
+}
+
+.hidrica-trazabilidad__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: #dff5fa;
+  color: #0e7490;
+}
+
+.hidrica-trazabilidad__cabecera h3 {
+  margin: 0;
+  color: #0f2740;
+  font-size: 14.5px;
+  font-weight: 750;
+}
+
+.hidrica-trazabilidad__cabecera p {
+  margin: 4px 0 0;
+  color: #547889;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.hidrica-trazabilidad__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hidrica-trazabilidad__linea {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 15px 16px;
+  border: 1px solid rgba(15, 39, 64, 0.1);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(15, 39, 64, 0.05);
+}
+
+.hidrica-trazabilidad__linea-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.hidrica-trazabilidad__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.hidrica-trazabilidad__linea-cabecera h4 {
+  margin: 0;
+  color: #0f2740;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.hidrica-trazabilidad__linea-cabecera > p {
+  margin: 0;
+  color: #0e7490;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.hidrica-trazabilidad__linea-cabecera > p small {
+  color: #5a738a;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.hidrica-trazabilidad__formula {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid rgba(14, 116, 144, 0.14);
+  border-radius: 11px;
+  background: #f4fbfd;
+  color: #0e7490;
+}
+
+.hidrica-trazabilidad__formula span {
+  display: block;
+  color: #547889;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hidrica-trazabilidad__formula code {
+  display: block;
+  margin-top: 3px;
+  color: #0f2740;
+  font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.hidrica-trazabilidad__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid rgba(15, 39, 64, 0.07);
+  border-radius: 12px;
+  background: #f8fbfd;
+}
+
+.hidrica-trazabilidad__grid div {
+  min-width: 0;
+}
+
+.hidrica-trazabilidad__grid-ancho {
+  grid-column: span 2;
+}
+
+.hidrica-trazabilidad__grid dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #5a738a;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.hidrica-trazabilidad__grid dd {
+  margin: 4px 0 0;
+  color: #0f2740;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------ Estado ------------------------------ */
+
+.hidrica-estado-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hidrica-estado-panel__cabecera {
+  display: flex;
+  gap: 13px;
+  padding: 16px 18px;
+  border: 1px solid rgba(15, 39, 64, 0.12);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 7px 18px rgba(15, 39, 64, 0.06);
+}
+
+.hidrica-tono--exito {
+  border-color: rgba(22, 163, 74, 0.28);
+  background: linear-gradient(135deg, #ecfdf3, #ffffff);
+}
+.hidrica-tono--aviso {
+  border-color: rgba(217, 119, 6, 0.28);
+  background: linear-gradient(135deg, #fffbeb, #ffffff);
+}
+.hidrica-tono--error {
+  border-color: rgba(185, 56, 56, 0.28);
+  background: linear-gradient(135deg, #fef2f2, #ffffff);
+}
+.hidrica-tono--neutro {
+  border-color: rgba(100, 116, 139, 0.24);
+  background: linear-gradient(135deg, #f8fafc, #ffffff);
+}
+
+.hidrica-estado-panel__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #0e7490;
+  box-shadow: 0 4px 12px rgba(15, 39, 64, 0.08);
+}
+
+.hidrica-tono--exito .hidrica-estado-panel__icono { color: #15803d; }
+.hidrica-tono--aviso .hidrica-estado-panel__icono { color: #b45309; }
+.hidrica-tono--error .hidrica-estado-panel__icono { color: #b93838; }
+
+.hidrica-estado-panel__cabecera h3 {
+  margin: 2px 0 0;
+  color: #0f2740;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.hidrica-estado-panel__cabecera p {
+  margin: 5px 0 0;
+  color: #547889;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.hidrica-estado-panel__meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hidrica-estado-panel__meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 13px;
+  border: 1px solid rgba(15, 39, 64, 0.09);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.hidrica-estado-panel__meta span {
+  color: #5a738a;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.hidrica-estado-panel__meta strong {
+  color: #0f2740;
+  font-size: 12.5px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.hidrica-estado-panel__pendientes,
+.hidrica-estado-panel__leyenda {
+  padding: 14px 16px;
+  border: 1px solid rgba(15, 39, 64, 0.1);
+  border-radius: 15px;
+  background: #ffffff;
+}
+
+.hidrica-estado-panel__pendientes h4,
+.hidrica-estado-panel__leyenda h4 {
+  margin: 0 0 9px;
+  color: #0f2740;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.hidrica-estado-panel__pendientes ul,
+.hidrica-estado-panel__leyenda ul {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hidrica-estado-panel__pendientes li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.hidrica-estado-panel__pendientes li svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.hidrica-estado-panel__ok {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(22, 163, 74, 0.2);
+  border-radius: 13px;
+  background: #f0fdf4;
+  color: #15803d;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.hidrica-estado-panel__leyenda li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: #3d5a73;
+}
+
+.hidrica-estado-panel__leyenda li > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #f1f5f9;
+}
+
+.hidrica-estado-panel__leyenda li strong {
+  display: block;
+  color: #0f2740;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hidrica-estado-panel__leyenda li p {
+  margin: 2px 0 0;
+  color: #5a738a;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.hidrica-estado-panel__leyenda li.activo {
+  border-color: rgba(14, 116, 144, 0.24);
+  background: #f0fafc;
+}
+
+.hidrica-estado-panel__leyenda li.activo > span {
+  background: #dff5fa;
+  color: #0e7490;
+}
+
+/* ------------------------- Vista previa informe ------------------------- */
+
+.hidrica-informe {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid rgba(22, 119, 242, 0.12);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 12px 34px rgba(15, 39, 64, 0.08);
+}
+
+.hidrica-informe__cabecera {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(22, 119, 242, 0.12);
+}
+
+.hidrica-informe__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #e8f1ff;
+  color: #1677f2;
+}
+
+.hidrica-informe__cabecera h3 {
+  margin: 0;
+  color: #0f2740;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.hidrica-informe__cabecera p:last-child {
+  margin: 4px 0 0;
+  color: #547889;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.hidrica-informe__formato {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1677f2, #258fef);
+  box-shadow: 0 4px 10px rgba(22, 119, 242, 0.24);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 750;
+  white-space: nowrap;
+  animation: hidrica-chip-formato 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.hidrica-informe__totales {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.hidrica-informe__total {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid rgba(22, 119, 242, 0.1);
+  border-radius: 11px;
+  background: linear-gradient(180deg, #ffffff, #fbfdff);
+}
+
+.hidrica-informe__total > span {
+  color: #5a738a;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.hidrica-informe__total > strong {
+  color: #0f2740;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.hidrica-informe__barra {
+  height: 5px;
+  margin-top: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.hidrica-informe__barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  animation: hidrica-barra-crece 0.65s 0.32s cubic-bezier(0.22, 0.85, 0.3, 1) both;
+}
+
+.hidrica-informe__detalles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hidrica-informe__detalles > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffffff, #fbfdff);
+  border: 1px solid rgba(22, 119, 242, 0.08);
+}
+
+.hidrica-informe__detalles span {
+  color: #5a738a;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.hidrica-informe__detalles strong {
+  color: #0f2740;
+  font-size: 11px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.hidrica-informe__contenido {
+  padding: 12px 13px;
+  border: 1px solid rgba(22, 119, 242, 0.14);
+  border-radius: 13px;
+  background: linear-gradient(160deg, #f7fbff, #ffffff);
+}
+
+.hidrica-informe__contenido-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #1677f2;
+  font-size: 11.5px;
+}
+
+.hidrica-informe__contenido ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hidrica-informe__contenido li {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #eef5ff;
+  color: #174a8b;
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.hidrica-informe__opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.hidrica-informe__opciones span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #547889;
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.hidrica-informe__nota,
+.hidrica-informe__pie {
+  margin: 0;
+  color: #547889;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.hidrica-informe__pie {
+  padding-top: 10px;
+  border-top: 1px solid rgba(22, 119, 242, 0.12);
+  color: #0f2740;
+  font-weight: 700;
+}
+
+/* ---------------------------- Modal export ---------------------------- */
+
+.hidrica-exportar-boton {
+  border-color: rgba(22, 119, 242, 0.24);
+  color: #1558a8;
+}
+
+.hidrica-exportar-boton:hover:not(:disabled) {
+  border-color: #1677f2;
+  background: #eef5ff;
+  color: #1259b8;
+}
+
+.hidrica-export-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(9, 23, 40, 0.24);
+  backdrop-filter: blur(16px) saturate(1.12);
+  -webkit-backdrop-filter: blur(16px) saturate(1.12);
+  overflow: auto;
+  overscroll-behavior: contain;
+  animation: hidrica-export-fade 0.2s ease-out both;
+}
+
+.hidrica-export-modal {
+  position: relative;
+  display: flex;
+  width: min(1140px, 100%);
+  max-height: min(92vh, 920px);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 26px;
+  background: #ffffff;
+  box-shadow:
+    0 40px 110px rgba(4, 16, 33, 0.34),
+    0 2px 0 rgba(255, 255, 255, 0.65) inset;
+  animation: hidrica-export-entrada 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.hidrica-export-modal__cabecera {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 22px 26px 20px;
+  border-bottom: 1px solid rgba(22, 119, 242, 0.12);
+  background:
+    radial-gradient(circle at 88% -20%, rgba(22, 119, 242, 0.16), transparent 46%),
+    radial-gradient(circle at 2% 140%, rgba(59, 164, 247, 0.12), transparent 40%),
+    linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%);
+  animation: hidrica-export-subida 0.4s 0.05s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.hidrica-export-modal__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #1677f2 0%, #258fef 55%, #3ba4f7 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(22, 119, 242, 0.32);
+  animation: hidrica-export-icono 0.55s 0.12s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.hidrica-export-modal__cabecera h2 {
+  margin: 2px 0 0;
+  color: #0f2740;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.hidrica-export-modal__cabecera p:last-child {
+  margin: 5px 0 0;
+  max-width: 46rem;
+  color: #547088;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.hidrica-export-modal__cerrar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  flex-shrink: 0;
+  border: 1px solid rgba(22, 119, 242, 0.14);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.82);
+  color: #4b6480;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.hidrica-export-modal__cerrar:hover {
+  border-color: rgba(22, 119, 242, 0.3);
+  background: #eef5ff;
+  color: #1677f2;
+  box-shadow: 0 6px 14px rgba(22, 119, 242, 0.16);
+}
+
+.hidrica-export-modal__cerrar:focus-visible {
+  outline: 2px solid #1677f2;
+  outline-offset: 2px;
+}
+
+.hidrica-export-modal__cerrar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hidrica-export-modal__cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.92fr);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.hidrica-export-modal__cuerpo::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.hidrica-export-modal__cuerpo::-webkit-scrollbar-thumb {
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: #c3d4e8;
+}
+
+.hidrica-export-modal__cuerpo::-webkit-scrollbar-thumb:hover {
+  background: #9db8d6;
+}
+
+.hidrica-export-modal__columna {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px 26px 26px;
+}
+
+.hidrica-export-modal__columna:not(.hidrica-export-modal__columna--previa) > section {
+  animation: hidrica-export-subida 0.42s cubic-bezier(0.22, 0.85, 0.3, 1) both;
+}
+
+.hidrica-export-modal__columna:not(.hidrica-export-modal__columna--previa) > section:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.hidrica-export-modal__columna:not(.hidrica-export-modal__columna--previa) > section:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.hidrica-export-modal__columna:not(.hidrica-export-modal__columna--previa) > section:nth-child(3) {
+  animation-delay: 0.22s;
+}
+
+.hidrica-export-modal__columna:not(.hidrica-export-modal__columna--previa) > section:nth-child(4) {
+  animation-delay: 0.28s;
+}
+
+.hidrica-export-modal__columna--previa {
+  border-left: 1px solid rgba(22, 119, 242, 0.1);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(22, 119, 242, 0.09), transparent 44%),
+    linear-gradient(180deg, #f4f8fe, #eef5ff);
+}
+
+.hidrica-export-modal__columna--previa .hidrica-informe {
+  animation: hidrica-export-previa 0.5s 0.2s cubic-bezier(0.22, 0.85, 0.3, 1) both;
+}
+
+.hidrica-export-modal__subtitulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: #102a43;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+}
+
+.hidrica-export-modal__subtitulo svg {
+  color: #1677f2;
+}
+
+.hidrica-export-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hidrica-export-preset {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 11px 13px;
+  overflow: hidden;
+  border: 1px solid rgba(22, 48, 68, 0.1);
+  border-radius: 14px;
+  background: #ffffff;
+  color: #0f2740;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 39, 64, 0.03);
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.hidrica-export-preset::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 3px;
+  height: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1677f2, #258fef);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: height 0.16s ease, opacity 0.16s ease;
+}
+
+.hidrica-export-preset:hover {
+  transform: translateY(-1px);
+  border-color: rgba(22, 119, 242, 0.4);
+  background: linear-gradient(135deg, #f7fbff, #eef5ff);
+  box-shadow: 0 8px 18px rgba(22, 119, 242, 0.12);
+}
+
+.hidrica-export-preset:hover::after {
+  height: 52%;
+  opacity: 1;
+}
+
+.hidrica-export-preset:focus-visible {
+  outline: 2px solid #1677f2;
+  outline-offset: 2px;
+}
+
+.hidrica-export-preset:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 2px 6px rgba(22, 119, 242, 0.14);
+}
+
+.hidrica-export-preset strong {
+  color: #12304a;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.hidrica-export-preset span {
+  color: #5c7289;
+  font-size: 10.75px;
+  line-height: 1.4;
+}
+
+.hidrica-export-grupos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hidrica-export-grupo {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 13px 10px;
+  border: 1px solid rgba(22, 119, 242, 0.1);
+  border-radius: 15px;
+  background: #fbfdff;
+}
+
+.hidrica-export-grupo legend {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #4f6b86;
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.hidrica-export-grupo__items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.hidrica-export-check {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.hidrica-export-check:hover {
+  border-color: rgba(22, 119, 242, 0.16);
+  background: #ffffff;
+}
+
+.hidrica-export-check:has(input:checked) {
+  border-color: rgba(22, 119, 242, 0.2);
+  background: #eef5ff;
+  animation: hidrica-opcion-activa 0.34s ease;
+}
+
+.hidrica-export-check input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.hidrica-export-check__marca {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  border: 1.5px solid #b9cbe0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: transparent;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.hidrica-export-check input:checked + .hidrica-export-check__marca {
+  border-color: #1677f2;
+  background: linear-gradient(135deg, #1677f2, #258fef);
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(22, 119, 242, 0.28);
+  animation: hidrica-check-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hidrica-export-check input:checked + .hidrica-export-check__marca svg {
+  animation: hidrica-check-trazo 0.26s 0.04s ease-out both;
+}
+
+.hidrica-export-check input:focus-visible + .hidrica-export-check__marca {
+  outline: 2px solid #1677f2;
+  outline-offset: 2px;
+}
+
+.hidrica-export-check__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.hidrica-export-check__texto strong {
+  color: #0f2740;
+  font-size: 11.75px;
+  font-weight: 700;
+}
+
+.hidrica-export-check__texto small {
+  color: #5c7289;
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.hidrica-export-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.hidrica-export-toggle {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 13px;
+  border: 1px solid rgba(22, 48, 68, 0.09);
+  border-radius: 13px;
+  background: #ffffff;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.hidrica-export-toggle:hover {
+  border-color: rgba(22, 119, 242, 0.26);
+  background: #fbfdff;
+}
+
+.hidrica-export-toggle:has(input:checked) {
+  border-color: rgba(22, 119, 242, 0.22);
+  background: #eef5ff;
+  animation: hidrica-opcion-activa 0.34s ease;
+}
+
+.hidrica-export-toggle input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.hidrica-export-toggle__pista {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  border-radius: 999px;
+  background: #c9d6e5;
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hidrica-export-toggle__pista::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(2, 8, 18, 0.25);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hidrica-export-toggle input:checked + .hidrica-export-toggle__pista {
+  background: linear-gradient(135deg, #1677f2, #258fef);
+  box-shadow: 0 3px 8px rgba(22, 119, 242, 0.24);
+  animation: hidrica-toggle-pulso 0.36s ease;
+}
+
+.hidrica-export-toggle input:checked + .hidrica-export-toggle__pista::after {
+  transform: translateX(16px);
+}
+
+.hidrica-export-toggle input:focus-visible + .hidrica-export-toggle__pista {
+  outline: 2px solid #1677f2;
+  outline-offset: 2px;
+}
+
+.hidrica-export-toggle > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.hidrica-export-toggle strong {
+  color: #0f2740;
+  font-size: 11.75px;
+  font-weight: 700;
+}
+
+.hidrica-export-toggle small {
+  color: #5c7289;
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.hidrica-export-formatos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hidrica-export-formato {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 13px 14px;
+  border: 1.5px solid rgba(22, 48, 68, 0.1);
+  border-radius: 14px;
+  background: #ffffff;
+  color: #0f2740;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.hidrica-export-formato:hover {
+  border-color: rgba(22, 119, 242, 0.3);
+  background: #fbfdff;
+}
+
+.hidrica-export-formato::after {
+  content: '';
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #c2d2e3;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hidrica-export-formato input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.hidrica-export-formato svg {
+  color: #1677f2;
+}
+
+.hidrica-export-formato strong {
+  font-size: 12.5px;
+  font-weight: 750;
+}
+
+.hidrica-export-formato small {
+  color: #5c7289;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.hidrica-export-formato.activo {
+  border-color: #1677f2;
+  background: linear-gradient(135deg, #f4f9ff, #eaf2ff);
+  box-shadow: 0 8px 20px rgba(22, 119, 242, 0.14);
+  animation: hidrica-formato-activo 0.36s ease;
+}
+
+.hidrica-export-formato.activo::after {
+  border-color: #1677f2;
+  background: #1677f2;
+  box-shadow: inset 0 0 0 3px #ffffff;
+  animation: hidrica-radio-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hidrica-export-formato.activo svg {
+  color: #0f5fc4;
+}
+
+.hidrica-export-formato input:focus-visible ~ strong {
+  outline: 2px solid #1677f2;
+  outline-offset: 2px;
+}
+
+.hidrica-export-modal__pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 26px;
+  border-top: 1px solid rgba(22, 119, 242, 0.12);
+  background: linear-gradient(180deg, #ffffff, #f8fbff);
+  animation: hidrica-export-subida 0.42s 0.34s cubic-bezier(0.22, 0.85, 0.3, 1) both;
+}
+
+.hidrica-export-modal__pie p {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #eef5ff;
+  color: #1b4f9c;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.hidrica-export-modal__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.hidrica-export-modal__acciones .hv-btn {
+  min-height: 42px;
+}
+
+.hidrica-export-modal__acciones .hv-btn-contorno {
+  border-color: rgba(22, 119, 242, 0.22);
+  color: #1c4f96;
+}
+
+.hidrica-export-modal__acciones .hv-btn-contorno:hover:not(:disabled) {
+  border-color: #1677f2;
+  background: #eef5ff;
+  color: #1259b8;
+}
+
+/* ------------------------- Estados de exportación ------------------------- */
+
+.hidrica-export-modal--generando .hidrica-export-modal__cuerpo {
+  opacity: 0.55;
+  filter: saturate(0.72);
+  pointer-events: none;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.hidrica-export-modal__progreso {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 26px 26px 0 0;
+  background: rgba(22, 119, 242, 0.14);
+}
+
+.hidrica-export-modal__progreso::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, #1677f2 35%, #3ba4f7 65%, transparent);
+  animation: hidrica-progreso 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.hidrica-export-boton--listo {
+  animation: hidrica-boton-listo 0.6s ease-out;
+}
+
+.hidrica-export-modal__exito {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(248, 251, 255, 0.76);
+  backdrop-filter: blur(6px) saturate(1.05);
+  -webkit-backdrop-filter: blur(6px) saturate(1.05);
+  animation: hidrica-exito-velo 0.22s ease-out both;
+}
+
+.hidrica-export-modal__exito-tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 26px 38px;
+  border: 1px solid rgba(22, 119, 242, 0.16);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgba(5, 30, 66, 0.18);
+  text-align: center;
+  animation: hidrica-exito-tarjeta 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.hidrica-export-modal__exito-icono {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1677f2 0%, #258fef 60%, #3ba4f7 100%);
+  color: #ffffff;
+  box-shadow: 0 12px 26px rgba(22, 119, 242, 0.34);
+}
+
+.hidrica-export-modal__exito-icono::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 2px solid rgba(22, 119, 242, 0.3);
+  border-radius: 50%;
+  animation: hidrica-exito-onda 1.1s ease-out infinite;
+}
+
+.hidrica-export-modal__exito-tarjeta strong {
+  color: #0f2740;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.hidrica-export-modal__exito-tarjeta small {
+  color: #547088;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.cal-spin {
+  animation: hidrica-girar 0.9s linear infinite;
+}
+
+@keyframes hidrica-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hidrica-export-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hidrica-export-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hidrica-export-subida {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hidrica-export-previa {
+  from {
+    opacity: 0;
+    transform: translateX(20px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hidrica-export-icono {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-10deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes hidrica-barra-crece {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hidrica-chip-formato {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes hidrica-opcion-activa {
+  0% {
+    box-shadow: inset 0 0 0 0 rgba(22, 119, 242, 0.3);
+  }
+  55% {
+    box-shadow: inset 0 0 0 3px rgba(22, 119, 242, 0.14);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 rgba(22, 119, 242, 0);
+  }
+}
+
+@keyframes hidrica-check-pop {
+  0% {
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes hidrica-check-trazo {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-18deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes hidrica-toggle-pulso {
+  0% {
+    box-shadow: 0 0 0 0 rgba(22, 119, 242, 0.36);
+  }
+  100% {
+    box-shadow: 0 0 0 9px rgba(22, 119, 242, 0);
+  }
+}
+
+@keyframes hidrica-formato-activo {
+  0% {
+    box-shadow: 0 0 0 0 rgba(22, 119, 242, 0.26);
+  }
+  100% {
+    box-shadow: 0 8px 20px rgba(22, 119, 242, 0.14);
+  }
+}
+
+@keyframes hidrica-radio-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes hidrica-progreso {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(320%);
+  }
+}
+
+@keyframes hidrica-boton-listo {
+  0% {
+    box-shadow: 0 0 0 0 rgba(22, 119, 242, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(22, 119, 242, 0);
+  }
+}
+
+@keyframes hidrica-exito-velo {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hidrica-exito-tarjeta {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hidrica-exito-onda {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hidrica-export-overlay,
+  .hidrica-export-modal,
+  .hidrica-export-modal__cabecera,
+  .hidrica-export-modal__icono,
+  .hidrica-export-modal__columna > section,
+  .hidrica-export-modal__columna--previa .hidrica-informe,
+  .hidrica-export-modal__pie,
+  .hidrica-informe__barra > span,
+  .hidrica-informe__formato,
+  .hidrica-export-check:has(input:checked),
+  .hidrica-export-check input:checked + .hidrica-export-check__marca,
+  .hidrica-export-check input:checked + .hidrica-export-check__marca svg,
+  .hidrica-export-toggle:has(input:checked),
+  .hidrica-export-toggle input:checked + .hidrica-export-toggle__pista,
+  .hidrica-export-formato.activo,
+  .hidrica-export-formato.activo::after,
+  .hidrica-export-boton--listo,
+  .hidrica-export-modal__exito,
+  .hidrica-export-modal__exito-tarjeta,
+  .hidrica-export-modal__exito-icono::after {
+    animation: none;
+  }
+
+  .hidrica-export-modal__progreso::before {
+    animation: none;
+    transform: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .hidrica-export-overlay {
+    align-items: flex-start;
+  }
+
+  .hidrica-export-modal {
+    max-height: none;
+    margin: 10px 0;
+  }
+
+  .hidrica-export-modal__cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hidrica-export-modal__columna--previa {
+    border-left: 0;
+    border-top: 1px solid rgba(22, 119, 242, 0.1);
+  }
+
+  .hidrica-analisis__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hidrica-trazabilidad__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .hidrica-board__cabecera-lado {
+    align-items: flex-start;
+  }
+
+  .hidrica-analisis__directos,
+  .hidrica-export-presets,
+  .hidrica-export-formatos,
+  .hidrica-export-grupo__items,
+  .hidrica-informe__totales,
+  .hidrica-informe__detalles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hidrica-estado-panel__meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hidrica-trazabilidad__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hidrica-trazabilidad__grid-ancho {
+    grid-column: span 1;
+  }
+
+  .hidrica-resultados-tab {
+    flex-basis: 45%;
+  }
+
+  .hidrica-export-overlay {
+    padding: 10px;
+  }
+
+  .hidrica-export-modal {
+    border-radius: 18px;
+  }
+
+  .hidrica-export-modal__cabecera,
+  .hidrica-export-modal__columna,
+  .hidrica-export-modal__pie {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .hidrica-export-modal__pie {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .hidrica-export-modal__acciones {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .hidrica-export-modal__acciones .hv-btn {
+    flex: 1 1 auto;
+  }
+}

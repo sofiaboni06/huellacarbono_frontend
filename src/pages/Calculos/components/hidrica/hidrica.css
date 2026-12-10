@@ -459,6 +459,229 @@
   color: var(--hv-blue, #1677f2);
 }
 
+/* ------------------------- Pistas de campos obligatorios ------------------------- */
+
+.hidrica-campo__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 22px;
+}
+
+.hidrica-campo__cabecera > label {
+  color: var(--hv-ink, #071b2b);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.hidrica-campo__obligatorio {
+  color: var(--hidrica-acento, #1677f2);
+  font-weight: 800;
+}
+
+.hidrica-campo__pista {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.hidrica-campo__pista-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--hidrica-acento, #1677f2) 26%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--hidrica-acento, #1677f2) 10%, #ffffff);
+  color: var(--hidrica-acento, #1677f2);
+  cursor: help;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.hidrica-campo__pista-boton:hover,
+.hidrica-campo__pista-boton:focus-visible {
+  border-color: var(--hidrica-acento, #1677f2);
+  background: #ffffff;
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--hidrica-acento, #1677f2) 24%, transparent);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.hidrica-campo__pista-boton:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--hidrica-acento, #1677f2) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.hidrica-campo__pista-globo {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  width: max-content;
+  max-width: min(260px, 76vw);
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 13px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(59, 164, 247, 0.28), transparent 55%),
+    #0f2740;
+  box-shadow: 0 18px 40px rgba(4, 16, 33, 0.3);
+  color: #eaf3ff;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 15px) scale(0.8);
+  filter: blur(4px);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.2s ease,
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), /* Efecto resorte */
+    filter 0.3s ease,
+    visibility 0.2s ease;
+  pointer-events: none;
+}
+
+.hidrica-campo__pista-globo::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0f2740;
+  transform: translate(-50%, -5px) rotate(45deg);
+}
+
+.hidrica-campo__pista-globo strong {
+  color: #8fd0ff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.hidrica-campo__pista:hover .hidrica-campo__pista-globo,
+.hidrica-campo__pista:focus-within .hidrica-campo__pista-globo {
+  opacity: 1;
+  visibility: visible;
+  /* CAMBIA ESTAS LÍNEAS 👇 */
+  transform: translate(-50%, 0) scale(1);
+  filter: blur(0);
+}
+
+.hidrica-campo__pista-boton:active {
+  transform: translateY(0) scale(0.94);
+}
+
+@media (max-width: 700px) {
+  .hidrica-campo__pista-globo {
+    left: auto;
+    right: -2px;
+    max-width: min(240px, 82vw);
+    /* CAMBIA ESTA LÍNEA 👇 */
+    transform: translate(0, 15px) scale(0.8);
+    transform-origin: 100% 100%;
+  }
+
+  .hidrica-campo__pista-globo::after {
+    left: auto;
+    right: 10px;
+    transform: translate(0, -5px) rotate(45deg);
+  }
+
+  .hidrica-campo__pista:hover .hidrica-campo__pista-globo,
+  .hidrica-campo__pista:focus-within .hidrica-campo__pista-globo {
+    /* CAMBIA ESTA LÍNEA 👇 */
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hidrica-campo__pista-boton,
+  .hidrica-campo__pista-globo {
+    transition: none;
+  }
+}
+
+/* =========================================================
+   TOOLTIPS TEMÁTICOS (Nubesitas de colores)
+   ========================================================= */
+
+/* 1. Tooltip Verde */
+.hidrica-tema--verde .hidrica-campo__pista-globo {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.2), transparent 55%),
+    var(--hidrica-acento-2, #15803d);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.hidrica-tema--verde .hidrica-campo__pista-globo::after {
+  background: var(--hidrica-acento-2, #15803d);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.hidrica-tema--verde .hidrica-campo__pista-globo strong {
+  color: #bbf7d0; /* Verde claro para el título */
+}
+
+/* 2. Tooltip Azul */
+.hidrica-tema--azul .hidrica-campo__pista-globo {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.2), transparent 55%),
+    var(--hidrica-acento-2, #1d4ed8);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.hidrica-tema--azul .hidrica-campo__pista-globo::after {
+  background: var(--hidrica-acento-2, #1d4ed8);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.hidrica-tema--azul .hidrica-campo__pista-globo strong {
+  color: #bfdbfe; /* Azul claro */
+}
+
+/* 3. Tooltip Gris */
+.hidrica-tema--gris .hidrica-campo__pista-globo {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.15), transparent 55%),
+    var(--hidrica-acento-2, #334155);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+.hidrica-tema--gris .hidrica-campo__pista-globo::after {
+  background: var(--hidrica-acento-2, #334155);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+.hidrica-tema--gris .hidrica-campo__pista-globo strong {
+  color: #cbd5e1; /* Gris claro */
+}
+
+/* 4. Tooltip Producto (Cian) */
+.hidrica-tema--producto .hidrica-campo__pista-globo {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.2), transparent 55%),
+    var(--hidrica-acento-2, #0e7490);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.hidrica-tema--producto .hidrica-campo__pista-globo::after {
+  background: var(--hidrica-acento-2, #0e7490);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.hidrica-tema--producto .hidrica-campo__pista-globo strong {
+  color: #a5f3fc; /* Cian claro */
+}
+
 .hidrica-formulario input:not([type='file']),
 .hidrica-formulario select,
 .hidrica-formulario textarea {
@@ -787,8 +1010,8 @@
 /* --------------------------- Resultados del cálculo --------------------------- */
 .hidrica-board {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 280px);
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 292px);
+  gap: 20px;
   align-items: start;
   color: #0f2740;
 }
@@ -797,7 +1020,7 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .hidrica-board__cabecera {
@@ -808,15 +1031,28 @@
   gap: 10px 16px;
 }
 
+.hidrica-board__cabecera-texto {
+  min-width: 0;
+}
+
+.hidrica-board__kicker {
+  margin: 0 0 5px;
+  color: #1677f2;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
 .hidrica-board__cabecera h2 {
   margin: 0;
   color: #0f2740;
-  font-size: 1.35rem;
+  font-size: clamp(1.35rem, 2vw, 1.6rem);
   font-weight: 800;
   letter-spacing: -0.03em;
 }
 
-.hidrica-board__cabecera p {
+.hidrica-board__cabecera-texto > p:not(.hidrica-board__kicker) {
   margin: 4px 0 0;
   color: #5a738a;
   font-size: 13px;
@@ -825,18 +1061,18 @@
 .hidrica-board__fecha {
   margin: 0 !important;
   padding: 7px 12px;
-  border: 1px solid rgba(15, 39, 64, 0.1);
+  border: 1px solid rgba(22, 119, 242, 0.12);
   border-radius: 999px;
-  background: #f3f7fb;
+  background: rgba(238, 245, 255, 0.85);
   color: #334155 !important;
-  font-size: 12px !important;
+  font-size: 11.5px !important;
   font-weight: 650;
 }
 
 .hidrica-board__hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(220px, 0.9fr);
-  gap: 12px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.85fr);
+  gap: 14px;
 }
 
 .hidrica-board__total,
@@ -844,11 +1080,47 @@
   display: flex;
   gap: 14px;
   min-width: 0;
-  padding: 16px 18px;
-  border: 1px solid rgba(15, 39, 64, 0.1);
-  border-radius: 20px;
+  padding: 18px 20px;
+  border: 1px solid rgba(15, 39, 64, 0.09);
+  border-radius: 22px;
   background: #ffffff;
-  box-shadow: 0 10px 24px rgba(15, 39, 64, 0.06);
+  box-shadow: 0 14px 32px rgba(15, 39, 64, 0.07);
+}
+
+.hidrica-board__total {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  border-color: rgba(22, 119, 242, 0.18);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(59, 164, 247, 0.16), transparent 46%),
+    linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%);
+}
+
+.hidrica-board__total::after {
+  content: '';
+  position: absolute;
+  right: -46px;
+  bottom: -58px;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(22, 119, 242, 0.1), transparent 68%);
+  pointer-events: none;
+}
+
+.hidrica-board__total-cabecera {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.hidrica-board__total-datos {
+  min-width: 0;
 }
 
 .hidrica-board__total-icono,
@@ -857,45 +1129,165 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #22c55e, #16a34a);
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #1677f2 0%, #258fef 60%, #3ba4f7 100%);
   color: #fff;
-  box-shadow: 0 8px 18px rgba(22, 163, 74, 0.28);
+  box-shadow: 0 10px 22px rgba(22, 119, 242, 0.3);
 }
 
 .hidrica-board__total-etiqueta {
   margin: 0;
   color: #5a738a;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
 }
 
 .hidrica-board__total-valor {
-  margin: 4px 0 0;
+  margin: 3px 0 0;
   color: #0f2740;
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-size: clamp(1.7rem, 3vw, 2.15rem);
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.hidrica-board__total-tag {
+  margin-left: auto;
+  align-self: flex-start;
+  padding: 5px 10px;
+  border: 1px solid rgba(22, 119, 242, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #1558a8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .hidrica-board__total-ayuda {
-  margin: 6px 0 0;
+  position: relative;
+  z-index: 1;
+  margin: 8px 0 0;
   color: #5a738a;
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.hidrica-board__composicion {
+  position: relative;
+  z-index: 1;
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px dashed rgba(22, 119, 242, 0.2);
+}
+
+.hidrica-board__composicion-barra {
+  display: flex;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dde8f5;
+  box-shadow: inset 0 1px 2px rgba(15, 39, 64, 0.08);
+}
+
+.hidrica-board__composicion-segmento {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+}
+
+.hidrica-board__composicion-leyenda {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hidrica-board__composicion-leyenda li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  color: #5a738a;
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.hidrica-board__composicion-leyenda strong {
+  margin-left: auto;
+  color: #0f2740;
+  font-size: 10.5px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.hidrica-board__leyenda-punto {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.hidrica-board__composicion-segmento--verde,
+.hidrica-board__leyenda--verde .hidrica-board__leyenda-punto {
+  background: linear-gradient(90deg, #16a34a, #4ade80);
+}
+
+.hidrica-board__composicion-segmento--azul,
+.hidrica-board__leyenda--azul .hidrica-board__leyenda-punto {
+  background: linear-gradient(90deg, #1d4ed8, #60a5fa);
+}
+
+.hidrica-board__composicion-segmento--gris,
+.hidrica-board__leyenda--gris .hidrica-board__leyenda-punto {
+  background: linear-gradient(90deg, #64748b, #94a3b8);
+}
+
+.hidrica-board__composicion-segmento--producto,
+.hidrica-board__leyenda--producto .hidrica-board__leyenda-punto {
+  background: linear-gradient(90deg, #0e7490, #22d3ee);
 }
 
 .hidrica-board__motivacion {
+  position: relative;
+  overflow: hidden;
   align-items: center;
-  background: linear-gradient(135deg, #e8fbf0, #f7fffa);
-  border-color: rgba(22, 163, 74, 0.22);
+  border-color: rgba(22, 163, 74, 0.2);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(74, 222, 128, 0.2), transparent 48%),
+    linear-gradient(135deg, #e8fbf0, #f8fffb);
+}
+
+.hidrica-board__motivacion::after {
+  content: '';
+  position: absolute;
+  right: -40px;
+  bottom: -50px;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(22, 163, 74, 0.12), transparent 68%);
+  pointer-events: none;
+}
+
+.hidrica-board__motivacion-icono {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  box-shadow: 0 8px 18px rgba(22, 163, 74, 0.28);
 }
 
 .hidrica-board__motivacion > div {
+  position: relative;
+  z-index: 1;
   display: flex;
   min-width: 0;
   flex: 1;
@@ -906,66 +1298,114 @@
 .hidrica-board__motivacion p {
   margin: 0;
   color: #14532d;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 650;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .hidrica-board__motivacion img {
-  width: 72px;
-  height: 72px;
+  position: relative;
+  z-index: 1;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
   object-fit: contain;
 }
 
 .hidrica-board__contexto {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid rgba(15, 39, 64, 0.08);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f2f8ff, #eaf3fd);
+  box-shadow: 0 10px 26px rgba(15, 39, 64, 0.06);
 }
 
-.hidrica-board__contexto > div {
+.hidrica-board__contexto-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.7);
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.hidrica-board__contexto-item:hover {
+  background: #ffffff;
+  box-shadow: 0 6px 14px rgba(15, 39, 64, 0.06);
+}
+
+.hidrica-board__contexto-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #e8f2ff;
+  color: #1677f2;
+}
+
+.hidrica-board__contexto-item > div {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 4px;
-  padding: 12px 14px;
-  border: 1px solid rgba(15, 39, 64, 0.1);
-  border-radius: 14px;
-  background: #ffffff;
-  box-shadow: 0 6px 14px rgba(15, 39, 64, 0.05);
+  gap: 2px;
 }
 
 .hidrica-board__contexto span {
   color: #5a738a;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 
 .hidrica-board__contexto strong {
   color: #0f2740;
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .hidrica-board__kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 12px;
 }
 
 .hidrica-kpi {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px 15px;
-  border: 1px solid rgba(15, 39, 64, 0.1);
-  border-radius: 16px;
-  background: #ffffff;
-  box-shadow: 0 6px 16px rgba(15, 39, 64, 0.06);
+  gap: 7px;
+  overflow: hidden;
+  padding: 14px 15px 13px;
+  border: 1px solid rgba(15, 39, 64, 0.09);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff, #fbfdff);
+  box-shadow: 0 8px 20px rgba(15, 39, 64, 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.hidrica-kpi::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: #94a3b8;
+}
+
+.hidrica-kpi:hover {
+  transform: translateY(-2px);
+  border-color: rgba(22, 119, 242, 0.16);
+  box-shadow: 0 16px 30px rgba(15, 39, 64, 0.1);
 }
 
 .hidrica-kpi__top {
@@ -991,42 +1431,72 @@
 .hidrica-kpi--producto .hidrica-kpi__icono { background: #e7f8fb; color: #0e7490; }
 .hidrica-kpi--neutro .hidrica-kpi__icono { background: #e8f7f1; color: #0f766e; }
 
+.hidrica-kpi--verde::before { background: linear-gradient(90deg, #16a34a, #4ade80); }
+.hidrica-kpi--azul::before { background: linear-gradient(90deg, #1d4ed8, #60a5fa); }
+.hidrica-kpi--gris::before { background: linear-gradient(90deg, #64748b, #94a3b8); }
+.hidrica-kpi--producto::before { background: linear-gradient(90deg, #0e7490, #22d3ee); }
+.hidrica-kpi--neutro::before { background: linear-gradient(90deg, #0f766e, #2dd4bf); }
+
 .hidrica-kpi__etiqueta {
   margin: 0;
   color: #5a738a;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 750;
 }
 
 .hidrica-kpi__valor {
   margin: 0;
   color: #0f2740;
-  font-size: 1.2rem;
+  font-size: 1.28rem;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
 }
+
+.hidrica-kpi__barra {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8eef6;
+}
+
+.hidrica-kpi__barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #1677f2, #3ba4f7);
+  transform-origin: left center;
+  animation: hidrica-kpi-crece 0.65s cubic-bezier(0.22, 0.85, 0.3, 1) both;
+}
+
+.hidrica-kpi--verde .hidrica-kpi__barra > span { background: linear-gradient(90deg, #16a34a, #4ade80); }
+.hidrica-kpi--azul .hidrica-kpi__barra > span { background: linear-gradient(90deg, #1d4ed8, #60a5fa); }
+.hidrica-kpi--gris .hidrica-kpi__barra > span { background: linear-gradient(90deg, #64748b, #94a3b8); }
+.hidrica-kpi--producto .hidrica-kpi__barra > span { background: linear-gradient(90deg, #0e7490, #22d3ee); }
+.hidrica-kpi--neutro .hidrica-kpi__barra > span { background: linear-gradient(90deg, #0f766e, #2dd4bf); }
 
 .hidrica-kpi__extra {
   margin: 0;
-  color: #15803d;
-  font-size: 11.5px;
+  color: #4b6b86;
+  font-size: 10.5px;
   font-weight: 650;
   line-height: 1.35;
 }
 
 .hidrica-board__lado {
   position: sticky;
-  top: 16px;
+  top: 18px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 14px;
-  border: 1px solid rgba(15, 39, 64, 0.1);
+  gap: 15px;
+  padding: 15px;
+  border: 1px solid rgba(22, 119, 242, 0.12);
   border-radius: 24px;
   background:
-    radial-gradient(circle at 80% 0%, rgba(66, 216, 121, 0.16), transparent 40%),
+    radial-gradient(circle at 82% 0%, rgba(59, 164, 247, 0.16), transparent 42%),
+    radial-gradient(circle at 0% 100%, rgba(22, 163, 74, 0.1), transparent 40%),
     linear-gradient(180deg, #f7fbff, #eef6ff);
-  box-shadow: 0 16px 34px rgba(15, 39, 64, 0.08);
+  box-shadow: 0 18px 38px rgba(15, 39, 64, 0.09);
 }
 
 .hidrica-board__visual {
@@ -1034,31 +1504,45 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  min-height: 132px;
+  min-height: 128px;
 }
 
 .hidrica-board__visual img {
   width: 100%;
-  height: 132px;
-  border-radius: 16px;
+  height: 128px;
+  border-radius: 18px;
   object-fit: cover;
-  box-shadow: 0 8px 18px rgba(15, 39, 64, 0.12);
+  box-shadow: 0 10px 22px rgba(15, 39, 64, 0.14);
+}
+
+.hidrica-board__visual img:first-child {
+  border: 1px solid rgba(22, 119, 242, 0.18);
+  background: #dff0ff;
 }
 
 .hidrica-board__lema {
   margin: 0;
+  padding: 0 3px;
   color: #0f2740;
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 800;
   line-height: 1.35;
   letter-spacing: -0.02em;
 }
 
+.hidrica-board__resumen {
+  padding: 12px;
+  border: 1px solid rgba(22, 119, 242, 0.1);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.62);
+}
+
 .hidrica-board__resumen h3 {
-  margin: 0 0 10px;
+  margin: 0 0 11px;
   color: #0f2740;
-  font-size: 13px;
-  font-weight: 750;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
 }
 
 .hidrica-board__resumen ul {
@@ -1071,14 +1555,34 @@
 }
 
 .hidrica-board__barra-meta {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 4px;
+  padding-left: 12px;
   color: #334155;
-  font-size: 11.5px;
+  font-size: 11px;
 }
+
+.hidrica-board__barra-meta::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1677f2;
+  transform: translateY(-50%);
+}
+
+.hidrica-board__barra-meta--total::before { background: #1677f2; }
+.hidrica-board__barra-meta--verde::before { background: #16a34a; }
+.hidrica-board__barra-meta--azul::before { background: #1d4ed8; }
+.hidrica-board__barra-meta--gris::before { background: #64748b; }
+.hidrica-board__barra-meta--producto::before { background: #0e7490; }
 
 .hidrica-board__barra-meta strong {
   color: #0f2740;
@@ -1087,7 +1591,7 @@
 }
 
 .hidrica-board__barra {
-  height: 8px;
+  height: 7px;
   overflow: hidden;
   border-radius: 999px;
   background: rgba(15, 39, 64, 0.08);
@@ -1098,6 +1602,8 @@
   height: 100%;
   border-radius: inherit;
   background: #2563eb;
+  transform-origin: left center;
+  animation: hidrica-kpi-crece 0.7s 0.1s cubic-bezier(0.22, 0.85, 0.3, 1) both;
 }
 
 .hidrica-board__barra-fill--total { background: linear-gradient(90deg, #2563eb, #38bdf8); }
@@ -1109,13 +1615,22 @@
 .hidrica-board__cta {
   margin: auto 0 0;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 15px;
   background: linear-gradient(135deg, #16a34a, #15803d);
   color: #fff;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 750;
   text-align: center;
-  box-shadow: 0 10px 22px rgba(22, 163, 74, 0.28);
+  box-shadow: 0 10px 22px rgba(22, 163, 74, 0.26);
+}
+
+@keyframes hidrica-kpi-crece {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @media (max-width: 1100px) {
@@ -1139,6 +1654,27 @@
 
   .hidrica-board__contexto {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hidrica-board__composicion-leyenda {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hidrica-board__motivacion img {
+    width: 54px;
+    height: 54px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hidrica-kpi,
+  .hidrica-board__contexto-item {
+    transition: none;
+  }
+
+  .hidrica-kpi__barra > span,
+  .hidrica-board__barra-fill {
+    animation: none;
   }
 }
 
@@ -1172,47 +1708,108 @@
 }
 
 .hidrica-resultado-linea {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px 18px;
-  border: 1px solid rgba(15, 39, 64, 0.12);
-  border-radius: 18px;
+  gap: 13px;
+  overflow: hidden;
+  padding: 18px 20px 18px 23px;
+  border: 1px solid rgba(15, 39, 64, 0.1);
+  border-radius: 20px;
   background: #ffffff;
-  box-shadow: 0 8px 20px rgba(15, 39, 64, 0.07);
+  box-shadow: 0 10px 24px rgba(15, 39, 64, 0.07);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.hidrica-resultado-linea::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: #94a3b8;
+}
+
+.hidrica-resultado-linea:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px rgba(15, 39, 64, 0.1);
 }
 
 .hidrica-resultado-linea--verde {
-  border-color: rgba(22, 163, 74, 0.35);
-  background: linear-gradient(180deg, #f3fbf6, #ffffff 42%);
+  border-color: rgba(22, 163, 74, 0.24);
+  background: linear-gradient(180deg, #f3fbf6, #ffffff 46%);
 }
 .hidrica-resultado-linea--azul {
-  border-color: rgba(37, 99, 235, 0.35);
-  background: linear-gradient(180deg, #f3f7ff, #ffffff 42%);
+  border-color: rgba(37, 99, 235, 0.24);
+  background: linear-gradient(180deg, #f3f7ff, #ffffff 46%);
 }
 .hidrica-resultado-linea--gris {
-  border-color: rgba(100, 116, 139, 0.4);
-  background: linear-gradient(180deg, #f5f7fa, #ffffff 42%);
+  border-color: rgba(100, 116, 139, 0.26);
+  background: linear-gradient(180deg, #f5f7fa, #ffffff 46%);
 }
 .hidrica-resultado-linea--total,
 .hidrica-resultado-linea--otro {
-  border-color: rgba(8, 145, 178, 0.35);
-  background: linear-gradient(180deg, #f0fafc, #ffffff 42%);
+  border-color: rgba(8, 145, 178, 0.24);
+  background: linear-gradient(180deg, #f0fafc, #ffffff 46%);
 }
+
+.hidrica-resultado-linea--verde::before { background: linear-gradient(180deg, #16a34a, #4ade80); }
+.hidrica-resultado-linea--azul::before { background: linear-gradient(180deg, #1d4ed8, #60a5fa); }
+.hidrica-resultado-linea--gris::before { background: linear-gradient(180deg, #64748b, #94a3b8); }
+.hidrica-resultado-linea--total::before,
+.hidrica-resultado-linea--otro::before { background: linear-gradient(180deg, #0e7490, #22d3ee); }
 
 .hidrica-resultado-linea__cabecera {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px 18px;
+  gap: 12px 14px;
+}
+
+.hidrica-resultado-linea__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: #eef5fb;
+  color: #2563eb;
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.1);
+}
+
+.hidrica-resultado-linea--verde .hidrica-resultado-linea__icono {
+  background: #eaf8ef;
+  color: #15803d;
+  box-shadow: inset 0 0 0 1px rgba(22, 163, 74, 0.14);
+}
+.hidrica-resultado-linea--azul .hidrica-resultado-linea__icono {
+  background: #eaf1ff;
+  color: #1d4ed8;
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.14);
+}
+.hidrica-resultado-linea--gris .hidrica-resultado-linea__icono {
+  background: #eef2f6;
+  color: #475569;
+  box-shadow: inset 0 0 0 1px rgba(100, 116, 139, 0.14);
+}
+.hidrica-resultado-linea--total .hidrica-resultado-linea__icono,
+.hidrica-resultado-linea--otro .hidrica-resultado-linea__icono {
+  background: #e7f8fb;
+  color: #0e7490;
+  box-shadow: inset 0 0 0 1px rgba(8, 145, 178, 0.14);
+}
+
+.hidrica-resultado-linea__texto {
+  min-width: 0;
+  flex: 1;
 }
 
 .hidrica-resultado-linea__chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
 }
 
 .hidrica-resultado-linea__modalidad {
@@ -1228,14 +1825,14 @@
   text-transform: uppercase;
 }
 
-.hidrica-resultado-linea__cabecera h4 {
+.hidrica-resultado-linea__texto h4 {
   margin: 0;
   color: #0f2740;
   font-size: 15px;
   font-weight: 750;
 }
 
-.hidrica-resultado-linea__cabecera p {
+.hidrica-resultado-linea__texto > p {
   margin: 4px 0 0;
   max-width: 40rem;
   color: #3d5a73;
@@ -1243,12 +1840,33 @@
   line-height: 1.45;
 }
 
+.hidrica-resultado-linea__valor-bloque {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  margin-left: auto;
+  padding: 7px 12px;
+  border: 1px solid rgba(15, 39, 64, 0.07);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.hidrica-resultado-linea__valor-bloque > span {
+  color: #6b8299;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .hidrica-resultado-linea__valor {
   margin: 0;
   color: #0f766e;
-  font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
@@ -1263,10 +1881,10 @@
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 10px 12px;
   margin: 0;
-  padding: 12px;
-  border: 1px solid rgba(15, 39, 64, 0.08);
-  border-radius: 14px;
-  background: #f7fafc;
+  padding: 12px 14px;
+  border: 1px solid rgba(15, 39, 64, 0.07);
+  border-radius: 15px;
+  background: rgba(247, 250, 252, 0.9);
 }
 
 .hidrica-resultado-linea__grid div {
@@ -1275,17 +1893,17 @@
 
 .hidrica-resultado-linea__grid dt {
   color: #5a738a;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
 .hidrica-resultado-linea__grid dd {
   margin: 3px 0 0;
   color: #0f2740;
-  font-size: 13px;
-  font-weight: 650;
+  font-size: 12.5px;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -1293,24 +1911,32 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-top: 2px;
+  padding-top: 11px;
+  border-top: 1px dashed rgba(15, 39, 64, 0.1);
 }
 
 .hidrica-resultado-linea__meta p {
   margin: 0;
   color: #3d5a73;
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 1.45;
 }
 
 .hidrica-resultado-linea__meta strong {
   color: #0f2740;
-  font-weight: 700;
+  font-weight: 750;
 }
 
 @media (max-width: 680px) {
+  .hidrica-resultado-linea__cabecera {
+    align-items: flex-start;
+  }
+
+  .hidrica-resultado-linea__valor-bloque {
+    margin-left: 54px;
+  }
+
   .hidrica-resultado-linea__valor {
-    margin-left: 0;
     white-space: normal;
   }
 }

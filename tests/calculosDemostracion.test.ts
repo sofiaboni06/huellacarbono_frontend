@@ -96,9 +96,12 @@ test('cálculo hídrico ignora valores no finitos', () => {
   assert.equal(resultado.valorPrincipal, `${(12).toLocaleString('es-CO')} m³`)
 })
 
-test('el asistente conserva los seis campos hídricos', () => {
+test('el asistente hídrico usa el flujo real de captura, resultados y exportación', () => {
   const fuente = leer('../src/pages/Calculos/components/AsistenteCalculo.tsx')
+  assert.match(fuente, /RegistroDatoHidrico/)
+  assert.match(fuente, /ResultadosCalculoHidrico/)
+  assert.match(fuente, /ExportarHuellaHidrica/)
   for (const id of ['potable', 'riego', 'industrial', 'refrigeracion', 'saneamiento', 'lavado']) {
-    assert.match(fuente, new RegExp(`id: '${id}'`), id)
+    assert.doesNotMatch(fuente, new RegExp(`id: '${id}'`), id)
   }
 })

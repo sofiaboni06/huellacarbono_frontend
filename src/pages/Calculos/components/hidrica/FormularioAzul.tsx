@@ -82,13 +82,13 @@ export default function FormularioAzul({ initialValue, actividadPorDefecto = '',
       <fieldset className="hidrica-seccion">
         <legend>Actividad y captación</legend>
         <div className="hidrica-campos">
-          <CampoHidrico id="azul-actividad" etiqueta="Actividad" ayuda="Debe coincidir con la actividad del proceso elegida arriba (ej. Cultivo de cafe)." error={errores.actividad}>
+          <CampoHidrico id="azul-actividad" etiqueta="Actividad" pista="Proceso donde se usa el agua. Ej.: Cultivo de café." ayuda="Debe coincidir con la actividad del proceso elegida arriba (ej. Cultivo de cafe)." error={errores.actividad}>
             <input id="azul-actividad" value={valores.actividad} onChange={(e) => cambiar('actividad', e.target.value)} aria-invalid={Boolean(errores.actividad)} />
           </CampoHidrico>
-          <CampoHidrico id="azul-origen" etiqueta="Origen del agua" ayuda="Fuente de donde se capta el agua." error={errores.origenAgua}>
+          <CampoHidrico id="azul-origen" etiqueta="Origen del agua" pista="Fuente de donde se capta. Ej.: Río, quebrada o pozo." ayuda="Fuente de donde se capta el agua." error={errores.origenAgua}>
             <input id="azul-origen" value={valores.origenAgua} onChange={(e) => cambiar('origenAgua', e.target.value)} aria-invalid={Boolean(errores.origenAgua)} />
           </CampoHidrico>
-          <CampoHidrico id="azul-captado" etiqueta="Volumen captado" error={errores.volumenCaptado ?? errores.unidadVolumen}>
+          <CampoHidrico id="azul-captado" etiqueta="Volumen captado" pista="Agua retirada de la fuente. Ej.: 650 m³." error={errores.volumenCaptado ?? errores.unidadVolumen}>
             <div className="hidrica-input-unidad">
               <input id="azul-captado" type="number" min="0" step="any" inputMode="decimal" value={valores.volumenCaptado} onChange={(e) => cambiar('volumenCaptado', e.target.value)} aria-invalid={Boolean(errores.volumenCaptado)} />
               <select aria-label="Unidad de volumen" value={valores.unidadVolumen} onChange={(e) => cambiar('unidadVolumen', e.target.value)} aria-invalid={Boolean(errores.unidadVolumen)}>
@@ -96,7 +96,7 @@ export default function FormularioAzul({ initialValue, actividadPorDefecto = '',
               </select>
             </div>
           </CampoHidrico>
-          <CampoHidrico id="azul-cuenca" etiqueta="Cuenca de origen" error={errores.cuencaOrigen}>
+          <CampoHidrico id="azul-cuenca" etiqueta="Cuenca de origen" pista="Zona hidrográfica de la fuente. Ej.: Cuenca del Río Cauca." error={errores.cuencaOrigen}>
             <input id="azul-cuenca" value={valores.cuencaOrigen} onChange={(e) => cambiar('cuencaOrigen', e.target.value)} aria-invalid={Boolean(errores.cuencaOrigen)} />
           </CampoHidrico>
         </div>
@@ -106,19 +106,19 @@ export default function FormularioAzul({ initialValue, actividadPorDefecto = '',
         <legend>Destino y balance medido</legend>
         <p className="hidrica-ayuda-general">La unidad elegida para el volumen captado aplica también a evaporación, incorporación y retorno. Registra cada magnitud por separado; el formulario no calcula ni infiere el consumo.</p>
         <div className="hidrica-campos">
-          <CampoHidrico id="azul-evaporacion" etiqueta="Evaporación" error={errores.evaporacion}>
+          <CampoHidrico id="azul-evaporacion" etiqueta="Evaporación" pista="Agua que se perdió en el aire. Ej.: 180 m³." error={errores.evaporacion}>
             <input id="azul-evaporacion" type="number" min="0" step="any" inputMode="decimal" value={valores.evaporacion} onChange={(e) => cambiar('evaporacion', e.target.value)} aria-invalid={Boolean(errores.evaporacion)} />
           </CampoHidrico>
-          <CampoHidrico id="azul-incorporada" etiqueta="Cantidad incorporada al producto" error={errores.cantidadIncorporada}>
+          <CampoHidrico id="azul-incorporada" etiqueta="Cantidad incorporada al producto" pista="Agua que quedó dentro del producto. Ej.: 20 m³." error={errores.cantidadIncorporada}>
             <input id="azul-incorporada" type="number" min="0" step="any" inputMode="decimal" value={valores.cantidadIncorporada} onChange={(e) => cambiar('cantidadIncorporada', e.target.value)} aria-invalid={Boolean(errores.cantidadIncorporada)} />
           </CampoHidrico>
-          <CampoHidrico id="azul-retornado" etiqueta="Volumen retornado" error={errores.volumenRetornado}>
+          <CampoHidrico id="azul-retornado" etiqueta="Volumen retornado" pista="Agua devuelta a la fuente. Ej.: 450 m³." error={errores.volumenRetornado}>
             <input id="azul-retornado" type="number" min="0" step="any" inputMode="decimal" value={valores.volumenRetornado} onChange={(e) => cambiar('volumenRetornado', e.target.value)} aria-invalid={Boolean(errores.volumenRetornado)} />
           </CampoHidrico>
-          <CampoHidrico id="azul-descarga" etiqueta="Lugar de descarga" error={errores.lugarDescarga}>
+          <CampoHidrico id="azul-descarga" etiqueta="Lugar de descarga" pista="Sitio donde retorna el agua. Ej.: Drenaje natural." error={errores.lugarDescarga}>
             <input id="azul-descarga" value={valores.lugarDescarga} onChange={(e) => cambiar('lugarDescarga', e.target.value)} aria-invalid={Boolean(errores.lugarDescarga)} />
           </CampoHidrico>
-          <CampoHidrico id="azul-fecha" etiqueta="Fecha" error={errores.fecha}>
+          <CampoHidrico id="azul-fecha" etiqueta="Fecha" pista="Día del registro. Ej.: 2026-12-01." error={errores.fecha}>
             <input id="azul-fecha" type="date" value={valores.fecha} onChange={(e) => cambiar('fecha', e.target.value)} aria-invalid={Boolean(errores.fecha)} />
           </CampoHidrico>
         </div>

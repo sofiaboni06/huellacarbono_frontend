@@ -8,6 +8,7 @@ import plantula from '../../../assets/images/plantula-dashboard.jpg'
 import headerHojas from '../../../assets/images/header-hojas.jpg'
 import RegistroDatoHidrico from './hidrica/RegistroDatoHidrico'
 import ResultadosCalculoHidrico from './hidrica/ResultadosCalculoHidrico'
+import ExportarHuellaHidrica from './hidrica/ExportarHuellaHidrica'
 import {
   buscarProductosCatalogo,
   calcularHidrico,
@@ -688,14 +689,28 @@ export default function AsistenteCalculo(_props: AsistenteCalculoProps) {
           )}
 
           {paso === 3 ? (
-            <Button
-              variante="primario"
-              onClick={() => void empezarDeNuevo()}
-              disabled={guardando}
-            >
-              <RotateCcw size={15} strokeWidth={2.3} aria-hidden="true" />
-              Empezar de nuevo
-            </Button>
+            <>
+              {resultado ? (
+                <ExportarHuellaHidrica
+                  resultado={resultado}
+                  registros={registros}
+                  organizacionNombre={organizacion?.nombre}
+                  sedeNombre={sede?.nombre}
+                  periodoNombre={periodo?.nombre}
+                  actividadNombre={actividades.find((item) => item.id === actividadId)?.nombre}
+                  metodologiaNombre={version?.metodologiaNombre ?? resultado.metodologiaNombre}
+                  numeroVersion={version?.numeroVersion ?? resultado.numeroVersion}
+                />
+              ) : null}
+              <Button
+                variante="primario"
+                onClick={() => void empezarDeNuevo()}
+                disabled={guardando}
+              >
+                <RotateCcw size={15} strokeWidth={2.3} aria-hidden="true" />
+                Empezar de nuevo
+              </Button>
+            </>
           ) : paso === 2 ? (
             <Button
               variante="primario"

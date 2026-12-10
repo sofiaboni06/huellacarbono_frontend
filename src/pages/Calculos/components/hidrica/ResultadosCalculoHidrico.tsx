@@ -1,19 +1,34 @@
+import { useState } from 'react'
 import {
-  Check,
+  BarChart3,
+  Calculator,
+  CircleAlert,
   CloudRain,
   Droplets,
+  LayoutDashboard,
   Leaf,
   Package,
   Waves,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { LucideIcon } from 'lucide-react'
 import type { RegistroDatoHidrico } from '../../../../types/hidricos'
 import type { CalculoHidrico, ResultadoHidricoLinea } from '../../../../types/hidricosCalculo'
 import { formatearVolumen } from '../../../../services/hidricosService'
+import {
+  codigoComponente,
+  emparejarRegistrosHidricos,
+  nombreComponente,
+  numeroSeguro,
+  tituloLineaHidrica,
+} from '../../informeHidrico'
 import waterdrop from '../../../../assets/images/waterdrop.png'
 import earthGlobe from '../../../../assets/images/earth-globe.jpg'
-import ldHoja from '../../../../assets/images/ld-hoja.png'
+import ResultadosHidricos from './ResultadosHidricos'
+import DesgloseHidrico from './DesgloseHidrico'
+import TrazabilidadHidrica from './TrazabilidadHidrica'
+import EstadoResultadoHidrico from './EstadoResultadoHidrico'
 import './hidrica.css'
+import './resultadosHidricos.css'
 
 interface Props {
   resultado: CalculoHidrico
@@ -26,36 +41,24 @@ interface Props {
   numeroVersion?: string
 }
 
-type CodigoComponente = 'VERDE' | 'AZUL' | 'GRIS' | 'TOTAL' | 'OTRO'
+type Pestana = 'resumen' | 'desglose' | 'trazabilidad' | 'estado'
 
-function codigoDe(linea: ResultadoHidricoLinea): CodigoComponente {
-  const codigo = (linea.componenteCodigo ?? '').toUpperCase()
-  if (codigo === 'VERDE' || codigo === 'AZUL' || codigo === 'GRIS' || codigo === 'TOTAL') {
-    return codigo
-  }
-  return 'OTRO'
+const PESTANAS: { id: Pestana; etiqueta: string; icono: LucideIcon }[] = [
+  { id: 'resumen', etiqueta: 'Resumen', icono: LayoutDashboard },
+  { id: 'desglose', etiqueta: 'Desglose', icono: BarChart3 },
+  { id: 'trazabilidad', etiqueta: 'Trazabilidad', icono: Calculator },
+  { id: 'estado', etiqueta: 'Estado', icono: CircleAlert },
+]
+
+const ICONOS_LINEA: Record<string, LucideIcon> = {
+  VERDE: Leaf,
+  AZUL: CloudRain,
+  GRIS: Waves,
+  TOTAL: Package,
+  OTRO: Droplets,
 }
 
-function etiquetaModalidad(modalidad: string) {
-  if (modalidad === 'DIRECTO') return 'Directo'
-  if (modalidad === 'INDIRECTO') return 'Indirecto'
-  return modalidad
-}
-
-function tituloLinea(linea: ResultadoHidricoLinea, registro?: RegistroDatoHidrico) {
-  if (registro?.tipo === 'verde') return `Agua verde · Cultivo ${registro.cultivo}`
-  if (registro?.tipo === 'azul') return `Agua azul · ${registro.actividad}`
-  if (registro?.tipo === 'gris') return `Agua gris · ${registro.contaminante}`
-  if (registro?.tipo === 'producto') return `Producto · ${registro.producto}`
-  if (linea.productoNombre) return `Producto · ${linea.productoNombre}`
-  const codigo = codigoDe(linea)
-  if (codigo === 'VERDE') return `Agua verde${linea.actividadNombre ? ` · ${linea.actividadNombre}` : ''}`
-  if (codigo === 'AZUL') return `Agua azul${linea.actividadNombre ? ` · ${linea.actividadNombre}` : ''}`
-  if (codigo === 'GRIS') return `Agua gris${linea.actividadNombre ? ` · ${linea.actividadNombre}` : ''}`
-  return linea.componenteNombre ?? 'Resultado hídrico'
-}
-
-function explicacionComponente(codigo: CodigoComponente, modalidad: string) {
+function explicacionComponente(codigo: ReturnType<typeof codigoComponente>, modalidad: string) {
   if (modalidad === 'INDIRECTO' || codigo === 'TOTAL') {
     return 'Huella hídrica embebida en un producto comprado (indirecta), según factor del catálogo.'
   }
@@ -112,51 +115,14 @@ function detallesRegistro(registro: RegistroDatoHidrico): { etiqueta: string; va
   ]
 }
 
-function emparejarRegistros(
-  lineas: ResultadoHidricoLinea[],
-  registros: RegistroDatoHidrico[],
-): Map<string, RegistroDatoHidrico> {
-  const cola = {
-    verde: registros.filter((r) => r.tipo === 'verde'),
-    azul: registros.filter((r) => r.tipo === 'azul'),
-    gris: registros.filter((r) => r.tipo === 'gris'),
-    producto: registros.filter((r) => r.tipo === 'producto'),
-  }
-  const mapa = new Map<string, RegistroDatoHidrico>()
-  for (const linea of lineas) {
-    const codigo = codigoDe(linea)
-    let tipo: keyof typeof cola | null = null
-    if (linea.modalidad === 'INDIRECTO' || codigo === 'TOTAL') tipo = 'producto'
-    else if (codigo === 'VERDE') tipo = 'verde'
-    else if (codigo === 'AZUL') tipo = 'azul'
-    else if (codigo === 'GRIS') tipo = 'gris'
-    if (!tipo) continue
-    const siguiente = cola[tipo].shift()
-    if (siguiente) mapa.set(linea.id, siguiente)
-  }
-  return mapa
+function etiquetaModalidad(modalidad: string) {
+  if (modalidad === 'DIRECTO') return 'Directo'
+  if (modalidad === 'INDIRECTO') return 'Indirecto'
+  return modalidad
 }
 
-function numeroSeguro(valor: string | null | undefined) {
-  const n = Number(valor)
-  return Number.isFinite(n) ? n : 0
-}
-
-function fechaLegible(iso: string | null | undefined) {
-  if (!iso) return null
-  const fecha = new Date(iso)
-  if (Number.isNaN(fecha.getTime())) return null
-  return fecha.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' })
-}
-
-function mensajeMotivacional(total: number) {
-  if (total <= 0) {
-    return 'Aún no hay volumen calculado. Revisa los registros capturados.'
-  }
-  if (total < 1000) {
-    return 'Tu huella es moderada. Con pequeños ajustes de riego y vertidos puedes bajarla más.'
-  }
-  return '¡Tu huella es considerable! Con pequeñas acciones puedes reducirla significativamente.'
+function tituloLinea(linea: ResultadoHidricoLinea, registro?: RegistroDatoHidrico) {
+  return tituloLineaHidrica(linea, registro)
 }
 
 export default function ResultadosCalculoHidrico({
@@ -169,8 +135,9 @@ export default function ResultadosCalculoHidrico({
   metodologiaNombre,
   numeroVersion,
 }: Props) {
+  const [pestana, setPestana] = useState<Pestana>('resumen')
   const unidad = resultado.unidadResultadoSimbolo ?? 'm³'
-  const emparejados = emparejarRegistros(resultado.resultados, registros)
+  const emparejados = emparejarRegistrosHidricos(resultado.resultados, registros)
   const total = numeroSeguro(resultado.totalHuella)
   const verde = numeroSeguro(resultado.totalVerde)
   const azul = numeroSeguro(resultado.totalAzul)
@@ -178,72 +145,6 @@ export default function ResultadosCalculoHidrico({
   const fisico = numeroSeguro(resultado.totalConsumoFisico)
   const indirecto = numeroSeguro(resultado.totalIndirecto)
   const maxBarra = Math.max(total, fisico, verde, azul, gris, indirecto, 1)
-  const fecha = fechaLegible(resultado.fechaCalculo)
-
-  const contexto = [
-    { etiqueta: 'Organización', valor: organizacionNombre || resultado.organizacionNombre || '—' },
-    { etiqueta: 'Sede', valor: sedeNombre || resultado.sedeNombre || 'Organización completa' },
-    { etiqueta: 'Periodo', valor: periodoNombre || resultado.periodoNombre || '—' },
-    { etiqueta: 'Actividad del proceso', valor: actividadNombre || '—' },
-    {
-      etiqueta: 'Metodología',
-      valor: `${metodologiaNombre || resultado.metodologiaNombre || '—'}${
-        numeroVersion || resultado.numeroVersion
-          ? ` · v${numeroVersion || resultado.numeroVersion}`
-          : ''
-      }`,
-    },
-    { etiqueta: 'Motor', valor: resultado.versionMotor || '—' },
-  ]
-
-  const kpis: {
-    id: string
-    etiqueta: string
-    valor: string | null
-    extra?: string | null
-    clase: string
-    icono: ReactNode
-  }[] = [
-    {
-      id: 'fisico',
-      etiqueta: 'Consumo físico',
-      valor: resultado.totalConsumoFisico,
-      clase: 'hidrica-kpi--neutro',
-      icono: <Droplets size={18} strokeWidth={2.2} />,
-    },
-    {
-      id: 'verde',
-      etiqueta: 'Huella verde',
-      valor: resultado.totalVerde,
-      extra:
-        resultado.porcentajeVerde != null ? `${resultado.porcentajeVerde}% del consumo físico` : null,
-      clase: 'hidrica-kpi--verde',
-      icono: <Leaf size={18} strokeWidth={2.2} />,
-    },
-    {
-      id: 'azul',
-      etiqueta: 'Huella azul',
-      valor: resultado.totalAzul,
-      extra:
-        resultado.porcentajeAzul != null ? `${resultado.porcentajeAzul}% del consumo físico` : null,
-      clase: 'hidrica-kpi--azul',
-      icono: <CloudRain size={18} strokeWidth={2.2} />,
-    },
-    {
-      id: 'gris',
-      etiqueta: 'Huella gris',
-      valor: resultado.totalGris,
-      clase: 'hidrica-kpi--gris',
-      icono: <Waves size={18} strokeWidth={2.2} />,
-    },
-    {
-      id: 'indirecto',
-      etiqueta: 'Indirecto',
-      valor: resultado.totalIndirecto,
-      clase: 'hidrica-kpi--producto',
-      icono: <Package size={18} strokeWidth={2.2} />,
-    },
-  ]
 
   const resumenBarras = [
     { id: 'total', etiqueta: 'Huella hídrica', valor: total, clase: 'total' },
@@ -256,146 +157,157 @@ export default function ResultadosCalculoHidrico({
   return (
     <section className="hidrica-board" aria-label="Resultados del cálculo hídrico">
       <div className="hidrica-board__principal">
-        <header className="hidrica-board__cabecera">
-          <div>
-            <h2>Resultado de tu cálculo</h2>
-            <p>Tu huella hídrica en detalle</p>
-          </div>
-          {fecha ? (
-            <p className="hidrica-board__fecha">Cálculo realizado: {fecha}</p>
-          ) : null}
-        </header>
+        <ResultadosHidricos
+          resultado={resultado}
+          registros={registros}
+          organizacionNombre={organizacionNombre}
+          sedeNombre={sedeNombre}
+          periodoNombre={periodoNombre}
+          actividadNombre={actividadNombre}
+          metodologiaNombre={metodologiaNombre}
+          numeroVersion={numeroVersion}
+        />
 
-        <div className="hidrica-board__hero">
-          <article className="hidrica-board__total">
-            <span className="hidrica-board__total-icono" aria-hidden="true">
-              <Leaf size={22} strokeWidth={2.3} />
-            </span>
-            <div>
-              <p className="hidrica-board__total-etiqueta">Huella hídrica</p>
-              <p className="hidrica-board__total-valor">
-                {formatearVolumen(resultado.totalHuella, unidad)}
+        <nav className="hidrica-resultados-tabs" aria-label="Vistas del resultado">
+          {PESTANAS.map((item) => {
+            const Icono = item.icono
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`hidrica-resultados-tab${pestana === item.id ? ' activa' : ''}`}
+                aria-pressed={pestana === item.id}
+                onClick={() => setPestana(item.id)}
+              >
+                <Icono size={15} strokeWidth={2.2} aria-hidden="true" />
+                {item.etiqueta}
+              </button>
+            )
+          })}
+        </nav>
+
+        {pestana === 'resumen' ? (
+          <div className="hidrica-resultados__detalle" role="tabpanel" aria-label="Resumen">
+            <div className="hidrica-resultados__detalle-cabecera">
+              <h3>Detalle por registro calculado</h3>
+              <p>
+                Cada línea muestra de dónde sale el número: cultivo, captación, vertido o producto.
               </p>
-              <p className="hidrica-board__total-ayuda">
-                Consumo físico (verde + azul) + gris + indirecto · Water Footprint Network
-              </p>
             </div>
-          </article>
 
-          <article className="hidrica-board__motivacion">
-            <div>
-              <span className="hidrica-board__motivacion-icono" aria-hidden="true">
-                <Check size={18} strokeWidth={2.6} />
-              </span>
-              <p>{mensajeMotivacional(total)}</p>
-            </div>
-            <img src={ldHoja} alt="" />
-          </article>
-        </div>
-
-        <div className="hidrica-board__contexto" aria-label="Alcance del cálculo">
-          {contexto.map((item) => (
-            <div key={item.etiqueta}>
-              <span>{item.etiqueta}</span>
-              <strong>{item.valor}</strong>
-            </div>
-          ))}
-        </div>
-
-        <div className="hidrica-board__kpis" aria-label="Totales por componente">
-          {kpis.map((kpi) => (
-            <article key={kpi.id} className={`hidrica-kpi ${kpi.clase}`}>
-              <div className="hidrica-kpi__top">
-                <span className="hidrica-kpi__icono" aria-hidden="true">
-                  {kpi.icono}
-                </span>
-                <p className="hidrica-kpi__etiqueta">{kpi.etiqueta}</p>
+            {resultado.resultados.length === 0 ? (
+              <div className="hidrica-vacio" role="status">
+                El cálculo no devolvió líneas de detalle.
               </div>
-              <p className="hidrica-kpi__valor">{formatearVolumen(kpi.valor, unidad)}</p>
-              {kpi.extra ? <p className="hidrica-kpi__extra">{kpi.extra}</p> : null}
-            </article>
-          ))}
-        </div>
-
-        <div className="hidrica-resultados__detalle">
-          <div className="hidrica-resultados__detalle-cabecera">
-            <h3>Detalle por registro calculado</h3>
-            <p>
-              Cada línea muestra de dónde sale el número: cultivo, captación, vertido o producto.
-            </p>
-          </div>
-
-          {resultado.resultados.length === 0 ? (
-            <div className="hidrica-vacio" role="status">
-              El cálculo no devolvió líneas de detalle.
-            </div>
-          ) : (
-            <ul className="hidrica-resultados__lista">
-              {resultado.resultados.map((linea) => {
-                const registro = emparejados.get(linea.id)
-                const codigo = codigoDe(linea)
-                const detalles = registro ? detallesRegistro(registro) : []
-                return (
-                  <li
-                    key={linea.id}
-                    className={`hidrica-resultado-linea hidrica-resultado-linea--${codigo.toLowerCase()}`}
-                  >
-                    <header className="hidrica-resultado-linea__cabecera">
-                      <div>
-                        <div className="hidrica-resultado-linea__chips">
-                          <span
-                            className={`hidrica-tipo hidrica-tipo--${codigo === 'TOTAL' ? 'producto' : codigo.toLowerCase()}`}
-                          >
-                            {codigo === 'TOTAL'
-                              ? 'Producto'
-                              : codigo.charAt(0) + codigo.slice(1).toLowerCase()}
-                          </span>
-                          <span className="hidrica-resultado-linea__modalidad">
-                            {etiquetaModalidad(linea.modalidad)}
-                          </span>
-                        </div>
-                        <h4>{tituloLinea(linea, registro)}</h4>
-                        <p>{explicacionComponente(codigo, linea.modalidad)}</p>
-                      </div>
-                      <p className="hidrica-resultado-linea__valor">
-                        {formatearVolumen(linea.valor, linea.unidadSimbolo ?? unidad)}
-                      </p>
-                    </header>
-
-                    {detalles.length > 0 ? (
-                      <dl className="hidrica-resultado-linea__grid">
-                        {detalles.map((item) => (
-                          <div key={item.etiqueta}>
-                            <dt>{item.etiqueta}</dt>
-                            <dd>{item.valor}</dd>
+            ) : (
+              <ul className="hidrica-resultados__lista">
+                {resultado.resultados.map((linea) => {
+                  const registro = emparejados.get(linea.id)
+                  const codigo = codigoComponente(linea)
+                  const detalles = registro ? detallesRegistro(registro) : []
+                  const IconoLinea = ICONOS_LINEA[codigo] ?? Droplets
+                  return (
+                    <li
+                      key={linea.id}
+                      className={`hidrica-resultado-linea hidrica-resultado-linea--${codigo.toLowerCase()}`}
+                    >
+                      <header className="hidrica-resultado-linea__cabecera">
+                        <span className="hidrica-resultado-linea__icono" aria-hidden="true">
+                          <IconoLinea size={20} strokeWidth={2.1} />
+                        </span>
+                        <div className="hidrica-resultado-linea__texto">
+                          <div className="hidrica-resultado-linea__chips">
+                            <span
+                              className={`hidrica-tipo hidrica-tipo--${codigo === 'TOTAL' ? 'producto' : codigo.toLowerCase()}`}
+                            >
+                              {codigo === 'TOTAL' ? 'Producto' : nombreComponente(codigo)}
+                            </span>
+                            <span className="hidrica-resultado-linea__modalidad">
+                              {etiquetaModalidad(linea.modalidad)}
+                            </span>
                           </div>
-                        ))}
-                      </dl>
-                    ) : null}
+                          <h4>{tituloLinea(linea, registro)}</h4>
+                          <p>{explicacionComponente(codigo, linea.modalidad)}</p>
+                        </div>
+                        <div className="hidrica-resultado-linea__valor-bloque">
+                          <span>Resultado</span>
+                          <p className="hidrica-resultado-linea__valor">
+                            {formatearVolumen(linea.valor, linea.unidadSimbolo ?? unidad)}
+                          </p>
+                        </div>
+                      </header>
 
-                    <div className="hidrica-resultado-linea__meta">
-                      {linea.actividadNombre ? (
-                        <p>
-                          <strong>Actividad del proceso:</strong> {linea.actividadNombre}
-                        </p>
+                      {detalles.length > 0 ? (
+                        <dl className="hidrica-resultado-linea__grid">
+                          {detalles.map((item) => (
+                            <div key={item.etiqueta}>
+                              <dt>{item.etiqueta}</dt>
+                              <dd>{item.valor}</dd>
+                            </div>
+                          ))}
+                        </dl>
                       ) : null}
-                      {linea.formula ? (
-                        <p>
-                          <strong>Fórmula aplicada:</strong> {linea.formula}
-                        </p>
-                      ) : null}
-                      {linea.fuenteMetodologica ? (
-                        <p>
-                          <strong>Fuente:</strong> {linea.fuenteMetodologica}
-                        </p>
-                      ) : null}
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </div>
+
+                      <div className="hidrica-resultado-linea__meta">
+                        {linea.actividadNombre ? (
+                          <p>
+                            <strong>Actividad del proceso:</strong> {linea.actividadNombre}
+                          </p>
+                        ) : null}
+                        {linea.formula ? (
+                          <p>
+                            <strong>Fórmula aplicada:</strong> {linea.formula}
+                          </p>
+                        ) : null}
+                        {linea.fuenteMetodologica ? (
+                          <p>
+                            <strong>Fuente:</strong> {linea.fuenteMetodologica}
+                          </p>
+                        ) : null}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        ) : null}
+
+        {pestana === 'desglose' ? (
+          <div className="hidrica-resultados__detalle" role="tabpanel" aria-label="Desglose">
+            <div className="hidrica-resultados__detalle-cabecera">
+              <h3>Desglose del resultado</h3>
+              <p>
+                Resultados por componente, actividad, fuente de abastecimiento, producto y
+                modalidad directa o indirecta.
+              </p>
+            </div>
+            <DesgloseHidrico resultado={resultado} registros={registros} />
+          </div>
+        ) : null}
+
+        {pestana === 'trazabilidad' ? (
+          <div className="hidrica-resultados__detalle" role="tabpanel" aria-label="Trazabilidad">
+            <TrazabilidadHidrica
+              resultado={resultado}
+              registros={registros}
+              contexto={{
+                organizacionNombre,
+                sedeNombre,
+                periodoNombre,
+                actividadNombre,
+                metodologiaNombre,
+                numeroVersion,
+              }}
+            />
+          </div>
+        ) : null}
+
+        {pestana === 'estado' ? (
+          <div className="hidrica-resultados__detalle" role="tabpanel" aria-label="Estado">
+            <EstadoResultadoHidrico resultado={resultado} registros={registros} />
+          </div>
+        ) : null}
       </div>
 
       <aside className="hidrica-board__lado">
@@ -414,7 +326,7 @@ export default function ResultadosCalculoHidrico({
           <ul>
             {resumenBarras.map((item) => (
               <li key={item.id}>
-                <div className="hidrica-board__barra-meta">
+                <div className={`hidrica-board__barra-meta hidrica-board__barra-meta--${item.clase}`}>
                   <span>{item.etiqueta}</span>
                   <strong>{formatearVolumen(String(item.valor), unidad)}</strong>
                 </div>
