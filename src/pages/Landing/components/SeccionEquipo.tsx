@@ -36,7 +36,7 @@ const equipoActual: Miembro[] = [
   { nombre: 'Alex Jhoan Chaguendo', rol: 'Tech Lead & Scrum Master | Solution Architect', github: 'ALexjh117', avatar: '/avatars/alex.jpeg?v=2', etiquetas: ['Scrum Master', 'Lógica de negocio', 'Full Stack'] },
   { nombre: 'Sofia Bonilla Gallego', rol: 'Scrum Master & Team Coordinator · UI/UX', github: 'sofiaboni06', avatar: '/avatars/sofia-sg.jpeg', etiquetas: ['Full Stack', 'UI/UX', 'Team Coordinator'] },
   { nombre: 'Yusti Mebel Campo', rol: 'Full Stack Developer', github: 'mebelcampo', avatar: '/avatars/mebel-sg.jpeg', etiquetas: ['Full Stack', 'Web', 'Api', 'UI/UX'] },
-  { nombre: 'Andres Mauricio Bustamante', rol: 'Full Stack Developer', github: 'MauricioG-Dev', avatar: '/avatars/mauricio.jpeg', etiquetas: ['Full Stack', 'Web', 'Quality Assurance'] },
+  { nombre: 'Andres Mauricio Bustamante', rol: 'Full Stack Developer', github: 'MauricioG-Dev', avatar: '/avatars/mauricio.jpg', etiquetas: ['Full Stack', 'Web', 'Quality Assurance'] },
 ]
 
 function TarjetaMiembro({ m, indice, onVerFoto }: TarjetaProps) {
