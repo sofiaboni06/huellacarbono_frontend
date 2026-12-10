@@ -41,11 +41,12 @@ export default function CampoHidrico({
             <button
               type="button"
               className="hidrica-campo__pista-boton"
-              aria-label={`${etiqueta}: ${pista}`}
+              aria-label="Ver ayuda"
+              aria-describedby={`${id}-pista`}
             >
               <Info size={13} strokeWidth={2.4} aria-hidden="true" />
             </button>
-            <span className="hidrica-campo__pista-globo" role="tooltip">
+            <span id={`${id}-pista`} className="hidrica-campo__pista-globo" role="tooltip">
               <strong>{etiqueta}</strong>
               {pista}
             </span>

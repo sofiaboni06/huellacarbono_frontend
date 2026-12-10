@@ -26,6 +26,10 @@ vi.mock('../src/services/hidricosService', async () => {
   }
 })
 
+vi.mock('../src/context/PerfilContext', () => ({
+  usePerfil: () => ({ puede: () => false }),
+}))
+
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()

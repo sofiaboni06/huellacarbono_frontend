@@ -24,7 +24,7 @@ function completarVerde() {
   cambiar('verde-et0', '120')
   cambiar('verde-kc', '0.8')
   cambiar('verde-precipitacion', '70')
-  cambiar('verde-evapotranspiracion', '50')
+  cambiar('verde-et-verde', '50')
   cambiar('verde-ciclo', '2026-I')
 }
 
@@ -44,7 +44,7 @@ function completarGris() {
   cambiar('gris-actividad', 'Tratamiento')
   cambiar('gris-receptor', 'Cuerpo receptor')
   cambiar('gris-volumen', '5')
-  cambiar('gris-contaminante', 'Contaminante reportado')
+  cambiar('gris-contaminante', 'Demanda química de oxígeno')
   cambiar('gris-concentracion', '2')
   cambiar('gris-concentracion-natural', '0.2')
   cambiar('gris-criterio', '1')
@@ -69,7 +69,7 @@ describe('Formularios hídricos independientes', () => {
     render(<FormularioVerde onSubmit={onSubmit} />)
     completarVerde()
     cambiar('verde-rendimiento', '900')
-    fireEvent.change(screen.getByLabelText('Unidad del rendimiento'), { target: { value: 'kg/ha' } })
+    fireEvent.change(screen.getByLabelText('Unidad de rendimiento'), { target: { value: 'kg/ha' } })
     fireEvent.click(screen.getByRole('button', { name: 'Agregar registro verde' }))
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({
       tipo: 'verde', cultivo: 'Café', areaCultivada: 2.5, unidadArea: 'ha', et0: 120,
@@ -84,7 +84,7 @@ describe('Formularios hídricos independientes', () => {
     completarVerde()
     cambiar('verde-area', '-1')
     fireEvent.click(screen.getByRole('button', { name: 'Agregar registro verde' }))
-    expect(screen.getByText('El valor no puede ser negativo.')).toBeTruthy()
+    expect(screen.getByText('Ingresa un valor válido.')).toBeTruthy()
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
@@ -129,7 +129,7 @@ describe('Formularios hídricos independientes', () => {
     fireEvent.change(screen.getByLabelText(/Soporte de laboratorio/), { target: { files: [archivo] } })
     fireEvent.click(screen.getByRole('button', { name: 'Agregar registro gris' }))
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({
-      tipo: 'gris', volumenVertimiento: 5, contaminante: 'Contaminante reportado',
+      tipo: 'gris', volumenVertimiento: 5, contaminante: 'Demanda química de oxígeno',
       concentracion: 2, unidadConcentracion: 'mg/L', soporteLaboratorio: archivo,
     }))
   })
