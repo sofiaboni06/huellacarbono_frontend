@@ -535,6 +535,211 @@ export async function actualizarParametro(id: string, datos: ParametroFormulario
   return aParametro(respuesta.data)
 }
 
+export const CATEGORIAS_PRODUCTO_HIDRICO = [
+  { valor: 'ALIMENTO', etiqueta: 'Alimento' },
+  { valor: 'AGRICOLA', etiqueta: 'Agrícola' },
+  { valor: 'MATERIA_PRIMA', etiqueta: 'Materia prima' },
+  { valor: 'PROCESADO', etiqueta: 'Procesado' },
+  { valor: 'EMPAQUE', etiqueta: 'Empaque' },
+  { valor: 'INSUMO', etiqueta: 'Insumo' },
+  { valor: 'OTRO', etiqueta: 'Otro' },
+] as const
+
+export type CategoriaProductoHidrico = (typeof CATEGORIAS_PRODUCTO_HIDRICO)[number]['valor']
+
+export type EstadoAprobacionFactor = 'BORRADOR' | 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
+
+export interface ProductoHidricoCatalogo {
+  id: string
+  codigo: string
+  nombre: string
+  categoria: CategoriaProductoHidrico
+  descripcion: string
+  estado: EstadoCatalogo
+}
+
+export interface ProductoHidricoFormulario {
+  codigo: string
+  nombre: string
+  categoria: CategoriaProductoHidrico
+  descripcion: string
+  estado: EstadoCatalogo
+}
+
+interface ProductoHidricoApi {
+  id: number
+  codigo: string
+  nombre: string
+  categoria: CategoriaProductoHidrico
+  descripcion: string | null
+  active: boolean
+}
+
+export interface FactorProductoCatalogo {
+  id: string
+  productoHidricoId: string
+  unidadFuncionalId: string
+  unidadFuncionalSimbolo: string
+  unidadFactorId: string
+  unidadFactorSimbolo: string
+  factorVerde: string
+  factorAzul: string
+  factorGris: string
+  factorTotal: string
+  paisProduccion: string
+  region: string
+  sistemaProductivo: string
+  anioReferencia: string
+  fuenteBibliografica: string
+  metodologia: string
+  fechaInicioVigencia: string
+  fechaFinVigencia: string
+  estadoAprobacion: EstadoAprobacionFactor
+  esReferenciaGlobal: boolean
+  estado: EstadoCatalogo
+}
+
+export type FactorProductoFormulario = Omit<
+  FactorProductoCatalogo,
+  'id' | 'productoHidricoId' | 'unidadFuncionalSimbolo' | 'unidadFactorSimbolo'
+>
+
+interface FactorProductoApi {
+  id: number
+  productoHidricoId: number
+  unidadFuncionalId: number
+  unidadFuncionalSimbolo: string | null
+  unidadFactorId: number
+  unidadFactorSimbolo: string | null
+  factorVerde: string | null
+  factorAzul: string | null
+  factorGris: string | null
+  factorTotal: string | null
+  paisProduccion: string | null
+  region: string | null
+  sistemaProductivo: string | null
+  anioReferencia: number | null
+  fuenteBibliografica: string
+  metodologia: string | null
+  fechaInicioVigencia: string
+  fechaFinVigencia: string | null
+  estadoAprobacion: EstadoAprobacionFactor
+  esReferenciaGlobal: boolean
+  active: boolean
+}
+
+function aProductoHidrico(item: ProductoHidricoApi): ProductoHidricoCatalogo {
+  return {
+    id: String(item.id),
+    codigo: item.codigo,
+    nombre: item.nombre,
+    categoria: item.categoria,
+    descripcion: item.descripcion?.trim() ?? '',
+    estado: estadoDe(item.active),
+  }
+}
+
+export async function listarProductosHidricos(): Promise<ProductoHidricoCatalogo[]> {
+  const respuesta = await api<{ data: ProductoHidricoApi[] }>('/productos-hidricos?includeInactive=true')
+  return respuesta.data.map(aProductoHidrico)
+}
+
+export async function guardarProductoHidrico(
+  datos: ProductoHidricoFormulario,
+  id?: string,
+): Promise<ProductoHidricoCatalogo> {
+  const cuerpo: Record<string, unknown> = {
+    codigo: datos.codigo.trim(),
+    nombre: datos.nombre.trim(),
+    categoria: datos.categoria,
+    descripcion: datos.descripcion.trim() || null,
+  }
+  if (id) cuerpo.estado = datos.estado === 'activo'
+  const respuesta = await api<{ data: ProductoHidricoApi }>(
+    id ? `/productos-hidricos/${id}` : '/productos-hidricos',
+    { method: id ? 'PATCH' : 'POST', body: JSON.stringify(cuerpo) },
+  )
+  return aProductoHidrico(respuesta.data)
+}
+
+function aFactorProducto(item: FactorProductoApi): FactorProductoCatalogo {
+  return {
+    id: String(item.id),
+    productoHidricoId: String(item.productoHidricoId),
+    unidadFuncionalId: String(item.unidadFuncionalId),
+    unidadFuncionalSimbolo: item.unidadFuncionalSimbolo ?? '',
+    unidadFactorId: String(item.unidadFactorId),
+    unidadFactorSimbolo: item.unidadFactorSimbolo ?? '',
+    factorVerde: item.factorVerde ?? '',
+    factorAzul: item.factorAzul ?? '',
+    factorGris: item.factorGris ?? '',
+    factorTotal: item.factorTotal ?? '',
+    paisProduccion: item.paisProduccion ?? '',
+    region: item.region ?? '',
+    sistemaProductivo: item.sistemaProductivo ?? '',
+    anioReferencia: item.anioReferencia == null ? '' : String(item.anioReferencia),
+    fuenteBibliografica: item.fuenteBibliografica,
+    metodologia: item.metodologia ?? '',
+    fechaInicioVigencia: item.fechaInicioVigencia,
+    fechaFinVigencia: item.fechaFinVigencia ?? '',
+    estadoAprobacion: item.estadoAprobacion,
+    esReferenciaGlobal: item.esReferenciaGlobal,
+    estado: estadoDe(item.active),
+  }
+}
+
+/** Vacío significa "no disponible" (null), nunca cero. */
+function factorCuerpo(valor: string) {
+  const limpio = valor.trim().replace(',', '.')
+  return limpio || null
+}
+
+export async function listarFactoresProducto(productoId: string): Promise<FactorProductoCatalogo[]> {
+  const respuesta = await api<{ data: FactorProductoApi[] }>(
+    `/factores-hidricos-productos?includeInactive=true&productoHidricoId=${productoId}`,
+  )
+  return respuesta.data.map(aFactorProducto)
+}
+
+export async function listarUnidadesFactorProducto(): Promise<OpcionReferencia[]> {
+  const respuesta = await api<{
+    data: { unidades: { id: number; codigo: string; nombre: string; simbolo: string; magnitud: string }[] }
+  }>('/factores-hidricos-productos/opciones')
+  return respuesta.data.unidades.map(aOpcion)
+}
+
+export async function guardarFactorProducto(
+  productoId: string,
+  datos: FactorProductoFormulario,
+  id?: string,
+): Promise<FactorProductoCatalogo> {
+  const cuerpo: Record<string, unknown> = {
+    unidadFuncionalId: Number(datos.unidadFuncionalId),
+    unidadFactorId: Number(datos.unidadFactorId),
+    factorVerde: factorCuerpo(datos.factorVerde),
+    factorAzul: factorCuerpo(datos.factorAzul),
+    factorGris: factorCuerpo(datos.factorGris),
+    factorTotal: factorCuerpo(datos.factorTotal),
+    paisProduccion: datos.paisProduccion.trim() || null,
+    region: datos.region.trim() || null,
+    sistemaProductivo: datos.sistemaProductivo.trim() || null,
+    anioReferencia: datos.anioReferencia.trim() ? Number(datos.anioReferencia) : null,
+    fuenteBibliografica: datos.fuenteBibliografica.trim(),
+    metodologia: datos.metodologia.trim() || null,
+    fechaInicioVigencia: datos.fechaInicioVigencia,
+    fechaFinVigencia: datos.fechaFinVigencia || null,
+    estadoAprobacion: datos.estadoAprobacion,
+    esReferenciaGlobal: datos.esReferenciaGlobal,
+  }
+  if (id) cuerpo.estado = datos.estado === 'activo'
+  else cuerpo.productoHidricoId = Number(productoId)
+  const respuesta = await api<{ data: FactorProductoApi }>(
+    id ? `/factores-hidricos-productos/${id}` : '/factores-hidricos-productos',
+    { method: id ? 'PATCH' : 'POST', body: JSON.stringify(cuerpo) },
+  )
+  return aFactorProducto(respuesta.data)
+}
+
 export interface ActividadEmisionCatalogo {
   id: string
   codigo: string

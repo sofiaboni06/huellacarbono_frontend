@@ -5,6 +5,7 @@ export const PERMISOS_CATALOGO = [
   'metodologia.ver',
   'factor_emision.ver',
   'parametro_hidrico.ver',
+  'producto_hidrico.ver',
   'asistente_lexico.ver',
 ] as const
 

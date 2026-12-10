@@ -8,6 +8,7 @@ import PanelFactores from './PanelFactores'
 import PanelLexico from './lexico/PanelLexico'
 import PanelMetodologias from './PanelMetodologias'
 import PanelParametros from './PanelParametros'
+import PanelProductosHidricos from './PanelProductosHidricos'
 import PanelSimple from './PanelSimple'
 import './Catalogos.css'
 
@@ -46,6 +47,11 @@ const SECCIONES = [
     id: 'parametros',
     etiqueta: 'Parámetros hídricos',
     permiso: 'parametro_hidrico.ver',
+  },
+  {
+    id: 'productos-hidricos',
+    etiqueta: 'Productos hídricos',
+    permiso: 'producto_hidrico.ver',
   },
   {
     id: 'lexico',
@@ -112,6 +118,7 @@ export default function Catalogos() {
       {activa === 'metodologias' ? <PanelMetodologias /> : null}
       {activa === 'factores' ? <PanelFactores /> : null}
       {activa === 'parametros' ? <PanelParametros /> : null}
+      {activa === 'productos-hidricos' ? <PanelProductosHidricos /> : null}
       {activa === 'lexico' ? <PanelLexico /> : null}
     </PlantillaVista>
   )

@@ -53,6 +53,7 @@ const SECCIONES: SeccionBuscable[] = [
   { titulo: 'Tipos de agua', to: '/gestion/catalogos?seccion=tipos-agua', claves: 'tipos agua catalogo huella', codigo: 'tipo_agua.ver' },
   { titulo: 'Componentes hídricos', to: '/gestion/catalogos?seccion=componentes', claves: 'componentes hidricos catalogo agua', codigo: 'componente_hidrico.ver' },
   { titulo: 'Parámetros hídricos', to: '/gestion/catalogos?seccion=parametros', claves: 'parametros hidricos catalogo agua', codigo: 'parametro_hidrico.ver' },
+  { titulo: 'Productos hídricos', to: '/gestion/catalogos?seccion=productos-hidricos', claves: 'productos hidricos factores agua arroz cafe catalogo', codigo: 'producto_hidrico.ver' },
 ]
 
 /** Quita acentos y pasa a minúsculas para comparar búsquedas. */

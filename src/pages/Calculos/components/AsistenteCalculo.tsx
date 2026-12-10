@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, Loader2, RotateCcw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Loader2, Plus, RotateCcw } from 'lucide-react'
 import Button from '../../../components/common/Button'
 import { useAviso } from '../../../components/layout/PlantillaVista'
+import { usePerfil } from '../../../context/PerfilContext'
 import waterdrop from '../../../assets/images/waterdrop.png'
 import follaje from '../../../assets/images/follaje-dashboard.jpg'
 import plantula from '../../../assets/images/plantula-dashboard.jpg'
 import headerHojas from '../../../assets/images/header-hojas.jpg'
+import NuevaActividadHidrica from './hidrica/NuevaActividadHidrica'
 import RegistroDatoHidrico from './hidrica/RegistroDatoHidrico'
 import ResultadosCalculoHidrico from './hidrica/ResultadosCalculoHidrico'
 import ExportarHuellaHidrica from './hidrica/ExportarHuellaHidrica'
@@ -73,6 +75,8 @@ export default function AsistenteCalculo(_props: AsistenteCalculoProps) {
   const [sedeId, setSedeId] = useState('')
   const [versionId, setVersionId] = useState('')
   const [actividadId, setActividadId] = useState('')
+  const [modalActividad, setModalActividad] = useState(false)
+  const { puede } = usePerfil()
 
   const [registros, setRegistros] = useState<RegistroHidrico[]>([])
   const [idsServidor, setIdsServidor] = useState<Record<string, string>>({})
@@ -616,9 +620,18 @@ export default function AsistenteCalculo(_props: AsistenteCalculoProps) {
                     </option>
                   ))}
                 </select>
+                {puede('actividad.crear') ? (
+                  <Button variante="contorno" onClick={() => setModalActividad(true)}>
+                    <Plus size={16} />
+                    Nueva actividad
+                  </Button>
+                ) : null}
                 <p className="cal-seccion-texto">
                   Es la actividad de tu organización (sede → proceso → actividad). Ahí se cuelga el
                   dato en el sistema. No es el nombre del cultivo.
+                  {puede('actividad.crear')
+                    ? ' Si no está en la lista, créala con «Nueva actividad».'
+                    : ' Si no está en la lista, pide a un administrador que la cree en Gestión › Organizaciones › sede.'}
                 </p>
               </div>
               <div className="vst-campo">
@@ -628,6 +641,18 @@ export default function AsistenteCalculo(_props: AsistenteCalculoProps) {
                 </p>
               </div>
             </div>
+
+            <NuevaActividadHidrica
+              abierto={modalActividad}
+              sedeId={sedeId}
+              sedeNombre={sede?.nombre}
+              onCerrar={() => setModalActividad(false)}
+              onCreada={async (id) => {
+                setOpcionesDatos(await opcionesDatosHidricos(organizacionId, sedeId))
+                setActividadId(id)
+                avisar('Actividad creada y seleccionada.')
+              }}
+            />
 
             <RegistroDatoHidrico
               registros={registros}

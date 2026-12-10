@@ -57,6 +57,7 @@ const HUELLA_CARBONO: EnlaceLateral[] = [
   { to: '/gestion/catalogos?seccion=tipos-agua', etiqueta: 'Tipos de agua', Icono: Droplets, permiso: 'tipo_agua.ver' },
   { to: '/gestion/catalogos?seccion=componentes', etiqueta: 'Componentes hídricos', Icono: Droplets, permiso: 'componente_hidrico.ver' },
   { to: '/gestion/catalogos?seccion=parametros', etiqueta: 'Parámetros hídricos', Icono: Droplets, permiso: 'parametro_hidrico.ver' },
+  { to: '/gestion/catalogos?seccion=productos-hidricos', etiqueta: 'Productos hídricos', Icono: Droplets, permiso: 'producto_hidrico.ver' },
 ]
 
 /** Secciones del desplegable «Gestión» (rutas existentes). */
