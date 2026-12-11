@@ -28,7 +28,7 @@ const VACIO: PerfilEditable = {
   apellidos: '',
   correo: '',
   cargo: '',
-  organizacion: 'HuellaVerde',
+  organizacion: 'SIGECA',
 }
 
 function fechaLegible(iso: string): string {
@@ -67,7 +67,7 @@ function desdeSesion(): {
       apellidos: usuario.apellidos,
       correo: usuario.correo,
       cargo: usuario.rol,
-      organizacion: 'HuellaVerde',
+      organizacion: 'SIGECA',
     },
     rol: usuario.rol,
     ultimoAcceso: fechaLegible(usuario.ultimoAcceso),

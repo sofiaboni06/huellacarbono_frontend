@@ -222,29 +222,29 @@ export default function Reportes() {
   const porAlcance = datos?.porAlcance ?? []
 
   return (
-    <PlantillaVista titulo="HuellaVerde — Estadísticas de huella de carbono" className="est">
+    <PlantillaVista titulo="SIGECA — Estadísticas de huella de carbono" className="est">
       <div className="est-layout">
-        <MarcoCarbono>
-        <header className="est-encabezado">
-          <div className="est-encabezado-texto">
-            <span className="est-etiqueta">
-              <ChartColumn size={15} strokeWidth={2.4} aria-hidden="true" />
-              Huella de carbono · Alcances 1, 2 y 3
-            </span>
-            <h1>Estadísticas de huella de carbono</h1>
-            <p>
-              Resultados calculados y guardados por la plataforma. Para cada periodo se usa su cálculo más
-              reciente.
-            </p>
-          </div>
+        <div className="est-portada">
+          <MarcoCarbono>
+            <header className="est-encabezado">
+              <span className="est-etiqueta">
+                <ChartColumn size={15} strokeWidth={2.4} aria-hidden="true" />
+                Huella de carbono · Alcances 1, 2 y 3
+              </span>
+              <h1>Estadísticas de huella de carbono</h1>
+              <p>
+                Resultados calculados y guardados por la plataforma. Para cada periodo se usa su cálculo más
+                reciente.
+              </p>
+            </header>
+          </MarcoCarbono>
           <AccionInformePdf
             datos={datos}
             opciones={opciones}
             filtros={filtros}
             actualizado={Boolean(datos) && filtrosDeDatos === filtros && !cargando}
           />
-        </header>
-        </MarcoCarbono>
+        </div>
 
         <FiltrosEstadisticas
           organizaciones={organizaciones}

@@ -11,11 +11,11 @@ export default function LogoHuellaVerde({ claro = false, onClick }: Props) {
       className={claro ? 'ld-logo ld-logo--claro' : 'ld-logo'}
       href="#inicio"
       onClick={onClick}
-      aria-label="GEOVA, ir al inicio"
+      aria-label="SIGECA, ir al inicio"
     >
       <img className="ld-logo__marca" src={logoGeova} alt="" aria-hidden="true" />
       <span>
-        GEO<span className="ld-logo__verde">VA</span>
+        SIGE<span className="ld-logo__verde">CA</span>
       </span>
     </a>
   )

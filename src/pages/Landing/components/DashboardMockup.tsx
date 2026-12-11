@@ -67,13 +67,13 @@ function Anillo({
 export default function DashboardMockup() {
   return (
     <div className="ld-mock-escena" data-revelar>
-      <div className="ld-mock" role="img" aria-label="Vista ilustrativa del panel de GEOVA con indicadores de carbono y agua">
+      <div className="ld-mock" role="img" aria-label="Vista ilustrativa del panel de SIGECA con indicadores de carbono y agua">
         <aside className="ld-mock__lateral" aria-hidden="true">
           <p className="ld-mock__marca">
             <span>
               <Leaf size={14} strokeWidth={2.4} />
             </span>
-            GEOVA
+            SIGECA
           </p>
           <ul>
             {MENU.map(({ icono: Icono, etiqueta }, i) => (

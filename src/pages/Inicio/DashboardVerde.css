@@ -1,6 +1,5 @@
 /* ==========================================================================
    Dashboard HuellaVerde — identidad de la captura.
-   Navbar: blanco y azul, el mismo vidrio de las tarjetas.
    Header: fotografía botánica con fundido al hielo.
    Tarjetas: vidrio, borde blanco al 75% y sombra azul al 12%.
    ========================================================================== */
@@ -12,6 +11,7 @@ body:has(.hv-inicio) {
 }
 
 .hv-inicio {
+  --sigeca-aurora: url('../../assets/images/aurora-circuito.svg');
   --hv-rejilla: color-mix(in srgb, var(--hv-gris-azul) 55%, transparent);
   --hv-borde-vidrio: color-mix(in srgb, var(--hv-vidrio) 75%, transparent);
   --hv-sombra-vidrio: 0 18px 40px color-mix(in srgb, var(--hv-noche) 12%, transparent);
@@ -28,333 +28,6 @@ body:has(.hv-inicio) {
 .hv-inicio ::selection {
   background: var(--hv-celeste-brillo);
   color: var(--hv-noche);
-}
-
-/* ------------------------------ Navbar ---------------------------------- */
-.hv-inicio .ini-lateral {
-  width: var(--ini-side-w, 252px);
-  padding: 22px 14px 16px;
-  gap: 18px;
-  overflow: hidden;
-  color: var(--hv-noche);
-  background:
-    radial-gradient(
-      220px 160px at 18% -10px,
-      color-mix(in srgb, var(--hv-celeste-brillo) 78%, transparent),
-      transparent 68%
-    ),
-    radial-gradient(
-      260px 180px at 70% 108%,
-      color-mix(in srgb, var(--hv-celeste-brillo) 70%, transparent),
-      transparent 72%
-    ),
-    linear-gradient(180deg, var(--hv-vidrio) 0%, var(--hv-blanco-azul) 46%, var(--hv-hielo) 100%);
-  border-right: 1px solid color-mix(in srgb, var(--hv-gris-azul) 72%, var(--hv-vidrio));
-  box-shadow: 12px 0 28px color-mix(in srgb, var(--hv-noche) 7%, transparent);
-}
-
-.hv-inicio .ini-lateral-nav {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.hv-inicio .ini-lateral-planta,
-.hv-inicio .ini-lateral-usuario {
-  flex-shrink: 0;
-}
-
-.hv-inicio .ini-lateral-marca {
-  gap: 10px;
-}
-
-.hv-inicio .ini-lateral-marca-icono {
-  width: 56px;
-  height: 56px;
-  object-fit: contain;
-}
-
-.hv-inicio .ini-lateral-marca-texto,
-.hv-inicio .ini-lateral-marca-texto b {
-  color: var(--hv-noche);
-  font-size: 20px;
-  font-style: normal;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-}
-
-.hv-inicio .ini-lateral-marca-texto i {
-  color: var(--hv-azul-intenso);
-  font-size: 20px;
-  font-style: normal;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-}
-
-.hv-inicio .ini-lateral-cerrar {
-  border-color: color-mix(in srgb, var(--hv-gris-azul) 80%, var(--hv-vidrio));
-  background: var(--hv-vidrio);
-  color: var(--hv-noche);
-}
-
-.hv-inicio .ini-lateral-cerrar:hover {
-  background: var(--hv-cristal);
-}
-
-.hv-inicio .ini-lateral-lista {
-  gap: 4px;
-}
-
-.hv-inicio .ini-lateral-corte {
-  margin: 10px 12px 8px;
-  background: color-mix(in srgb, var(--hv-gris-azul) 85%, var(--hv-vidrio));
-}
-
-.hv-inicio .ini-lateral-enlace {
-  gap: 10px;
-  padding: 7px 8px;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  background: transparent;
-  color: var(--hv-texto-secundario);
-  font-size: 14px;
-  font-weight: 500;
-  transition:
-    background-color 140ms var(--hv-ease-out),
-    border-color 140ms var(--hv-ease-out),
-    box-shadow 140ms var(--hv-ease-out),
-    color 140ms var(--hv-ease-out),
-    transform 140ms var(--hv-ease-out);
-}
-
-.hv-inicio .ini-lateral-enlace > svg:not(.ini-lateral-flecha) {
-  width: 16px;
-  height: 16px;
-  padding: 6px;
-  box-sizing: content-box;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--hv-azul-agua) 14%, var(--hv-vidrio));
-  color: var(--hv-azul-intenso);
-  transition:
-    background-color 140ms var(--hv-ease-out),
-    color 140ms var(--hv-ease-out);
-}
-
-.hv-inicio .ini-lateral-enlace:hover {
-  background: color-mix(in srgb, var(--hv-vidrio) 72%, transparent);
-  color: var(--hv-noche);
-}
-
-.hv-inicio .ini-lateral-enlace:active {
-  transform: scale(0.98);
-}
-
-.hv-inicio .ini-lateral-enlace.activo {
-  background: var(--hv-vidrio);
-  border-color: color-mix(in srgb, var(--hv-gris-azul) 70%, var(--hv-vidrio));
-  color: var(--hv-noche);
-  font-weight: 650;
-  box-shadow: 0 8px 16px color-mix(in srgb, var(--hv-blue) 16%, transparent);
-}
-
-.hv-inicio .ini-lateral-enlace.activo > svg:not(.ini-lateral-flecha) {
-  background: linear-gradient(180deg, var(--hv-blue-2) 0%, var(--hv-blue) 100%);
-  color: var(--hv-vidrio);
-}
-
-.hv-inicio .ini-lateral-flecha {
-  color: var(--hv-texto-secundario);
-}
-
-.hv-inicio .ini-lateral-enlace.activo .ini-lateral-flecha {
-  color: var(--hv-azul-intenso);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hv-inicio .ini-lateral-enlace:active {
-    transform: none;
-  }
-}
-
-.hv-inicio .ini-lateral-enlace:focus-visible,
-.hv-inicio .ini-lateral-subenlace:focus-visible,
-.hv-inicio .ini-lateral-marca:focus-visible,
-.hv-inicio .ini-lateral-usuario-boton:focus-visible {
-  outline: 2px solid var(--hv-blue);
-  outline-offset: 2px;
-}
-
-.hv-inicio .ini-lateral-submenu {
-  position: static;
-  top: auto;
-  left: auto;
-  z-index: auto;
-  width: auto;
-  margin: 4px 0 6px 16px;
-  padding: 2px 0 2px 10px;
-  border: 0;
-  border-left: 1px solid color-mix(in srgb, var(--hv-azul-agua) 45%, var(--hv-vidrio));
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  gap: 2px;
-}
-
-.hv-inicio .ini-lateral-subenlace {
-  padding: 8px 10px;
-  border-radius: 10px;
-  color: var(--hv-texto-secundario);
-  font-size: 13px;
-}
-
-.hv-inicio .ini-lateral-subenlace svg {
-  color: var(--hv-grafica);
-}
-
-.hv-inicio .ini-lateral-subenlace:hover {
-  background: color-mix(in srgb, var(--hv-cristal) 72%, var(--hv-vidrio));
-  color: var(--hv-noche);
-}
-
-.hv-inicio .ini-lateral-subenlace.activo {
-  background: color-mix(in srgb, var(--hv-blue) 12%, var(--hv-vidrio));
-  color: var(--hv-azul-intenso);
-  font-weight: 600;
-}
-
-.hv-inicio .ini-lateral-padre > .ini-lateral-subenlace,
-.hv-inicio .ini-lateral-padre > .ini-lateral-subenlace.activo {
-  background: transparent;
-  color: var(--hv-texto-secundario);
-}
-
-.hv-inicio .ini-lateral-padre > .ini-lateral-subenlace:hover,
-.hv-inicio .ini-lateral-padre > .ini-lateral-subenlace.activo:hover {
-  background: color-mix(in srgb, var(--hv-cristal) 72%, var(--hv-vidrio));
-  color: var(--hv-noche);
-}
-
-.hv-inicio .ini-lateral-padre > .ini-lateral-subenlace.activo {
-  background: color-mix(in srgb, var(--hv-blue) 12%, var(--hv-vidrio));
-  color: var(--hv-azul-intenso);
-  font-weight: 650;
-}
-
-.hv-inicio .ini-lateral-nietos {
-  margin: 2px 0 4px 10px;
-  border-left-color: color-mix(in srgb, var(--hv-azul-agua) 45%, var(--hv-vidrio));
-}
-
-.hv-inicio .ini-lateral-nieto {
-  color: var(--hv-noche);
-  font-weight: 600;
-}
-
-.hv-inicio .ini-lateral-nieto svg {
-  color: var(--hv-azul-intenso);
-}
-
-.hv-inicio .ini-lateral-nieto:hover {
-  background: color-mix(in srgb, var(--hv-cristal) 72%, var(--hv-vidrio));
-  color: var(--hv-noche);
-}
-
-.hv-inicio .ini-lateral-nieto.activo {
-  background: color-mix(in srgb, var(--hv-blue) 12%, var(--hv-vidrio));
-  color: var(--hv-azul-intenso);
-  font-weight: 700;
-}
-
-.hv-inicio .ini-lateral-nav {
-  scrollbar-color: var(--hv-gris-azul) transparent;
-}
-
-.hv-inicio .ini-lateral-planta {
-  min-height: 0;
-  margin-top: auto;
-  margin-bottom: 0;
-  overflow: visible;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.hv-inicio .ini-lateral-lema {
-  background: linear-gradient(165deg, var(--hv-vidrio) 0%, var(--hv-celeste) 58%, var(--hv-celeste-brillo) 100%);
-  border: 1px solid color-mix(in srgb, var(--hv-gris-azul) 65%, var(--hv-vidrio));
-  box-shadow: 0 10px 20px color-mix(in srgb, var(--hv-blue) 10%, transparent);
-  transition:
-    border-color 140ms var(--hv-ease-out),
-    box-shadow 140ms var(--hv-ease-out),
-    transform 140ms var(--hv-ease-out);
-}
-
-.hv-inicio .ini-lateral-lema-hoja {
-  background: linear-gradient(180deg, var(--hv-blue-2) 0%, var(--hv-blue) 100%);
-  color: var(--hv-vidrio);
-}
-
-.hv-inicio .ini-lateral-lema strong {
-  color: var(--hv-noche);
-}
-
-.hv-inicio .ini-lateral-lema > span:not(.ini-lateral-lema-hoja) {
-  color: var(--hv-azul-intenso);
-}
-
-.hv-inicio .ini-lateral-lema:hover {
-  background: var(--hv-vidrio);
-  border-color: color-mix(in srgb, var(--hv-azul-agua) 40%, var(--hv-vidrio));
-  box-shadow: 0 12px 22px color-mix(in srgb, var(--hv-blue) 16%, transparent);
-}
-
-.hv-inicio a.ini-lateral-lema:active {
-  transform: scale(0.98);
-}
-
-.hv-inicio .ini-lateral-lema:focus-visible {
-  outline-color: var(--hv-blue);
-}
-
-.hv-inicio .ini-lateral-planta img {
-  position: static;
-  width: 72%;
-  height: auto;
-  max-height: 136px;
-  object-fit: contain;
-  object-position: center bottom;
-  transform: none;
-  filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--hv-noche) 10%, transparent));
-}
-
-.hv-inicio .ini-lateral-usuario-boton {
-  gap: 10px;
-  padding: 8px 8px;
-  border: 1px solid color-mix(in srgb, var(--hv-gris-azul) 75%, var(--hv-vidrio));
-  border-radius: 16px;
-  background: var(--hv-vidrio);
-  box-shadow: none;
-}
-
-.hv-inicio .ini-lateral-usuario-boton:hover {
-  background: var(--hv-blanco-azul);
-}
-
-.hv-inicio .ini-lateral-usuario-foto {
-  width: 36px;
-  height: 36px;
-  border: 2px solid color-mix(in srgb, var(--hv-blue) 35%, var(--hv-vidrio));
-}
-
-.hv-inicio .ini-lateral-usuario-texto b {
-  font-size: 13.5px;
-  color: var(--hv-noche);
-}
-
-.hv-inicio .ini-lateral-usuario-texto i {
-  font-size: 11.5px;
-  color: var(--hv-texto-secundario);
 }
 
 /* ------------------------------ Header ---------------------------------- */
@@ -377,49 +50,41 @@ body:has(.hv-inicio) {
   content: none;
 }
 
+/* Capa fija detrás del contenido: z-index negativo dentro del contexto de .ini-zona/.vst-zona. */
 .hv-inicio .hv-circuito {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 0;
-  width: min(1100px, 78%);
-  height: 520px;
+  position: fixed;
+  inset: 0 0 0 var(--ini-side-w);
+  z-index: -1;
+  overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent 0%, #000 16%),
-    linear-gradient(#000 62%, transparent 100%);
-  mask-image:
-    linear-gradient(90deg, transparent 0%, #000 16%),
-    linear-gradient(#000 62%, transparent 100%);
-  -webkit-mask-composite: source-in;
+  background:
+    radial-gradient(60% 45% at 85% 8%, rgb(22 119 242 / 14%), transparent 70%),
+    radial-gradient(55% 45% at 8% 95%, rgb(20 184 166 / 12%), transparent 70%),
+    radial-gradient(40% 35% at 50% 55%, rgb(56 189 248 / 7%), transparent 70%),
+    linear-gradient(180deg, #eaf3fd 0%, #e3f0fb 55%, #e6f6f4 100%);
+}
+.hv-circuito::before,
+.hv-circuito::after {
+  content: '';
+  position: absolute;
+  width: min(78%, 960px);
+  aspect-ratio: 760 / 320;
+  background: var(--sigeca-aurora) right top / contain no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 55%), linear-gradient(#000 52%, transparent);
   mask-composite: intersect;
 }
-
-.hv-inicio .hv-circuito-trazo {
-  display: block;
-  width: 100%;
-  height: 100%;
+.hv-circuito::before { inset: 0 0 auto auto; }
+.hv-circuito::after {
+  inset: auto auto 0 0;
+  opacity: .5;
+  transform: rotate(180deg);
 }
-
-.hv-inicio .hv-marca-fabrica {
-  display: block;
-  flex: 0 0 auto;
-  height: 40px;
-  width: auto;
-  object-fit: contain;
-  /* El archivo trae el wordmark en blanco: sobre la barra clara desaparece. */
-  filter: brightness(0);
+@media (max-width: 959px) {
+  .hv-inicio .hv-circuito { left: 0; }
 }
-
 @media (max-width: 760px) {
-  .hv-inicio .hv-marca-fabrica {
-    height: 32px;
-  }
-
-  .hv-inicio .hv-circuito {
-    width: 100%;
-    height: 240px;
-  }
+  .hv-circuito::before { width: 78%; opacity: .46; }
+  .hv-circuito::after { width: 90%; opacity: .3; }
 }
 
 .hv-inicio .ini-zona,
@@ -502,157 +167,11 @@ body:has(.hv-inicio) {
   z-index: 1;
 }
 
-/* ------------------------------ Barra ----------------------------------- */
-.hv-inicio .ini-barra {
-  position: relative;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 16px;
-  min-height: 78px;
-  margin-bottom: 8px;
-  padding: 28px 36px 18px;
-  overflow: visible;
-  background: transparent;
-  border-bottom: 0;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-.hv-inicio .ini-busca {
-  width: min(560px, 46vw);
-  flex: 0 1 560px;
-  margin-right: auto;
-}
-
-.hv-inicio .ini-barra-acciones {
-  margin-left: auto;
-}
-
-.hv-inicio .ini-busca-icono {
-  left: 18px;
-  color: #000;
-}
-
-.hv-inicio .ini-busca-input {
-  height: 46px;
-  padding-left: 46px;
-  padding-right: 86px;
-  border: 1px solid var(--hv-borde-vidrio);
-  border-radius: 999px;
-  background: var(--hv-vidrio);
-  color: var(--hv-noche);
-  font-size: 14px;
-  box-shadow: 0 8px 18px color-mix(in srgb, var(--hv-noche) 8%, transparent);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  transition:
-    border-color 160ms var(--hv-ease-out),
-    box-shadow 160ms var(--hv-ease-out);
-}
-
-.hv-inicio .ini-busca-input::placeholder {
-  color: color-mix(in srgb, var(--hv-texto-secundario) 72%, transparent);
-}
-
-.hv-inicio .ini-busca-input:focus {
-  border-color: var(--hv-turquesa-azul);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--hv-turquesa) 24%, transparent),
-    0 10px 28px color-mix(in srgb, var(--hv-noche) 10%, transparent);
-}
-
-.hv-inicio .ini-busca-atajo {
-  position: absolute;
-  top: 50%;
-  right: 14px;
-  transform: translateY(-50%);
-  padding: 3px 7px;
-  border: 1px solid var(--hv-neblina);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--hv-cristal) 80%, var(--hv-vidrio));
-  color: var(--hv-texto-secundario);
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.hv-inicio .ini-busca:has(.ini-busca-limpiar) .ini-busca-atajo {
-  display: none;
-}
-
-.hv-inicio .ini-busca-panel {
-  border: 1px solid var(--hv-neblina);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--hv-blanco-azul) 94%, transparent);
-  color: var(--hv-eje);
-  box-shadow: var(--hv-sombra-vidrio);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-
-.hv-inicio .ini-busca-opcion {
-  color: var(--hv-eje);
-}
-
-.hv-inicio .ini-busca-opcion:hover,
-.hv-inicio .ini-busca-opcion:focus-visible {
-  background: var(--hv-cristal);
-  color: var(--hv-noche);
-}
-
-.hv-inicio .ini-busca-vacio {
-  color: var(--hv-texto-secundario);
-}
-
-.hv-inicio .ini-barra-burger,
-.hv-inicio .ini-barra-campana,
-.hv-inicio .ini-barra-perfil {
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--hv-borde-vidrio);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--hv-vidrio) 78%, transparent);
-  color: var(--hv-eje);
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--hv-noche) 10%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition:
-    background-color 160ms var(--hv-ease-out),
-    border-color 160ms var(--hv-ease-out),
-    box-shadow 160ms var(--hv-ease-out);
-}
-
-.hv-inicio .ini-barra-campana:hover,
-.hv-inicio .ini-barra-burger:hover,
-.hv-inicio .ini-barra-perfil:hover {
-  background: var(--hv-vidrio);
-  border-color: var(--hv-celeste-brillo);
-}
-
-.hv-inicio .ini-barra-campana:focus-visible,
-.hv-inicio .ini-barra-perfil:focus-visible,
-.hv-inicio .ini-barra-burger:focus-visible,
-.hv-inicio .ini-busca-input:focus-visible,
 .hv-inicio .ini-panel-rangos button:focus-visible,
 .hv-inicio .ini-recomendacion-boton:focus-visible,
 .hv-inicio .ini-panel-fuente:focus-visible {
   outline: 2px solid var(--hv-borde-activo);
   outline-offset: 2px;
-}
-
-.hv-inicio .ini-barra-contador {
-  background: var(--hv-contraste);
-  border-color: var(--hv-vidrio);
-  color: var(--hv-hielo);
-}
-
-.hv-inicio .ini-barra-foto {
-  width: 42px;
-  height: 42px;
-  border: 2px solid var(--hv-vidrio);
 }
 
 /* ------------------------------ Hero ------------------------------------ */
@@ -1312,37 +831,6 @@ body:has(.hv-inicio) {
 }
 
 @media (max-width: 959px) {
-  .hv-inicio .ini-barra {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    min-height: 64px;
-    padding: 12px 14px;
-  }
-
-  .hv-inicio .ini-barra-burger {
-    display: grid;
-    grid-column: 1;
-  }
-
-  .hv-inicio .ini-busca {
-    grid-column: 2;
-    width: auto;
-    flex: none;
-    margin-right: 0;
-  }
-
-  .hv-inicio .ini-barra-acciones {
-    grid-column: 3;
-  }
-
-  .hv-inicio .ini-busca-atajo {
-    display: none;
-  }
-
-  .hv-inicio .ini-busca-input {
-    padding-right: 16px;
-  }
-
   .hv-inicio:not(.hv-vista) .ini-contenido {
     padding: 8px 16px 32px;
   }

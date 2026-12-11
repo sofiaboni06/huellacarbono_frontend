@@ -1,0 +1,18 @@
+/* Paleta local de la navegación. No modifica el tema de las pantallas. */
+.geo-abrir-lateral,
+.geo-cajon {
+  --eco-white: #FFFFFF;
+  --eco-bg: #F8FAFC;
+  --eco-green: #16A34A;
+  --eco-forest: #14532D;
+  --eco-mint: #DCFCE7;
+  --eco-blue: #0284C7;
+  --eco-ocean: #0C4A6E;
+  --eco-ice: #E0F2FE;
+  --eco-ink: #0F172A;
+  --eco-muted: #475569;
+  --eco-line: color-mix(in srgb, var(--eco-muted) 18%, var(--eco-white));
+  --eco-line-strong: color-mix(in srgb, var(--eco-muted) 38%, var(--eco-white));
+  --eco-shadow: 0 8px 32px rgb(15 23 42 / 5%);
+  --eco-shadow-raised: 0 16px 40px rgb(15 23 42 / 9%);
+}

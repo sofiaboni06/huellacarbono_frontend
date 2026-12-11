@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs'
 import { calcularHuella, MENSAJE_CARBONO_NO_DEMOSTRACION } from '../src/utils/calculationEngine.ts'
 import type { DatosCalculo } from '../src/utils/calculationEngine.ts'
 import { resolverVistaCalculos } from '../src/pages/Calculos/vistaCalculos.ts'
+import { hijoHidricaActivo } from '../src/pages/Calculos/familiaHidrica.ts'
+import { hijoCarbonoActivo } from '../src/pages/Calculos/familiaCarbono.ts'
 
 const leer = (ruta: string) => readFileSync(new URL(ruta, import.meta.url), 'utf8')
 
@@ -26,6 +28,17 @@ test('sin tipo o con tipo desconocido se usa el flujo real de carbono, nunca el 
 test('?tipo=hidrica y ?tipo=historial conservan su vista', () => {
   assert.equal(resolverVistaCalculos('hidrica'), 'hidrica')
   assert.equal(resolverVistaCalculos('historial'), 'historial')
+})
+
+test('las vistas de seguimiento hídrico se resuelven y marcan su hijo en el menú', () => {
+  for (const tipo of ['hidrica-reportes', 'hidrica-historico', 'hidrica-metas']) {
+    assert.equal(resolverVistaCalculos(tipo), tipo)
+  }
+  assert.equal(hijoHidricaActivo('/calculos', '?tipo=hidrica'), 'procedimiento')
+  assert.equal(hijoHidricaActivo('/calculos', '?tipo=hidrica-historico'), 'historico')
+  assert.equal(hijoHidricaActivo('/calculos', '?tipo=hidrica-metas'), 'metas')
+  assert.equal(hijoHidricaActivo('/calculos', '?tipo=carbono'), null)
+  assert.equal(hijoCarbonoActivo('/calculos', '?tipo=hidrica-reportes'), null)
 })
 
 test('Calculos.tsx pinta CalculoCarbono para carbono y el asistente solo en la rama restante (hídrica)', () => {

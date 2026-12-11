@@ -91,7 +91,7 @@ export default function SeccionSeguridad() {
     <>
       <PageHeader
         titulo="Seguridad"
-        subtitulo="Protege el acceso a tu cuenta de HuellaVerde."
+        subtitulo="Protege el acceso a tu cuenta de SIGECA."
       />
 
       <section className="vst-tarjeta prf-seg" aria-labelledby="prf-clave-titulo">

@@ -159,7 +159,7 @@ export default function WelcomeOverlay({ onClosing }: { onClosing?: () => void }
           <span style={{ display: 'grid', placeItems: 'center', width: '3rem', height: '3rem', borderRadius: '0.75rem', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.1)' }}>
             <span style={{ fontSize: '1.5rem' }}>🌿</span>
           </span>
-          <span style={{ fontSize: '0.875rem', fontWeight: 700, letterSpacing: '0.3em', color: 'rgba(255,255,255,0.8)' }}>HUELLA VERDE</span>
+          <span style={{ fontSize: '0.875rem', fontWeight: 700, letterSpacing: '0.3em', color: 'rgba(255,255,255,0.8)' }}>SIGECA</span>
         </div>
 
         {/* Foto de perfil */}
@@ -238,7 +238,7 @@ export default function WelcomeOverlay({ onClosing }: { onClosing?: () => void }
 
         {/* Footer */}
         <div className="wl-rise" style={{ marginTop: '3rem', opacity: 0.9, ...delay(1700) }}>
-          <span style={{ fontSize: '0.875rem', fontWeight: 700, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.5)' }}>HUELLA VERDE © 2026</span>
+          <span style={{ fontSize: '0.875rem', fontWeight: 700, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.5)' }}>SIGECA © 2026</span>
         </div>
       </div>
     </div>

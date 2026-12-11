@@ -7,6 +7,8 @@ import Estadisticas from './components/Estadisticas'
 import SeccionProducto from './components/SeccionProducto'
 import PropositoGeova from './components/PropositoGeova'
 import PasosFuncionamiento from './components/PasosFuncionamiento'
+import SeccionHuellas from './components/SeccionHuellas'
+import PreguntasFrecuentes from './components/PreguntasFrecuentes'
 import BannerCta from './components/BannerCta'
 import LandingFooter from './components/LandingFooter'
 import '../../styles/variables.css'
@@ -23,7 +25,7 @@ export default function Landing() {
 
   useEffect(() => {
     const previo = document.title
-    document.title = 'GEOVA · Gestión y Evaluación de la Huella de Carbono y Agua'
+    document.title = 'SIGECA · Gestión de huellas de carbono y agua'
     return () => {
       document.title = previo
     }
@@ -36,9 +38,11 @@ export default function Landing() {
       <main>
         <HeroLanding />
         <Estadisticas />
+        <SeccionHuellas />
         <SeccionProducto />
-        <PropositoGeova />
         <PasosFuncionamiento />
+        <PropositoGeova />
+        <PreguntasFrecuentes />
         <BannerCta />
       </main>
       <LandingFooter />

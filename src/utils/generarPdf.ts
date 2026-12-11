@@ -99,7 +99,7 @@ export class Paginas {
     return [
       `q ${r} ${g} ${b} RG 0.6 w ${M} 62 m ${W - M} 62 l S Q`,
       this.imageOp('Sena', M + 2, senaTop, 40, senaH),
-      this.textOp('GEOVA · Plataforma de gestión ambiental', 175, textoTop, 7.2, '#5e91a8', false),
+      this.textOp('SIGECA · Plataforma de gestión ambiental', 175, textoTop, 7.2, '#5e91a8', false),
       this.imageOp('Geova', W - M - 44, geovaTop, 40, geovaH),
       this.textOp(`Página ${numero}`, W / 2 - 22, paginaTop, 6.4, '#688b9a', false),
     ].join('\n')
@@ -409,7 +409,7 @@ export function crearPdf(lineas: LineaPdf[], pie: string): Blob {
     titulo: ['F1', 19, '0.06 0.35 0.17 rg', 32], subtitulo: ['F1', 13, '0.09 0.45 0.22 rg', 25],
     fuerte: ['F1', 11.5, '0.1 0.22 0.14 rg', 21], texto: ['F2', 11, '0.16 0.24 0.18 rg', 18], nota: ['F2', 9.5, '0.42 0.5 0.44 rg', 15],
   }
-  const start = () => { contenido = '0.06 0.35 0.17 rg\n0 780 595 62 re f\nBT /F1 18 Tf 1 1 1 rg 1 0 0 1 46 804 Tm (HuellaVerde) Tj ET\nBT /F2 10 Tf 0.84 0.94 0.86 rg 1 0 0 1 46 788 Tm (Reporte de sostenibilidad ambiental) Tj ET\n'; return 734 }
+  const start = () => { contenido = '0.06 0.35 0.17 rg\n0 780 595 62 re f\nBT /F1 18 Tf 1 1 1 rg 1 0 0 1 46 804 Tm (SIGECA) Tj ET\nBT /F2 10 Tf 0.84 0.94 0.86 rg 1 0 0 1 46 788 Tm (Reporte de sostenibilidad ambiental) Tj ET\n'; return 734 }
   let y = start()
   for (const linea of lineas) {
     const [font, size, shade, advance] = formats[linea.estilo ?? 'texto']

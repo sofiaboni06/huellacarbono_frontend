@@ -1,11 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { mostrarToast } from '../../utils/alertas'
 import type { TipoAviso } from '../../utils/alertas'
 import type { CSSProperties, ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { Landmark } from 'lucide-react'
+import { Landmark, Menu } from 'lucide-react'
+import SellosInstitucionales from '../common/SellosInstitucionales'
+import RamaCircuito from '../common/RamaCircuito'
 import SidebarInicio from '../../pages/Inicio/components/SidebarInicio'
-import BarraSuperior from '../../pages/Inicio/components/BarraSuperior'
+import { BuscadorSecciones, CuentaCabecera, UbicacionCabecera } from '../../pages/Inicio/components/BarraSuperior'
 import { usePerfil } from '../../context/PerfilContext'
 import headerSaludo from '../../assets/images/header-hojas.jpg'
 import { usePreferencias } from '../../context/PreferenciasContext'
@@ -79,19 +81,83 @@ interface PlantillaVistaProps {
 
 /**
  * Marco único de la aplicación autenticada.
- * El menú y la barra superior viven aquí, así que no se desmontan al cambiar de vista.
+ * La misma navegación es fija a la izquierda en escritorio y modal en móvil.
  */
 export function MarcoAplicacion() {
-  const { pathname } = useLocation()
+  const { pathname, search, key } = useLocation()
   const { tema, hojasVisibles, animacionesActivas } = usePreferencias()
-  const [lateralAbierto, setLateralAbierto] = useState(false)
+  const [entradaDelCajon, setEntradaDelCajon] = useState<string | null>(null)
+  const [escritorio, setEscritorio] = useState(() => window.matchMedia?.('(min-width: 960px)').matches ?? true)
+  const lateralAbierto = !escritorio && entradaDelCajon === key
+  // También cierra al usar Atrás/Adelante; volver a la entrada no reabre el cajón.
+  if (entradaDelCajon !== null && !lateralAbierto) setEntradaDelCajon(null)
   const [claseVista, setClaseVista] = useState('')
   const esInicio = pathname === '/inicio'
-  const cerrarLateral = useCallback(() => setLateralAbierto(false), [])
+  const cerrarLateral = useCallback(() => setEntradaDelCajon(null), [])
+  const origen = useRef<HTMLElement | null>(null)
+  const origenBusqueda = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
-    setLateralAbierto(false)
-  }, [pathname])
+    const ancho = window.matchMedia?.('(min-width: 960px)')
+    if (!ancho) return
+    const sincronizar = () => setEscritorio(ancho.matches)
+    ancho.addEventListener('change', sincronizar)
+    sincronizar()
+    return () => ancho.removeEventListener('change', sincronizar)
+  }, [])
+
+  const abrirLateral = useCallback(() => {
+    if (escritorio) return
+    origen.current = document.getElementById('panel-abrir-navegacion')
+    setEntradaDelCajon(key)
+  }, [escritorio, key])
+
+  useEffect(() => {
+    const alAtajo = (evento: KeyboardEvent) => {
+      const campo = document.getElementById('panel-buscar')
+      if ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === 'k') {
+        evento.preventDefault()
+        const activo = document.activeElement
+        origenBusqueda.current = activo instanceof HTMLElement && activo !== document.body && activo !== campo ? activo : null
+        campo?.focus()
+      } else if (evento.key === 'Escape' && document.activeElement === campo && origenBusqueda.current?.isConnected) {
+        origenBusqueda.current.focus()
+        origenBusqueda.current = null
+      }
+    }
+    window.addEventListener('keydown', alAtajo)
+    return () => window.removeEventListener('keydown', alAtajo)
+  }, [])
+
+  useEffect(() => {
+    if (!lateralAbierto) return
+    const lateral = document.getElementById('panel-navegacion')
+    const scrollAnterior = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    lateral?.querySelector<HTMLElement>('.ini-lateral-cerrar')?.focus()
+    const alTeclado = (evento: KeyboardEvent) => {
+      if (evento.key === 'Escape') cerrarLateral()
+      if (evento.key !== 'Tab' || !lateral) return
+      const controles = Array.from(lateral.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input'))
+        .filter((elemento) => elemento.tabIndex >= 0)
+      const primero = controles[0]
+      const ultimo = controles[controles.length - 1]
+      if (evento.shiftKey && document.activeElement === primero) {
+        evento.preventDefault()
+        ultimo?.focus()
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault()
+        primero?.focus()
+      }
+    }
+    document.addEventListener('keydown', alTeclado)
+    return () => {
+      document.removeEventListener('keydown', alTeclado)
+      document.body.style.overflow = scrollAnterior
+      const disparador = origen.current?.isConnected ? origen.current : document.getElementById('panel-abrir-navegacion')
+      disparador?.focus({ preventScroll: true })
+    }
+  }, [lateralAbierto, cerrarLateral])
 
   const raiz = `${esInicio ? 'hv-inicio' : 'hv-vista hv-inicio'} ${claseVista}`.trim()
 
@@ -103,14 +169,12 @@ export function MarcoAplicacion() {
         data-hojas={hojasVisibles ? 'visibles' : 'ocultas'}
         data-animaciones={animacionesActivas ? 'activas' : 'reducidas'}
       >
-        <SidebarInicio abierto={lateralAbierto} onCerrar={cerrarLateral} />
-
-        {lateralAbierto ? (
-          <button type="button" className="ini-velo vst-velo" onClick={cerrarLateral} aria-label="Cerrar menú lateral" />
-        ) : null}
+        {lateralAbierto && <div className="geo-cajon-velo" aria-hidden="true" onClick={cerrarLateral} />}
+        {(escritorio || lateralAbierto) && <SidebarInicio movil={!escritorio} onCerrar={cerrarLateral} />}
 
         <div
           className="vst-zona ini-zona"
+          inert={lateralAbierto}
           style={{ '--ini-header': `url("${headerSaludo}")` } as CSSProperties}
         >
           {esInicio ? (
@@ -120,82 +184,19 @@ export function MarcoAplicacion() {
               <span className="ini-luz-ambiente" />
             </div>
           ) : null}
-          <div className="hv-circuito" aria-hidden="true">
-            <svg className="hv-circuito-trazo" viewBox="0 0 1100 540" preserveAspectRatio="xMaxYMin slice">
-              <defs>
-                <linearGradient id="hv-ola-azul" x1="1" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#3aa0f6" />
-                  <stop offset="42%" stopColor="#1677f2" />
-                  <stop offset="100%" stopColor="#0875c9" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="hv-ola-verde" x1="1" y1="0" x2="0.1" y2="1">
-                  <stop offset="0%" stopColor="#3ee0cf" />
-                  <stop offset="55%" stopColor="#12b886" />
-                  <stop offset="100%" stopColor="#0f4b50" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="hv-ola-brillo" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
-                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <path
-                fill="url(#hv-ola-azul)"
-                d="M1100 70C980 40 940 150 860 190C760 242 840 310 760 370C680 430 780 500 700 540H1100V70Z"
-              />
-              <path
-                fill="url(#hv-ola-verde)"
-                d="M1100 210C990 230 1010 320 920 370C820 426 930 490 860 540H1100Z"
-              />
-              <path
-                fill="url(#hv-ola-brillo)"
-                d="M1100 70C1000 110 1040 180 960 210C900 232 980 120 900 78C940 40 1040 48 1100 70Z"
-              />
-              <g fill="none" stroke="#8ecae8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M180 36H320V68H460V36H620V68H760" />
-                <path d="M240 68V100H380V68" />
-                <path d="M460 68V110H560V78H680" />
-                <path d="M620 36V12H740V36" />
-                <path d="M760 68V120H860V88H980" />
-                <path d="M380 100H420V140H300" />
-                <path d="M560 110V148H480" />
-                <path d="M860 120H900V150H820" />
-                <path d="M980 88V60H1040" />
-                <path d="M320 36V14H260" />
-              </g>
-              <g fill="#1677f2">
-                <circle cx="180" cy="36" r="3" />
-                <circle cx="320" cy="36" r="3" />
-                <circle cx="460" cy="36" r="3" />
-                <circle cx="620" cy="36" r="3" />
-                <circle cx="760" cy="68" r="3" />
-                <circle cx="380" cy="100" r="3" />
-                <circle cx="560" cy="110" r="3" />
-                <circle cx="680" cy="78" r="3" />
-                <circle cx="300" cy="140" r="3" />
-                <circle cx="480" cy="148" r="3" />
-                <circle cx="860" cy="120" r="3" />
-                <circle cx="980" cy="88" r="3" />
-                <circle cx="1040" cy="60" r="3" />
-                <circle cx="260" cy="14" r="3" />
-                <circle cx="740" cy="12" r="3" />
-              </g>
-              <g fill="none" stroke="#e7f6fc" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M900 150H980V186H1080" />
-                <path d="M980 186V220H900" />
-                <path d="M1040 150V124H1100" />
-              </g>
-              <g fill="#f4fbfe">
-                <circle cx="900" cy="150" r="3" />
-                <circle cx="980" cy="186" r="3" />
-                <circle cx="900" cy="220" r="3" />
-                <circle cx="1040" cy="124" r="3" />
-              </g>
-            </svg>
-          </div>
-          <BarraSuperior
-            placeholder="Buscar en tu dashboard..."
-            onAlternarLateral={() => setLateralAbierto((valor) => !valor)}
-          />
+          <header className="sigeca-cabecera">
+            {!escritorio && <button id="panel-abrir-navegacion" className="geo-abrir-lateral"
+              type="button" onClick={abrirLateral} aria-label="Abrir menú lateral"
+              aria-haspopup="dialog" aria-expanded={lateralAbierto} aria-controls={lateralAbierto ? 'panel-navegacion' : undefined}>
+              <Menu size={21} aria-hidden="true" />
+            </button>}
+            <UbicacionCabecera />
+            <RamaCircuito hojas={hojasVisibles} />
+            <BuscadorSecciones />
+            <SellosInstitucionales />
+            <CuentaCabecera key={`${pathname}${search}`} />
+          </header>
+          <div className="hv-circuito" aria-hidden="true" />
           <main className={esInicio ? 'ini-contenido' : 'vst-contenido'}>
             <ApartadoCentro />
             <Outlet />

@@ -5,6 +5,9 @@ import AsistenteCalculo from './components/AsistenteCalculo'
 import CalculoCarbono from './components/CalculoCarbono'
 import HistorialCalculos from './components/HistorialCalculos'
 import MarcoCarbono from './components/MarcoCarbono'
+import HistoricoHidrico from './components/hidrica/seguimiento/HistoricoHidrico'
+import MetasHidricas from './components/hidrica/seguimiento/MetasHidricas'
+import ReportesHidricos from './components/hidrica/seguimiento/ReportesHidricos'
 import { resolverVistaCalculos } from './vistaCalculos'
 import type { VistaCalculos } from './vistaCalculos'
 import './Calculos.css'
@@ -21,6 +24,18 @@ const ENCABEZADOS: Record<VistaCalculos, { titulo: string; subtitulo: string }> 
     titulo: 'Calculadora de Huella Hídrica',
     subtitulo:
       'Completa los 3 pasos: define el alcance, registra verde/azul/gris/productos y calcula con el motor hídrico del backend.',
+  },
+  'hidrica-reportes': {
+    titulo: 'Reportes de Huella Hídrica',
+    subtitulo: 'Consulta cada cálculo guardado, revisa su desglose y descarga el informe.',
+  },
+  'hidrica-historico': {
+    titulo: 'Histórico de Huella Hídrica',
+    subtitulo: 'Compara la huella de cada sede entre periodos: si subió, si bajó y cómo va frente a su meta.',
+  },
+  'hidrica-metas': {
+    titulo: 'Metas y alertas hídricas',
+    subtitulo: 'Define cuánto debe bajar la huella de cada sede por periodo y revisa si la meta se cumplió.',
   },
   historial: {
     titulo: 'Historial de cálculos',
@@ -39,7 +54,7 @@ export default function Calculos() {
   const encabezado = ENCABEZADOS[vista]
 
   return (
-    <PlantillaVista titulo={`HuellaVerde — ${encabezado.titulo}`} className="cal">
+    <PlantillaVista titulo={`SIGECA — ${encabezado.titulo}`} className="cal">
       <div className="cal-panel">
         <MarcoCarbono>
           <PageHeader titulo={encabezado.titulo} subtitulo={encabezado.subtitulo} />
@@ -49,6 +64,12 @@ export default function Calculos() {
           <HistorialCalculos />
         ) : vista === 'carbono' ? (
           <CalculoCarbono />
+        ) : vista === 'hidrica-reportes' ? (
+          <ReportesHidricos />
+        ) : vista === 'hidrica-historico' ? (
+          <HistoricoHidrico />
+        ) : vista === 'hidrica-metas' ? (
+          <MetasHidricas />
         ) : (
           <AsistenteCalculo tipo={vista} />
         )}

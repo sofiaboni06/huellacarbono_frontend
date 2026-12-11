@@ -51,7 +51,7 @@ export function hijoCarbonoActivo(pathname: string, search: string): HijoCarbono
   if (pathname.startsWith('/asistente')) return 'asistente'
   if (!pathname.startsWith('/calculos')) return null
   const tipo = new URLSearchParams(search).get('tipo')
-  if (tipo === 'hidrica') return null
+  if (tipo?.startsWith('hidrica')) return null
   if (tipo === 'historial') return 'historial'
   return 'procedimiento'
 }

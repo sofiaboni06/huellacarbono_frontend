@@ -6,7 +6,6 @@ import { usePerfil } from '../../../context/PerfilContext'
 import waterdrop from '../../../assets/images/waterdrop.png'
 import follaje from '../../../assets/images/follaje-dashboard.jpg'
 import plantula from '../../../assets/images/plantula-dashboard.jpg'
-import headerHojas from '../../../assets/images/header-hojas.jpg'
 import NuevaActividadHidrica from './hidrica/NuevaActividadHidrica'
 import RegistroDatoHidrico from './hidrica/RegistroDatoHidrico'
 import ResultadosCalculoHidrico from './hidrica/ResultadosCalculoHidrico'
@@ -768,16 +767,14 @@ export default function AsistenteCalculo(_props: AsistenteCalculoProps) {
             <img className="cal-lamina-img cal-lamina-img--principal" src={waterdrop} alt="" />
             <img className="cal-lamina-img cal-lamina-img--sec" src={follaje} alt="" />
             <img className="cal-lamina-img cal-lamina-img--ter" src={plantula} alt="" />
-            <img className="cal-lamina-img cal-lamina-img--fondo" src={headerHojas} alt="" />
           </div>
 
           <div className="cal-lamina-copy">
-            <p className="cal-lamina-kicker">Huella hídrica</p>
-            <p className="cal-lamina-texto">
-              Pequeñas acciones,
-              <br />
-              grandes cambios.
+            <p className="cal-lamina-kicker">
+              <span className="cal-lamina-paso">Paso {paso} de 3</span>
+              Huella hídrica
             </p>
+            <p className="cal-lamina-texto">Pequeñas acciones, grandes cambios.</p>
             <p className="cal-lamina-sub">
               {paso === 1
                 ? 'Define alcance y metodología antes de capturar consumos.'
@@ -785,24 +782,31 @@ export default function AsistenteCalculo(_props: AsistenteCalculoProps) {
             </p>
           </div>
 
-          <ul className="cal-lamina-tips">
-            <li className="cal-lamina-tip cal-lamina-tip--verde">
-              <strong>Verde</strong>
-              <span>Lluvia del cultivo · ET × área</span>
-            </li>
-            <li className="cal-lamina-tip cal-lamina-tip--azul">
-              <strong>Azul</strong>
-              <span>Captación − retorno válido</span>
-            </li>
-            <li className="cal-lamina-tip cal-lamina-tip--gris">
-              <strong>Gris</strong>
-              <span>Dilución · L / (Cmax − Cnat)</span>
-            </li>
-            <li className="cal-lamina-tip cal-lamina-tip--producto">
-              <strong>Producto</strong>
-              <span>Indirecto · cantidad × factor</span>
-            </li>
-          </ul>
+          <div className="cal-lamina-componentes">
+            <p className="cal-lamina-titulo">Cómo se calcula cada componente</p>
+            <ul className="cal-lamina-tips">
+              <li className="cal-lamina-tip cal-lamina-tip--verde">
+                <strong>Agua verde</strong>
+                <span>Lluvia del cultivo</span>
+                <code>ET × área</code>
+              </li>
+              <li className="cal-lamina-tip cal-lamina-tip--azul">
+                <strong>Agua azul</strong>
+                <span>Captación neta</span>
+                <code>Captación − retorno</code>
+              </li>
+              <li className="cal-lamina-tip cal-lamina-tip--gris">
+                <strong>Agua gris</strong>
+                <span>Dilución de carga</span>
+                <code>L / (Cmax − Cnat)</code>
+              </li>
+              <li className="cal-lamina-tip cal-lamina-tip--producto">
+                <strong>Producto</strong>
+                <span>Huella indirecta</span>
+                <code>Cantidad × factor</code>
+              </li>
+            </ul>
+          </div>
         </aside>
       ) : null}
     </div>

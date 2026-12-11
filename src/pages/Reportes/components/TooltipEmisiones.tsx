@@ -1,4 +1,4 @@
-import { etiquetaEstadoPeriodo, formatoPorcentaje, formatoToneladas, SIN_DATO } from '../estadisticasFormato'
+import { etiquetaEstadoPeriodo, formatoCantidad, formatoPorcentaje, SIN_DATO, UNIDAD_CARBONO } from '../estadisticasFormato'
 import type { EstadoPeriodoTexto } from '../estadisticasFormato'
 
 interface EntradaTooltip {
@@ -13,6 +13,7 @@ interface TooltipEmisionesProps {
   active?: boolean
   payload?: readonly EntradaTooltip[]
   label?: unknown
+  unidad?: string
 }
 
 /**
@@ -20,7 +21,7 @@ interface TooltipEmisionesProps {
  * cuando la fila lo trae, para no enseñar el número redondeado de la gráfica.
  * Un valor ausente se muestra como «—» con el motivo del periodo.
  */
-export default function TooltipEmisiones({ active, payload, label }: TooltipEmisionesProps) {
+export default function TooltipEmisiones({ active, payload, label, unidad = UNIDAD_CARBONO }: TooltipEmisionesProps) {
   if (!active || !payload?.length) return null
   const fila = payload[0]?.payload ?? {}
   const titulo = String(fila.nombreCompleto ?? fila.nombre ?? label ?? '')
@@ -37,9 +38,9 @@ export default function TooltipEmisiones({ active, payload, label }: TooltipEmis
         {payload.map((entrada, indice) => {
           const valorTexto =
             unaSerie && typeof fila.tCo2e === 'string'
-              ? formatoToneladas(fila.tCo2e, 4)
+              ? formatoCantidad(fila.tCo2e, unidad, 4)
               : typeof entrada.value === 'number'
-                ? formatoToneladas(String(entrada.value), 4)
+                ? formatoCantidad(String(entrada.value), unidad, 4)
                 : SIN_DATO
           return (
             <li key={`${String(entrada.dataKey ?? entrada.name)}-${indice}`}>

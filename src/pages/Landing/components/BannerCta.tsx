@@ -1,6 +1,5 @@
-import { Leaf } from 'lucide-react'
 import montanas from '../../../assets/images/ld-banner-montanas.jpg'
-import planeta from '../../../assets/images/ld-paso-planeta.jpg'
+import logoSigeca from '../../../assets/images/logo-huella.png'
 import BotonLanding from './BotonLanding'
 
 export default function BannerCta() {
@@ -10,10 +9,7 @@ export default function BannerCta() {
         <div className="ld-banner__tarjeta" data-revelar>
           <img className="ld-banner__fondo" src={montanas} alt="" loading="lazy" decoding="async" />
           <div className="ld-banner__contenido">
-            <span className="ld-banner__planeta" aria-hidden="true">
-              <img src={planeta} alt="" loading="lazy" />
-              <Leaf size={14} strokeWidth={2.4} />
-            </span>
+            <img className="ld-banner__logo" src={logoSigeca} alt="" loading="lazy" />
             <div>
               <h2 id="ld-banner-titulo">
                 Juntos por un planeta <span>más verde</span>

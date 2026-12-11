@@ -20,10 +20,7 @@ export default function PropositoGeova() {
     <section className="ld-proposito" aria-labelledby="ld-proposito-titulo">
       <div className="ld-contenedor">
         <header className="ld-proposito__cabecera" data-revelar>
-          <p className="ld-kicker ld-kicker--centro">
-            <i aria-hidden="true" /> Nuestra misión y visión
-          </p>
-          <h2 id="ld-proposito-titulo">Nuestro propósito</h2>
+          <h2 id="ld-proposito-titulo">Nuestra misión y visión</h2>
         </header>
 
         <div className="ld-proposito__tarjetas">

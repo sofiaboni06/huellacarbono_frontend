@@ -72,10 +72,10 @@ export default function Configuracion() {
   }
 
   return (
-    <PlantillaVista titulo="HuellaVerde — Configuración" className="cfg">
+    <PlantillaVista titulo="SIGECA — Configuración" className="cfg">
       <PageHeader
         titulo="Configuración"
-        subtitulo="Administra las preferencias de HuellaVerde."
+        subtitulo="Administra las preferencias de SIGECA."
         acciones={
           <Button variante="primario" type="submit" form="cfg-formulario">
             Guardar cambios

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="320" viewBox="0 0 760 320" fill="none">
+  <defs>
+    <linearGradient id="azul" x1="180" y1="290" x2="690" y2="10" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#104283" stop-opacity="0"/>
+      <stop offset=".34" stop-color="#1465ca"/>
+      <stop offset=".63" stop-color="#338ef7"/>
+      <stop offset=".82" stop-color="#76d8ff"/>
+      <stop offset="1" stop-color="#163e82" stop-opacity=".4"/>
+    </linearGradient>
+    <linearGradient id="agua" x1="300" y1="300" x2="678" y2="21" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00949b" stop-opacity="0"/>
+      <stop offset=".46" stop-color="#1194a7"/>
+      <stop offset=".76" stop-color="#54f3d9"/>
+      <stop offset="1" stop-color="#44dcca" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="luz" x1="160" y1="250" x2="740" y2="10" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a1e8ff" stop-opacity="0"/>
+      <stop offset=".62" stop-color="#b6faff" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#b6faff" stop-opacity=".14"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#16c7ce" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#135aa2" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="515" cy="158" rx="300" ry="188" fill="url(#halo)"/>
+  <!-- Dos cintas se pliegan alrededor de un mismo cauce. -->
+  <path d="M92 342C180 202 379 316 435 184S446 63 593 8Q665-20 737-26C593 34 568 73 579 129S611 224 477 255 236 225 157 342Z" fill="url(#azul)"/>
+  <path d="M226 344C285 245 461 276 516 223S534 142 563 103C597 61 691 65 787-8 719 78 645 100 635 147S647 227 559 261 381 253 327 344Z" fill="url(#agua)"/>
+  <g stroke="url(#luz)" stroke-linecap="round">
+    <path d="M114 320C204 228 349 280 426 202S445 66 594 8" stroke-width="1.8"/>
+    <path d="M131 322C219 231 360 282 435 204S455 67 604 9"/>
+    <path d="M152 322C240 238 373 281 444 207S468 63 620 6"/>
+    <path d="M292 312C380 261 483 281 539 217S526 126 606 85 698 52 763 2" stroke-width="1.6"/>
+    <path d="M306 319C397 262 501 282 548 222S535 129 618 87 710 54 775 4"/>
+  </g>
+  <!-- Pistas con terminales huecos, distintas de las líneas orgánicas de la aurora. -->
+  <g stroke="#8bdff4" stroke-opacity=".62" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M110 64h88l24-24h83l22-22h77m-194 59h54l17-17h69M310 103h51l18-18h43"/>
+    <path d="M626 204h24l21-21h52l22-22h25m-180 88h61l21-21h70"/>
+    <g fill="#153d55">
+      <circle cx="106" cy="64" r="3.5"/><circle cx="408" cy="18" r="3.5"/>
+      <circle cx="206" cy="77" r="3"/><circle cx="354" cy="60" r="3"/>
+      <circle cx="306" cy="103" r="3"/><circle cx="426" cy="85" r="3"/>
+      <circle cx="622" cy="204" r="3"/><circle cx="586" cy="249" r="3"/>
+    </g>
+  </g>
+</svg>

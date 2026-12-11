@@ -22,6 +22,7 @@ const CODIGO_POR_RUTA: { prefijo: string; codigo: string | readonly string[] }[]
   },
   { prefijo: '/asistente', codigo: ['calculo_carbono.ver', 'calculo_carbono.crear'] },
   { prefijo: '/reportes', codigo: 'calculo_carbono.ver' },
+  { prefijo: '/mis-reportes', codigo: ['calculo_carbono.ver', 'calculo_hidrico.ver'] },
   { prefijo: '/datos-actividad', codigo: 'dato_actividad.ver' },
   { prefijo: '/gestion/usuarios', codigo: 'usuario.ver' },
   { prefijo: '/gestion/centros', codigo: 'centro.ver' },
@@ -59,7 +60,7 @@ export function esAdminGeneral(rol: string) {
   return rol === 'ADMINISTRADOR'
 }
 
-const RUTAS_OPERACION = ['/calculos', '/asistente', '/reportes', '/datos-actividad']
+const RUTAS_OPERACION = ['/calculos', '/asistente', '/reportes', '/mis-reportes', '/datos-actividad']
 
 /** Procedimiento, historial, reportes y datos de actividad. */
 export function esRutaDeOperacion(pathname: string) {

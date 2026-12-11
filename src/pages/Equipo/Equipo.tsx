@@ -14,7 +14,7 @@ export default function Equipo() {
 
   useEffect(() => {
     const previo = document.title
-    document.title = 'Equipo · HuellaVerde'
+    document.title = 'Equipo · SIGECA'
     return () => {
       document.title = previo
     }

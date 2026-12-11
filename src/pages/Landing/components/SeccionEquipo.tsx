@@ -33,7 +33,7 @@ const avatarFallback = (nombre: string) =>
 
 const equipoActual: Miembro[] = [
   { nombre: 'Henry Bastidas', rol: 'Product Owner', avatar: '/avatars/henry.png', etiquetas: ['Product Owner'] },
-  { nombre: 'Alex Jhoan Chaguendo', rol: 'Tech Lead & Scrum Master | Solution Architect', github: 'ALexjh117', avatar: '/avatars/alex.jpeg?v=2', etiquetas: ['Scrum Master', 'Lógica de negocio', 'Full Stack'] },
+  { nombre: 'Alex Jhoan Chaguendo', rol: 'Tech Lead & Scrum Master | Solution Architect', github: 'ALexjh117', avatar: '/avatars/alex-sigeca.jpg', etiquetas: ['Scrum Master', 'Lógica de negocio', 'Full Stack'] },
   { nombre: 'Sofia Bonilla Gallego', rol: 'Scrum Master & Team Coordinator · UI/UX', github: 'sofiaboni06', avatar: '/avatars/sofia-sg.jpeg', etiquetas: ['Full Stack', 'UI/UX', 'Team Coordinator'] },
   { nombre: 'Yusti Mebel Campo', rol: 'Full Stack Developer', github: 'mebelcampo', avatar: '/avatars/mebel-sg.jpeg', etiquetas: ['Full Stack', 'Web', 'Api', 'UI/UX'] },
   { nombre: 'Andres Mauricio Bustamante', rol: 'Full Stack Developer', github: 'MauricioG-Dev', avatar: '/avatars/mauricio.jpg', etiquetas: ['Full Stack', 'Web', 'Quality Assurance'] },
@@ -132,7 +132,7 @@ export default function EquipoView() {
             <span aria-hidden="true" />
             Fábrica de Software · Núcleo operativo
           </div>
-          <h1>Las personas detrás de <span>GEOVA</span></h1>
+          <h1>Las personas detrás de <span>SIGECA</span></h1>
           <p>
             Un equipo multidisciplinario construye la plataforma que conecta inventario,
             materiales de formación y los procesos administrativos del centro.
@@ -140,7 +140,7 @@ export default function EquipoView() {
         </div>
         <aside className="eq-team-console" aria-label="Resumen del equipo">
           <div className="eq-console-head">
-            <span>Equipo GEOVA</span>
+            <span>Equipo SIGECA</span>
             <span>Sistema / Núcleo</span>
           </div>
           <dl>

@@ -1,16 +1,17 @@
 import type { LucideIcon } from 'lucide-react'
 import { Droplets, Leaf, TreePine, Users } from 'lucide-react'
-import pasoLaptop from '../../assets/images/ld-paso-laptop.jpg'
+import pasoCalcula from '../../assets/images/ld-paso-calcula.jpg'
 import pasoGraficas from '../../assets/images/ld-paso-graficas.jpg'
-import pasoPlaneta from '../../assets/images/ld-paso-planeta.jpg'
+import pasoActua from '../../assets/images/ld-paso-actua.jpg'
 
-export type SeccionId = 'inicio' | 'calculadora' | 'reportes' | 'metodologia' | 'nosotros' | 'equipo'
+export type SeccionId = 'inicio' | 'calculadora' | 'reportes' | 'metodologia' | 'preguntas' | 'nosotros' | 'equipo'
 
 export const NAV: { id: SeccionId; etiqueta: string; ruta?: string }[] = [
   { id: 'inicio', etiqueta: 'Inicio' },
   { id: 'calculadora', etiqueta: 'Calculadora' },
   { id: 'reportes', etiqueta: 'Reportes' },
   { id: 'metodologia', etiqueta: 'Metodología' },
+  { id: 'preguntas', etiqueta: 'Preguntas' },
   { id: 'nosotros', etiqueta: 'Sobre Nosotros' },
   { id: 'equipo', etiqueta: 'Equipo', ruta: '/equipo' }
 ]
@@ -47,22 +48,22 @@ export const PASOS: Paso[] = [
     numero: '01',
     titulo: 'Calcula tu huella',
     texto: 'Responde unas preguntas sobre tu consumo y hábitos.',
-    imagen: pasoLaptop,
-    alt: 'Portátil con un panel ecológico y hojas verdes',
+    imagen: pasoCalcula,
+    alt: 'Agua que cae en un vaso: el consumo que mide la huella hídrica',
   },
   {
     numero: '02',
     titulo: 'Analiza tus resultados',
     texto: 'Descubre tu impacto en carbono y agua.',
     imagen: pasoGraficas,
-    alt: 'Gráfica de barras ascendente en tonos azules y verdes',
+    alt: 'Paneles solares sobre pasto, energía que reduce la huella de carbono',
   },
   {
     numero: '03',
     titulo: 'Actúa por el planeta',
     texto: 'Aplica nuestras recomendaciones y haz la diferencia.',
-    imagen: pasoPlaneta,
-    alt: 'Planeta Tierra rodeado de hojas verdes',
+    imagen: pasoActua,
+    alt: 'Manos que sostienen tierra con una planta joven',
   },
 ]
 
@@ -85,7 +86,7 @@ export const EQUIPO: Miembro[] = [
     nombre: 'Alex Jhoan Chaguendo',
     rol: 'Tech Lead & Scrum Master | Solution Architect',
     github: 'ALexjh117',
-    avatar: '/avatars/alex_fotogit.jpeg',
+    avatar: '/avatars/alex-sigeca.jpg',
     etiquetas: ['Scrum Master', 'Lógica de negocio', 'Full Stack'],
   },
   {

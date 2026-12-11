@@ -25,9 +25,20 @@ export function formatoDecimal(valor: string | null | undefined, maximoDecimales
   return numero.toLocaleString('es-CO', { maximumFractionDigits: maximoDecimales })
 }
 
-export function formatoToneladas(valor: string | null | undefined, maximoDecimales = 2): string {
+export const UNIDAD_CARBONO = 't CO₂e'
+
+/** Decimal con su unidad: «12,5 t CO₂e», «830 m³». Ausente → «—». */
+export function formatoCantidad(
+  valor: string | null | undefined,
+  unidad: string,
+  maximoDecimales = 2,
+): string {
   const texto = formatoDecimal(valor, maximoDecimales)
-  return texto === SIN_DATO ? SIN_DATO : `${texto} t CO₂e`
+  return texto === SIN_DATO ? SIN_DATO : `${texto} ${unidad}`
+}
+
+export function formatoToneladas(valor: string | null | undefined, maximoDecimales = 2): string {
+  return formatoCantidad(valor, UNIDAD_CARBONO, maximoDecimales)
 }
 
 export function formatoPorcentaje(valor: number | null | undefined): string {

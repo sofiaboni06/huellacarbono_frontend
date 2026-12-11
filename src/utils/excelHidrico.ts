@@ -102,7 +102,7 @@ function hojaResumen(modelo: ModeloInformeHidrico): Hoja {
   const hoja = crearHoja('Resumen', [210, 170, 170, 170])
   hoja.filas.push(fila([celdaMerge('INFORME DE HUELLA HÍDRICA', 'titulo', 4)], 32))
   hoja.filas.push(
-    fila([celdaMerge(`Documento generado el ${modelo.generado} · GEOVA`, 'subtitulo', 4)]),
+    fila([celdaMerge(`Documento generado el ${modelo.generado} · SIGECA`, 'subtitulo', 4)]),
   )
   hoja.filas.push(fila([celdaVacia('texto')]))
 
@@ -478,7 +478,7 @@ export function crearExcelHidrico(modelo: ModeloInformeHidrico): Blob {
  xmlns:html="http://www.w3.org/TR/REC-html40">
   <DocumentProperties xmlns="urn:schemas-microsoft-com:office:office">
     <Title>Informe de Huella Hídrica</Title>
-    <Author>GEOVA</Author>
+    <Author>SIGECA</Author>
     <Created>${new Date().toISOString()}</Created>
   </DocumentProperties>
   <Styles>${ESTILOS}</Styles>

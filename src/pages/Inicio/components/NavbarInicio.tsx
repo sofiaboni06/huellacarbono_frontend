@@ -106,8 +106,7 @@ export default function NavbarInicio() {
         <NavLink to="/inicio" className="ini-marca" onClick={cerrarTodo}>
           <img className="ini-marca-icono" src={hvLeaf} alt="" aria-hidden="true" />
           <span className="ini-marca-texto">
-            <b>Huella</b>
-            <i>Verde</i>
+            <b>SIGECA</b>
           </span>
         </NavLink>
 

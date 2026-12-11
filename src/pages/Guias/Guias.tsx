@@ -27,7 +27,7 @@ export default function Guias() {
   const veCalculo = permisosListos && (puede('calculo_carbono.ver') || puede('calculo_carbono.crear'))
 
   return (
-    <PlantillaVista titulo="HuellaVerde — Guías" className="gui">
+    <PlantillaVista titulo="SIGECA — Guías" className="gui">
       <MarcoCarbono>
         <PageHeader
           titulo="Guías de cálculo"
@@ -114,7 +114,7 @@ export default function Guias() {
                     <p>{paso.segunGuia}</p>
                   </div>
                   <div>
-                    <h4>En HuellaVerde</h4>
+                    <h4>En SIGECA</h4>
                     <p>{paso.enPlataforma}</p>
                     <small>{paso.donde}</small>
                   </div>

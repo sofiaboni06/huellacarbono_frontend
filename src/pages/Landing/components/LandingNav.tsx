@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { NAV, type SeccionId } from '../landingDatos'
 import BotonLanding from './BotonLanding'
-import logoHuella from "../../../assets/images/logo-huella.png"
+import logoHuella from '../../../assets/images/logo-huella.png'
 import { Link } from 'react-router-dom'
-import logoFabrica from "../../../assets/images/logo-fabrica-software.png"
+import SellosInstitucionales from '../../../components/common/SellosInstitucionales'
+import RamaCircuito from '../../../components/common/RamaCircuito'
 
 interface Props {
   activa: SeccionId
@@ -16,26 +17,17 @@ export default function LandingNav({ activa, fija }: Props) {
   const cerrar = () => setAbierto(false)
 
   return (
-    <header className="ld-nav ld-nav--fija" data-fija={fija ? 'si' : 'no'}>
+    <header className="ld-nav" data-fija={fija ? 'si' : 'no'}>
       <div className="ld-nav__interno">
-        
-        {/* Contenedor de los Logos */}
-        <a
-          href="#"
-          className="ld-nav__logo"
-          onClick={cerrar}
-          aria-label="GEOVA · Fábrica de Software CTPI"
-        >
-          <span className="ld-nav__marca">
+        <div className="ld-nav__identidad">
+          <a href="/#inicio" className="ld-nav__marca" onClick={cerrar} aria-label="SIGECA, ir al inicio"
+            aria-current={activa === 'inicio' ? 'location' : undefined}>
             <img src={logoHuella} alt="" />
-            <span className="ld-nav__nombre">GEOVA</span>
-          </span>
-          <span className="ld-nav__separador" aria-hidden="true" />
-          <span className="ld-nav__fabrica-bloque" aria-hidden="true">
-            <img className="ld-nav__fabrica" src={logoFabrica} alt="" />
-            <span className="ld-nav__fabrica-origen">CTPI</span>
-          </span>
-        </a>
+            <span className="ld-nav__nombre">SIGECA</span>
+          </a>
+          <RamaCircuito />
+          <SellosInstitucionales />
+        </div>
 
         <nav className={abierto ? 'ld-nav__links es-abierto' : 'ld-nav__links'} id="ld-menu" aria-label="Secciones">
           {NAV.map((item) =>
@@ -43,7 +35,9 @@ export default function LandingNav({ activa, fija }: Props) {
               <Link
                 key={item.id}
                 to={item.ruta}
+                aria-current={activa === item.id ? 'page' : undefined}
                 className={activa === item.id ? 'es-activo' : ''}
+                onClick={cerrar}
               >
                 {item.etiqueta}
               </Link>
@@ -51,7 +45,10 @@ export default function LandingNav({ activa, fija }: Props) {
               <a
                 key={item.id}
                 href={`/#${item.id}`}
+                data-inicio={item.id === 'inicio' || undefined}
+                aria-current={activa === item.id ? 'location' : undefined}
                 className={activa === item.id ? 'es-activo' : ''}
+                onClick={cerrar}
               >
                 {item.etiqueta}
               </a>

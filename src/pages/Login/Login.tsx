@@ -1,16 +1,17 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, Droplets, Leaf, BarChart3 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, Droplets, Leaf, BarChart3, ShieldCheck } from 'lucide-react'
 import ReCAPTCHA from 'react-google-recaptcha'
 import { Link } from 'react-router-dom'
 import Modal from '../../components/common/Modal'
+import RamaCircuito from '../../components/common/RamaCircuito'
+import SellosInstitucionales from '../../components/common/SellosInstitucionales'
 import { api } from '../../services/api'
 import { guardarSesion } from '../../services/sesion'
 import fondoLogin from '../../assets/images/login-fondo-geova.png'
-import logoGeova from '../../assets/images/logo-huella.png'
-import logoSena from '../../assets/images/sena-logo.png'
-import logoFabrica from '../../assets/images/logo-fabrica-software.png'
+import logoSigeca from '../../assets/images/logo-huella.png'
+import circuito from '../../assets/images/circuito-claro.svg'
 import '../../styles/variables.css'
 import './Login.css'
 
@@ -25,6 +26,12 @@ const CLAVE_USUARIO_RECORDADO = 'hv:usuario-recordado'
 // Variables de entorno del captcha
 const CAPTCHA_HABILITADO = import.meta.env.VITE_ENABLE_CAPTCHA === 'true'
 const CAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || ''
+
+const HUELLAS = [
+  { Icono: Droplets, titulo: 'Huella hídrica', texto: 'Uso del agua en tus procesos.' },
+  { Icono: Leaf, titulo: 'Huella de carbono', texto: 'Emisiones y oportunidades de mejora.' },
+  { Icono: BarChart3, titulo: 'Reportes claros', texto: 'Resultados visuales y accionables.' },
+]
 
 export default function Login() {
   const navigate = useNavigate()
@@ -41,7 +48,7 @@ export default function Login() {
   const [recordarme, setRecordarme] = useState(true)
 
   const [errores, setErrores] = useState<ErroresLogin>({})
-  const [aviso, setAviso] = useState('') // <-- Corregido: era avisoDemo
+  const [aviso, setAviso] = useState('')
 
   // Estados del captcha
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
@@ -94,7 +101,7 @@ export default function Login() {
 
     setEnviando(true)
     setAviso('')
-    
+
     try {
       const respuesta = await api<{
         data: {
@@ -111,13 +118,13 @@ export default function Login() {
         }
       }>('/auth/login', {
         method: 'POST',
-               body: JSON.stringify({ 
-          email: correoIngresado, 
+        body: JSON.stringify({
+          email: correoIngresado,
           password,
-          recaptchaToken: captchaToken || '' // Si es null, envía string vacío
+          recaptchaToken: captchaToken || '', // Si es null, envía string vacío
         }),
       })
-      
+
       const cuenta = respuesta.data.user
       guardarSesion(respuesta.data.token, {
         id: String(cuenta.id),
@@ -169,180 +176,163 @@ export default function Login() {
 
   return (
     <div className="ge-login">
-      <img className="ge-login__bg" src={fondoLogin} alt="" />
-      <Link className="ge-login__back" to="/">
-        <ArrowLeft size={17} aria-hidden="true" />
-        <span>Volver al inicio</span>
-      </Link>
+      <section className="ge-marca" aria-label="Información de SIGECA">
+        <img className="ge-marca__fondo" src={fondoLogin} alt="" />
+        <div className="ge-marca__barra">
+          <Link className="ge-marca__logo" to="/" aria-label="SIGECA, volver al inicio">
+            <img className="ge-marca__isotipo" src={logoSigeca} alt="" />
+            <span>
+              <b>SIGECA</b>
+              <small>Gestión ambiental</small>
+            </span>
+          </Link>
+          <SellosInstitucionales />
+        </div>
 
-      <div className="ge-login__shell">
-        {/* Left: Brand / Visual */}
-        <section className="ge-brand" aria-label="Información de GEOVA">
-          <div className="ge-brand__top">
-            <img className="ge-brand__logo" src={logoGeova} alt="Logo GEOVA" />
-            <div className="ge-brand__titles">
-              <p className="ge-brand__name">GEOVA</p>
-              <p className="ge-brand__slogan">Gestión y Evaluación de la Huella de Carbono y Agua.</p>
-            </div>
-          </div>
+        <div className="ge-marca__cuerpo">
+          <RamaCircuito />
+          <h1 className="ge-marca__titular">
+            Gestión ambiental
+            <span>con enfoque sostenible.</span>
+          </h1>
+          <p className="ge-marca__texto">
+            Calcula y visualiza tu huella de carbono y agua para tomar decisiones con impacto real.
+          </p>
+          <ul className="ge-marca__huellas">
+            {HUELLAS.map(({ Icono, titulo, texto }) => (
+              <li key={titulo}>
+                <span className="ge-marca__icono" aria-hidden="true"><Icono size={18} strokeWidth={2.1} /></span>
+                <span>
+                  <strong>{titulo}</strong>
+                  <small>{texto}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-          <div className="ge-brand__content">
-            <p className="ge-brand__eyebrow">Plataforma ambiental</p>
-            <h1 className="ge-brand__headline">
-              Gestión ambiental
-              <span>con enfoque sostenible.</span>
-            </h1>
-            <p className="ge-brand__desc">
-              Calcula y visualiza tu huella de carbono y agua para tomar decisiones con impacto real.
-            </p>
+      <main className="ge-acceso">
+        <img className="ge-acceso__circuito" src={circuito} alt="" />
+        <img className="ge-acceso__circuito ge-acceso__circuito--sur" src={circuito} alt="" />
+        <Link className="ge-acceso__volver" to="/">
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>Volver al inicio</span>
+        </Link>
 
-            <div className="ge-brand__cards">
-              <div className="ge-feature">
-                <span className="ge-feature__icon" aria-hidden="true"><Droplets size={18} /></span>
-                <div>
-                  <strong>Huella Hídrica</strong>
-                  <p>Uso del agua en tus procesos.</p>
-                </div>
-              </div>
-              <div className="ge-feature">
-                <span className="ge-feature__icon" aria-hidden="true"><Leaf size={18} /></span>
-                <div>
-                  <strong>Huella de Carbono</strong>
-                  <p>Emisiones y oportunidades de mejora.</p>
-                </div>
-              </div>
-              <div className="ge-feature">
-                <span className="ge-feature__icon" aria-hidden="true"><BarChart3 size={18} /></span>
-                <div>
-                  <strong>Reportes claros</strong>
-                  <p>Resultados visuales y accionables.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <section className="ge-card" aria-labelledby="ge-titulo">
+          <h2 className="ge-card__title" id="ge-titulo">Inicia sesión</h2>
+          <p className="ge-card__subtitle">Accede a tu plataforma de gestión ambiental.</p>
 
-        {/* Right: Auth card */}
-        <section className="ge-auth" aria-label="Inicio de sesión">
-          <div className="ge-card">
-            <div className="ge-card__head">
-              <div>
-                <p className="ge-card__welcome">Bienvenido</p>
-                <h2 className="ge-card__title">Inicia sesión</h2>
-                <p className="ge-card__subtitle">Accede a tu plataforma de gestión ambiental.</p>
-              </div>
-            </div>
-
-            <form className="ge-form" onSubmit={enviarLogin} noValidate>
-              <Campo
-                label="Correo electrónico"
-                error={errores.usuario}
-                icono={<Mail className="ge-input__lead" size={18} aria-hidden="true" />}
-              >
+          <form className="ge-form" onSubmit={enviarLogin} noValidate>
+            <Campo
+              label="Correo electrónico"
+              error={errores.usuario}
+              icono={<Mail className="ge-input__lead" size={18} aria-hidden="true" />}
+            >
+              {(id, descripcion) => (
                 <input
+                  id={id}
                   type="email"
                   name="usuario"
                   autoComplete="username"
                   placeholder="nombre@empresa.com"
-                  aria-label="Correo electrónico"
                   aria-invalid={Boolean(errores.usuario)}
+                  aria-describedby={descripcion}
                   value={usuario}
                   onChange={(e) => {
                     setUsuario(e.target.value)
                     if (errores.usuario) setErrores((prev) => ({ ...prev, usuario: undefined }))
                   }}
                 />
-              </Campo>
+              )}
+            </Campo>
 
-              <Campo
-                label="Contraseña"
-                error={errores.password}
-                icono={<Lock className="ge-input__lead" size={18} aria-hidden="true" />}
-                extra={
-                  <button
-                    type="button"
-                    className="ge-input__eye"
-                    onClick={() => setVerPassword((v) => !v)}
-                    aria-label={verPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                    aria-pressed={verPassword}
-                  >
-                    {verPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                }
-              >
+            <Campo
+              label="Contraseña"
+              error={errores.password}
+              icono={<Lock className="ge-input__lead" size={18} aria-hidden="true" />}
+              extra={
+                <button
+                  type="button"
+                  className="ge-input__eye"
+                  onClick={() => setVerPassword((v) => !v)}
+                  aria-label={verPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-pressed={verPassword}
+                >
+                  {verPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                </button>
+              }
+            >
+              {(id, descripcion) => (
                 <input
+                  id={id}
                   type={verPassword ? 'text' : 'password'}
                   name="password"
                   autoComplete="current-password"
                   placeholder="Tu contraseña"
-                  aria-label="Contraseña"
                   aria-invalid={Boolean(errores.password)}
+                  aria-describedby={descripcion}
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value)
                     if (errores.password) setErrores((prev) => ({ ...prev, password: undefined }))
                   }}
                 />
-              </Campo>
-
-              <div className="ge-form__row">
-                <label className="ge-check">
-                  <input
-                    type="checkbox"
-                    checked={recordarme}
-                    onChange={(e) => setRecordarme(e.target.checked)}
-                  />
-                  <span>Recordarme</span>
-                </label>
-                <button type="button" className="ge-link" onClick={abrirRecuperacion}>
-                  ¿Olvidaste tu contraseña?
-                </button>
-              </div>
-
-              {/* ====== CAPTCHA ====== */}
-              {CAPTCHA_HABILITADO && (
-                <div className="hv-captcha-container" style={{ marginBottom: '1rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <ReCAPTCHA
-                    ref={captchaRef}
-                    sitekey={CAPTCHA_SITE_KEY}
-                    onChange={(token) => {
-                      setCaptchaToken(token)
-                      if (token) setErrorCaptcha('')
-                    }}
-                    onExpired={() => setCaptchaToken(null)}
-                  />
-                  {errorCaptcha && (
-                    <p className="ge-field-error" role="alert" style={{ marginTop: '0.5rem' }}>
-                      {errorCaptcha}
-                    </p>
-                  )}
-                </div>
               )}
+            </Campo>
 
-              <button type="submit" className="ge-btn ge-btn--primary" disabled={enviando}>
-                <span>{enviando ? 'Ingresando…' : 'Iniciar sesión'}</span>
-                <span className="ge-btn__arrow" aria-hidden="true">
-                  <ArrowRight size={18} />
-                </span>
+            <div className="ge-form__row">
+              <label className="ge-check">
+                <input
+                  type="checkbox"
+                  checked={recordarme}
+                  onChange={(e) => setRecordarme(e.target.checked)}
+                />
+                <span>Recordarme</span>
+              </label>
+              <button type="button" className="ge-link" onClick={abrirRecuperacion}>
+                ¿Olvidaste tu contraseña?
               </button>
+            </div>
 
-              {aviso && (
-                <p className="ge-alert" role="alert">
-                  {aviso}
-                </p>
-              )}
+            {CAPTCHA_HABILITADO && (
+              <div className="hv-captcha-container">
+                <ReCAPTCHA
+                  ref={captchaRef}
+                  sitekey={CAPTCHA_SITE_KEY}
+                  onChange={(token) => {
+                    setCaptchaToken(token)
+                    if (token) setErrorCaptcha('')
+                  }}
+                  onExpired={() => setCaptchaToken(null)}
+                />
+                {errorCaptcha && (
+                  <p className="ge-field-error" role="alert">
+                    {errorCaptcha}
+                  </p>
+                )}
+              </div>
+            )}
 
-            </form>
+            <button type="submit" className="ge-btn ge-btn--primary" disabled={enviando} aria-busy={enviando}>
+              <span>{enviando ? 'Ingresando…' : 'Iniciar sesión'}</span>
+              <ArrowRight className="ge-btn__arrow" size={18} aria-hidden="true" />
+            </button>
 
-            <p className="ge-card__footnote">Protegido. Usa tus credenciales corporativas o de acceso asignadas.</p>
-          </div>
-          <div className="ge-auth__institucional" aria-label="Entidades institucionales">
-            <img src={logoSena} alt="SENA" />
-            <span aria-hidden="true" />
-            <img src={logoFabrica} alt="Fábrica de Software" />
-          </div>
+            {aviso && (
+              <p className="ge-alert" role="alert">
+                {aviso}
+              </p>
+            )}
+          </form>
         </section>
-      </div>
+
+        <p className="ge-acceso__nota">
+          <ShieldCheck size={15} aria-hidden="true" />
+          Protegido. Usa tus credenciales corporativas o de acceso asignadas.
+        </p>
+      </main>
 
       <Modal
         abierto={modalRecuperacion}
@@ -416,18 +406,20 @@ function Campo({
   error?: string
   icono: ReactNode
   extra?: ReactNode
-  children: ReactNode
+  children: (id: string, descripcion: string | undefined) => ReactNode
 }) {
+  const id = useId()
+  const idError = `${id}-error`
   return (
     <div className="ge-field">
-      <label className="ge-field__label">{label}</label>
+      <label className="ge-field__label" htmlFor={id}>{label}</label>
       <div className={`ge-input${error ? ' ge-input--error' : ''}`}>
         {icono}
-        {children}
+        {children(id, error ? idError : undefined)}
         {extra}
       </div>
       {error && (
-        <p className="ge-field-error" role="alert">
+        <p className="ge-field-error" id={idError} role="alert">
           {error}
         </p>
       )}

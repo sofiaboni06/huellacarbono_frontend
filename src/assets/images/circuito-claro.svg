@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none">
+  <style>
+    .pulso { stroke-dasharray: 26 600; animation: corre 6.5s cubic-bezier(.45, 0, .2, 1) infinite; }
+    .b { animation-delay: 2.2s; animation-duration: 7.5s; }
+    .c { animation-delay: 4.1s; }
+    @keyframes corre { from { stroke-dashoffset: 626; opacity: 0; } 12% { opacity: .85; } 80% { opacity: .85; } to { stroke-dashoffset: 0; opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .pulso { display: none; } }
+  </style>
+  <defs>
+    <path id="a" d="M0 64h118l34 34h122l26-26h96" />
+    <path id="b" d="M0 168h42l28 28h150l36-36h58l22 22h84" />
+    <path id="c" d="M0 296h88l34-34h76l28 28h120l30-30h88" />
+  </defs>
+  <g stroke="#1677f2" stroke-opacity=".22" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#a" />
+    <use href="#b" />
+    <use href="#c" />
+    <path d="M0 112h70l22 22h96l18 18h64" />
+    <path d="M54 0v26l26 26h92l20-20h70" />
+    <path d="M146 420v-42l30-30h104l24 24h52" />
+    <path d="M0 344h126l20 20h92" />
+    <path d="M404 0v40l-24 24" />
+    <path d="M232 420v-22l16-16h60" />
+    <path d="M280 128v-8m13 8v-8m13 8v-8m-26 54v8m13-8v8m13-8v8" />
+  </g>
+  <g stroke-width="2" stroke-linecap="round" stroke-dasharray="26 600" stroke-dashoffset="626">
+    <use href="#a" class="pulso" stroke="#258fef" />
+    <use href="#b" class="pulso b" stroke="#16a34a" />
+    <use href="#c" class="pulso c" stroke="#258fef" />
+  </g>
+  <rect x="270" y="128" width="46" height="46" rx="7" fill="#eaf2fd" stroke="#1677f2" stroke-opacity=".26" stroke-width="1.2" />
+  <g fill="#f3f8ff" stroke="#1677f2" stroke-opacity=".36" stroke-width="1.4">
+    <circle cx="396" cy="72" r="5" />
+    <circle cx="420" cy="182" r="5" />
+    <circle cx="262" cy="32" r="4.5" />
+    <circle cx="356" cy="372" r="4.5" />
+    <circle cx="464" cy="260" r="5" />
+    <circle cx="238" cy="364" r="4" />
+    <circle cx="308" cy="382" r="4" />
+    <circle cx="380" cy="64" r="4" />
+  </g>
+  <g fill="#1677f2" fill-opacity=".24">
+    <circle cx="118" cy="64" r="2.6" /><circle cx="70" cy="112" r="2.6" /><circle cx="220" cy="196" r="2.6" />
+    <circle cx="122" cy="262" r="2.6" /><circle cx="346" cy="290" r="2.6" /><circle cx="172" cy="52" r="2.6" />
+    <circle cx="176" cy="348" r="2.6" /><circle cx="146" cy="364" r="2.6" />
+  </g>
+</svg>

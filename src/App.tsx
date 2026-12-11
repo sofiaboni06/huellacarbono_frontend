@@ -13,6 +13,7 @@ import Inicio from './pages/Inicio/Inicio'
 import Calculos from './pages/Calculos/Calculos'
 import Asistente from './pages/Asistente/Asistente'
 import Reportes from './pages/Reportes/Reportes'
+import MisReportes from './pages/MisReportes/MisReportes'
 import Configuracion from './pages/Configuracion/Configuracion'
 import Ayuda from './pages/Ayuda/Ayuda'
 import Guias from './pages/Guias/Guias'
@@ -41,6 +42,7 @@ import './pages/Inicio/DashboardVerde.css'
  *  /inicio                   → panel de bienvenida del usuario
  *  /calculos                 → asistente de cálculo de huella (hídrica / carbono)
  *  /reportes                 → reportes y analítica
+ *  /mis-reportes             → gráficos y detalle de los cálculos propios (analista)
  *  /configuracion            → preferencias de la plataforma
  *  /ayuda                    → centro de ayuda
  *  /guias                    → guías del cálculo y cruce con el proceso
@@ -100,6 +102,7 @@ function App() {
                   <Route path="/calculos" element={<RutaConPermiso><Calculos /></RutaConPermiso>} />
                   <Route path="/asistente" element={<RutaConPermiso><Asistente /></RutaConPermiso>} />
                   <Route path="/reportes" element={<RutaConPermiso><Reportes /></RutaConPermiso>} />
+                  <Route path="/mis-reportes" element={<RutaConPermiso><MisReportes /></RutaConPermiso>} />
                   <Route path="/configuracion" element={<Configuracion />} />
                   <Route path="/ayuda" element={<Ayuda />} />
                   <Route path="/guias" element={<Guias />} />

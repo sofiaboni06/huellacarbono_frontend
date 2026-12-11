@@ -32,7 +32,7 @@ export default function Asistente() {
   }
 
   return (
-    <PlantillaVista titulo="HuellaVerde — Guía de caracterización" className="asi">
+    <PlantillaVista titulo="SIGECA — Guía de caracterización" className="asi">
       <div className="asi-panel">
         <MarcoCarbono>
           <PageHeader

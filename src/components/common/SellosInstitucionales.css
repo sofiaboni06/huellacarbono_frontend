@@ -1,0 +1,15 @@
+.sigeca-sellos {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: clamp(12px, 1.5vw, 22px);
+}
+.sigeca-sellos img {
+  display: block;
+  width: auto;
+  height: clamp(36px, 3.8vw, 46px);
+  object-fit: contain;
+}
+.sigeca-sellos .sigeca-sellos__sena {
+  height: clamp(30px, 3.2vw, 38px);
+}

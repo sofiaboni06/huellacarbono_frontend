@@ -22,10 +22,8 @@ export default function PasosFuncionamiento() {
     <section className="ld-pasos" id="metodologia" aria-labelledby="ld-pasos-titulo">
       <div className="ld-contenedor">
         <header className="ld-pasos__cabecera" data-revelar>
-          <p className="ld-kicker ld-kicker--centro">
-            <i aria-hidden="true" /> ¿Cómo funciona?
-          </p>
-          <h2 id="ld-pasos-titulo">Es fácil, rápido y útil</h2>
+          <h2 id="ld-pasos-titulo">¿Cómo funciona?</h2>
+          <p>Es fácil, rápido y útil.</p>
         </header>
         <ol className="ld-pasos__lista" data-revelar>
           {PASOS.map((paso, i) => (

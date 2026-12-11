@@ -647,16 +647,6 @@ body:has(.hv-vista.cal) {
   border-top-color: rgba(22, 48, 68, 0.1);
 }
 
-.hv-vista.cal .cal-lamina {
-  background: rgba(255, 255, 255, 0.88);
-  border-color: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 14px 34px rgba(20, 58, 44, 0.07);
-}
-
-.hv-vista.cal .cal-lamina-texto {
-  color: #15804b;
-}
-
 /* Papeles / registros */
 .cal-papeles,
 .cal-papeles-form {

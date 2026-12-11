@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 
-type Variante = 'primario' | 'secundario' | 'claro'
+type Variante = 'primario' | 'secundario' | 'claro' | 'contorno'
 
 interface Props {
   children: ReactNode

@@ -1,4 +1,4 @@
-/** Datos de demostración de la plataforma HuellaVerde.
+/** Datos de demostración de la plataforma SIGECA.
  * No representan información de un servidor real. */
 
 export interface NotificacionDemo {
@@ -92,7 +92,7 @@ export const PREGUNTAS_FRECUENTES: FaqItem[] = [
     id: 'f1',
     pregunta: '¿Qué es la Huella Hídrica?',
     respuesta:
-      'Es la cantidad total de agua utilizada directa e indirectamente por la organización durante un periodo de medición. En HuellaVerde se expresa en metros cúbicos (m³).',
+      'Es la cantidad total de agua utilizada directa e indirectamente por la organización durante un periodo de medición. En SIGECA se expresa en metros cúbicos (m³).',
   },
   {
     id: 'f2',
@@ -123,7 +123,7 @@ export const PREGUNTAS_FRECUENTES: FaqItem[] = [
 export const GUIAS_USO = [
   {
     id: 'g1',
-    titulo: 'Primeros pasos en HuellaVerde',
+    titulo: 'Primeros pasos en SIGECA',
     descripcion: 'Configura tu organización, periodo y sede en menos de 5 minutos.',
     duracion: '5 min',
   },

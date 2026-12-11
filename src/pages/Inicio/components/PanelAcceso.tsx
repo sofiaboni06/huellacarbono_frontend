@@ -39,7 +39,7 @@ function mensajePrincipal(params: {
   }
   if (params.administraCentro) {
     return {
-      titulo: 'Tu centro ya tiene espacio en GEOVA.',
+      titulo: 'Tu centro ya tiene espacio en SIGECA.',
       detalle:
         'Define perfiles, marca permisos y asigna al equipo. La calculadora aparece sola cuando el perfil tiene permiso de cálculo.',
     }
@@ -121,7 +121,7 @@ export default function PanelAcceso() {
         <div className="ini-portada-copy">
           <p className="ini-portada-badge">
             <CheckCircle2 size={14} strokeWidth={2.4} aria-hidden="true" />
-            Bienvenido a GEOVA
+            Bienvenido a SIGECA
           </p>
 
           <h1 id="ini-portada-saludo" className="ini-portada-saludo">
@@ -215,8 +215,8 @@ export default function PanelAcceso() {
         <div className="ini-portada-marca">
           <img src={logoGeova} alt="" aria-hidden="true" />
           <span>
-            <b>GEOVA</b>
-            <small>Gestión y Evaluación de la Huella de Carbono y Agua</small>
+            <b>SIGECA</b>
+            <small>Gestión de huellas de carbono y agua</small>
           </span>
         </div>
       </footer>

@@ -1,497 +1,139 @@
-/* ==========================================================================
-   Sidebar del Dashboard: navegación fija a la izquierda (cajón en móvil).
-   Prefijo de clases: `ini-lateral`.
-   ========================================================================== */
-
-.ini-lateral {
+.geo-cajon-velo {
   position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 60;
-  width: var(--ini-side-w, 140px);
+  inset: 0;
+  z-index: 90;
+  background: rgb(15 23 42 / 30%);
+}
+.geo-cajon {
+  --nav-fondo: #ffffff;
+  --nav-campo: #f1f7fc;
+  --nav-linea: #dbe6f0;
+  --nav-texto: #0f2740;
+  --nav-secundario: #5a738a;
+  --nav-acento: #1677f2;
+  --nav-acento-suave: #eaf2fd;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 91;
   display: flex;
   flex-direction: column;
-  gap: clamp(14px, 1.6vh, 22px);
-  padding: 16px 8px 14px;
-  background: linear-gradient(180deg, #0a1524 0%, #081321 100%);
-  border-right: 1px solid rgba(148, 166, 196, 0.14);
-  box-shadow: 12px 0 32px rgba(2, 8, 18, 0.35);
+  width: var(--ini-side-w, 252px);
+  padding-inline: 14px;
+  color: var(--nav-texto);
+  background: var(--nav-fondo);
+  border-right: 1px solid var(--nav-linea);
+  box-shadow: 4px 0 24px rgb(15 39 64 / 6%);
 }
-
-/* -------------------------------- Marca --------------------------------- */
-.ini-lateral-top {
+@media (max-width: 959px) {
+  .geo-cajon {
+    width: min(20rem, calc(100% - 24px));
+    padding-left: max(14px, env(safe-area-inset-left));
+    box-shadow: 8px 0 32px rgb(15 23 42 / 12%);
+    animation: geo-abrir-cajon 190ms ease-out;
+  }
+}
+@keyframes geo-abrir-cajon { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+.geo-cajon .ini-lateral-top {
+  flex: none;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 0 4px;
-}
-
-.ini-lateral-marca {
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-width: 0;
+  gap: 8px;
+  min-height: 78px;
+  margin-inline: -14px;
+  padding-inline: 18px;
+  /* Mismo azul que la cabecera: lateral y cabecera forman un solo marco. */
+  --nav-texto: #fff;
+  --nav-secundario: #a9c0d8;
+  --nav-linea: rgb(255 255 255 / 24%);
+  --nav-acento-suave: rgb(255 255 255 / 14%);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgb(37 143 239 / 26%), transparent 70%),
+    linear-gradient(105deg, #0f2740, #123a63);
+  color: #fff;
 }
-
-.ini-lateral-marca:focus-visible {
-  outline: 2px solid var(--ini-azul, #1677f2);
-  outline-offset: 3px;
-  border-radius: 8px;
+.geo-cajon .ini-lateral-top :focus-visible { outline-color: #fff; }
+.geo-cajon .ini-lateral-marca {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--nav-texto);
+  text-decoration: none;
 }
-
-.ini-lateral-marca-icono {
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  object-fit: contain;
+.geo-cajon .ini-lateral-marca-icono {
+  width: 40px;
+  height: 40px;
+  --eco-green: #84e5af;
+  --eco-blue: #7cc0ff;
+  --eco-forest: #0f2740;
 }
-
-.ini-lateral-marca-texto {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.ini-lateral-marca-texto b {
-  font-weight: 700;
-  color: #f5f7fb;
-}
-
-.ini-lateral-marca-texto i {
-  font-style: normal;
-  font-weight: 600;
-  color: var(--ini-verde, #42d879);
-}
-
-.ini-lateral-cerrar {
-  display: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border: 1px solid rgba(148, 166, 196, 0.2);
-  border-radius: 9px;
-  background: rgba(148, 166, 196, 0.08);
-  color: #d7dfea;
-  cursor: pointer;
-}
-
-.ini-lateral-cerrar:hover {
-  background: rgba(148, 166, 196, 0.16);
-}
-
-/* -------------------------------- Enlaces ------------------------------- */
-.ini-lateral-nav {
+.geo-cajon .ini-lateral-marca-texto { display: grid; gap: 3px; line-height: 1.15; }
+.geo-cajon .ini-lateral-marca-texto b { font-size: 1.28rem; letter-spacing: .07em; }
+.geo-cajon .ini-lateral-marca-texto small { color: var(--nav-secundario); font-size: .73rem; }
+.geo-cajon-cuerpo {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b9cadb transparent;
+  container-type: inline-size;
 }
-
-.ini-lateral-lista {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
+.geo-cajon .ini-lateral-nav { padding: 6px 3px max(16px, env(safe-area-inset-bottom)); }
+.geo-cajon :is(.ini-lateral-lista, .ini-lateral-submenu, .ini-lateral-nietos) {
+  display: grid;
+  gap: 2px;
   list-style: none;
 }
-
-.ini-lateral-corte {
-  height: 1px;
-  margin: 8px 8px 6px;
-  background: rgba(148, 166, 196, 0.22);
-  pointer-events: none;
+.geo-cajon .ini-lateral-lista { margin: 0; padding: 0; }
+.geo-cajon .ini-lateral-seccion {
+  margin: 16px 8px 4px;
+  font-size: .67rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--nav-secundario);
 }
-
-.ini-lateral-enlace {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  width: 100%;
-  padding: 9px 8px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 500;
-  line-height: 1;
-  color: #a9b7c9;
-  text-align: left;
-  /* Si una etiqueta es larga (p. ej. «Unidades de Medida») el texto nunca se
-     corta: ocupa una sola línea cuando cabe y, si no, salta a la siguiente. */
-  white-space: normal;
-  text-wrap: balance;
-  cursor: pointer;
-  transition: background 0.16s ease, color 0.16s ease;
-}
-
-.ini-lateral-enlace svg {
-  flex-shrink: 0;
-}
-
-.ini-lateral-enlace:hover {
-  background: rgba(169, 183, 201, 0.1);
-  color: #f5f7fb;
-}
-
-.ini-lateral-enlace:focus-visible {
-  outline: 2px solid var(--ini-azul, #1677f2);
-  outline-offset: -2px;
-}
-
-.ini-lateral-enlace.activo {
-  background: linear-gradient(180deg, #1677f2 0%, #1060cf 100%);
-  color: #fff;
-  font-weight: 600;
-  box-shadow: 0 8px 18px rgba(22, 119, 242, 0.32);
-}
-
-.ini-lateral-flecha {
-  margin-left: auto;
-  flex-shrink: 0;
-  transition: transform 0.2s ease;
-}
-
-.ini-lateral-flecha.girada {
-  transform: rotate(180deg);
-}
-
-/* --------------------------- Desplegable Gestión ------------------------ */
-.ini-lateral-grupo {
-  position: relative;
-}
-
-.ini-lateral-submenu {
-  position: absolute;
-  top: -4px;
-  left: calc(100% + 10px);
-  z-index: 70;
-  width: 232px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px;
-  border: 1px solid rgba(148, 166, 196, 0.18);
-  border-radius: 14px;
-  background: #101d31;
-  box-shadow: 0 22px 48px rgba(2, 8, 18, 0.55);
-  animation: ini-lateral-menu-entra 0.16s ease-out;
-}
-
-@keyframes ini-lateral-menu-entra {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.ini-lateral-subenlace {
+.geo-cajon :is(.ini-lateral-enlace, .ini-lateral-subenlace, .ini-lateral-nieto) {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 9px 10px;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #d7dfea;
-  white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.ini-lateral-subenlace svg {
-  flex-shrink: 0;
-  color: #6f93c9;
-}
-
-.ini-lateral-subenlace:hover {
-  background: rgba(169, 183, 201, 0.1);
-  color: #fff;
-}
-
-.ini-lateral-subenlace:focus-visible {
-  outline: 2px solid var(--ini-azul, #1677f2);
-  outline-offset: -2px;
-}
-
-.ini-lateral-subenlace.activo {
-  background: rgba(22, 119, 242, 0.18);
-  color: #fff;
-  font-weight: 600;
-}
-
-.ini-lateral-padre > .ini-lateral-subenlace {
   width: 100%;
+  min-height: 44px;
+  padding: 7px 10px;
   border: 0;
-  background: transparent;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.ini-lateral-padre > .ini-lateral-subenlace:hover {
-  background: rgba(169, 183, 201, 0.1);
-  color: #fff;
-}
-
-.ini-lateral-padre > .ini-lateral-subenlace.activo {
-  background: rgba(22, 119, 242, 0.18);
-  color: #fff;
-}
-
-.ini-lateral-nietos {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 2px 0 4px 14px;
-  padding-left: 8px;
-  border-left: 1px solid rgba(148, 166, 196, 0.28);
-}
-
-.ini-lateral-nieto {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 8px;
   border-radius: 8px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: #c5d2e4;
-}
-
-.ini-lateral-nieto svg {
-  flex-shrink: 0;
-  color: #6f93c9;
-}
-
-.ini-lateral-nieto:hover {
-  background: rgba(169, 183, 201, 0.1);
-  color: #fff;
-}
-
-.ini-lateral-nieto.activo {
-  background: rgba(22, 119, 242, 0.22);
-  color: #fff;
-  font-weight: 650;
-}
-
-.ini-lateral-nieto:focus-visible {
-  outline: 2px solid var(--ini-azul, #1677f2);
-  outline-offset: -2px;
-}
-
-.ini-lateral-planta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  margin-top: auto;
-  min-height: 0;
-}
-
-.ini-lateral-lema {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 10px;
-  row-gap: 2px;
-  align-items: center;
-  width: 100%;
-  padding: 10px 12px 11px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #14956a 0%, #0c6b4e 100%);
-  color: #fff;
-  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.28);
-}
-
-.ini-lateral-lema-hoja {
-  grid-row: 1 / span 2;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
-}
-
-.ini-lateral-lema strong,
-.ini-lateral-lema > span:not(.ini-lateral-lema-hoja) {
-  grid-column: 2;
-}
-
-.ini-lateral-lema strong {
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.25;
-}
-
-.ini-lateral-lema span {
-  font-size: 12px;
-  font-weight: 550;
-  line-height: 1.2;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.ini-lateral-lema:hover {
-  background: linear-gradient(180deg, #18a876 0%, #0e7a59 100%);
-  color: #fff;
-}
-
-.ini-lateral-lema:focus-visible {
-  outline: 2px solid #b7efcf;
-  outline-offset: 3px;
-}
-
-.ini-lateral-planta img {
-  display: block;
-  width: 72%;
-  height: auto;
-  max-height: 132px;
-  object-fit: contain;
-  object-position: center bottom;
-  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
-}
-
-/* ----------------------------- Usuario inferior -------------------------- */
-.ini-lateral-usuario {
-  position: relative;
-}
-
-.ini-lateral-usuario-boton {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  padding: 7px 4px;
-  border: 1px solid rgba(148, 166, 196, 0.16);
-  border-radius: 12px;
-  background: rgba(27, 44, 67, 0.65);
-  font-family: inherit;
+  background: transparent;
+  color: var(--nav-texto);
+  font: inherit;
+  font-size: .875rem;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease;
 }
-
-.ini-lateral-usuario-boton:hover {
-  background: rgba(27, 44, 67, 0.95);
-  border-color: rgba(148, 166, 196, 0.3);
+.geo-cajon :is(.ini-lateral-submenu, .ini-lateral-nietos) {
+  margin: 0 0 4px 8px;
+  padding-left: 3px;
+  border-left: 1px solid var(--nav-linea);
 }
-
-.ini-lateral-usuario-boton:focus-visible {
-  outline: 2px solid var(--ini-azul, #1677f2);
-  outline-offset: 2px;
+.geo-cajon #panel-calculadoras { margin-inline-start: 3px; border: 0; }
+.geo-cajon :is(.ini-lateral-subenlace, .ini-lateral-nieto) { font-size: .84rem; color: var(--nav-secundario); }
+.geo-cajon .ini-lateral-nav svg { flex-shrink: 0; }
+.geo-cajon .ini-lateral-flecha { margin-left: auto; transition: transform 160ms ease; }
+.geo-cajon .ini-lateral-flecha.girada { transform: rotate(180deg); }
+.geo-cajon .ini-lateral-nav button.activo { font-weight: 750; color: #1559a1; }
+.geo-cajon .ini-lateral-nav button.activo > svg:first-child { color: var(--nav-acento); }
+.geo-cajon .ini-lateral-nav a[aria-current='page'] {
+  background: linear-gradient(135deg, #1677f2, #258fef);
+  color: #fff;
+  font-weight: 750;
+  box-shadow: 0 8px 18px rgb(22 119 242 / 26%);
 }
+.geo-cajon .ini-lateral-nav a[aria-current='page'] svg { color: #fff; }
 
-.ini-lateral-usuario-foto {
-  width: 26px;
-  height: 26px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid rgba(22, 119, 242, 0.55);
-  background: #1b2c43;
-}
-
-.ini-lateral-usuario-texto {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  flex: 1;
-  min-width: 0;
-}
-
-.ini-lateral-usuario-texto b {
-  font-size: 10.5px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: #f5f7fb;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ini-lateral-usuario-texto i {
-  font-style: normal;
-  font-size: 9px;
-  font-weight: 500;
-  line-height: 1.2;
-  color: #8b99ad;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* El menú de perfil se ancla sobre el bloque del usuario (no a la derecha
-   del sidebar, que es estrecho). Se afinó desde Inicio.css (.hv-inicio) y se
-   aplica de forma global para que la plantilla comparta el mismo anclaje. */
-.ini-lateral-usuario .ini-menu {
-  position: fixed;
-  top: auto;
-  right: auto;
-  bottom: 82px;
-  left: 8px;
-  width: 250px;
-}
-
-@media (max-width: 959px) {
-  .ini-lateral-usuario .ini-menu {
-    bottom: 88px;
-    left: 10px;
-    width: 234px;
-  }
-}
-
-/* ----------------------------- Responsive ------------------------------- */
-@media (max-width: 959px) {
-  .ini-lateral {
-    width: 250px;
-    transform: translateX(-100%);
-    visibility: hidden;
-    transition: transform 0.24s ease, visibility 0.24s ease;
-    box-shadow: 24px 0 60px rgba(2, 8, 18, 0.6);
-  }
-
-  .ini-lateral.abierto {
-    transform: translateX(0);
-    visibility: visible;
-  }
-
-  .ini-lateral-cerrar {
-    display: grid;
-  }
-
-  .ini-lateral-enlace {
-    padding: 11px 10px;
-    font-size: 14px;
-    gap: 10px;
-  }
-
-  .ini-lateral-marca-texto {
-    font-size: 18px;
-  }
-
-  .ini-lateral-marca-icono {
-    width: 44px;
-    height: 44px;
-  }
-
-  .ini-lateral-usuario-boton {
-    padding: 9px 8px;
-  }
-
-  .ini-lateral-usuario-texto b {
-    font-size: 13.5px;
-  }
-
-  .ini-lateral-usuario-texto i {
-    font-size: 11px;
+@media (hover: hover) {
+  .geo-cajon :is(.ini-lateral-enlace, .ini-lateral-subenlace, .ini-lateral-nieto):not([aria-current='page']):hover {
+    background: var(--nav-acento-suave);
+    color: #12304a;
   }
 }

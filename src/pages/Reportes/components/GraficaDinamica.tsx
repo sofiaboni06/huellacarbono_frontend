@@ -18,10 +18,11 @@ import {
 } from 'recharts'
 import {
   colorSerie,
+  formatoCantidad,
   formatoDecimal,
   formatoPorcentaje,
-  formatoToneladas,
   recortar,
+  UNIDAD_CARBONO,
 } from '../estadisticasFormato'
 import TooltipEmisiones from './TooltipEmisiones'
 
@@ -73,6 +74,7 @@ export interface FilaGrafica {
 
 const TICK = { fill: 'var(--est-eje)', fontSize: 12 } as const
 const REJILLA = 'var(--est-rejilla)'
+const DURACION_ANIMACION = 650
 
 function esCircular(tipo: string): boolean {
   return tipo === 'dona' || tipo === 'pastel'
@@ -84,23 +86,20 @@ function colorPunto(punto: PuntoGrafica, indice: number, circular: boolean, colo
   return colorSerie(indice)
 }
 
-function LeyendaPuntos({ puntos }: { puntos: PuntoGrafica[] }) {
+function LeyendaPuntos({ puntos, unidad }: { puntos: PuntoGrafica[]; unidad: string }) {
   return (
     <ul className="est-leyenda">
-      {puntos.map((punto) => (
-        <li key={punto.clave}>
-          <span className="est-muestra" style={{ background: punto.color }} aria-hidden="true" />
-          <span className="est-leyenda-nombre">{punto.nombreCompleto ?? punto.nombre}</span>
-          <b>
-            {typeof punto.porcentaje === 'number'
-              ? formatoPorcentaje(punto.porcentaje)
-              : formatoToneladas(punto.tCo2e ?? (punto.valor === null ? null : String(punto.valor)))}
-          </b>
-          {typeof punto.porcentaje === 'number' ? (
-            <small>{formatoToneladas(punto.tCo2e ?? (punto.valor === null ? null : String(punto.valor)))}</small>
-          ) : null}
-        </li>
-      ))}
+      {puntos.map((punto) => {
+        const cantidad = formatoCantidad(punto.tCo2e ?? (punto.valor === null ? null : String(punto.valor)), unidad)
+        return (
+          <li key={punto.clave}>
+            <span className="est-muestra" style={{ background: punto.color }} aria-hidden="true" />
+            <span className="est-leyenda-nombre">{punto.nombreCompleto ?? punto.nombre}</span>
+            <b>{typeof punto.porcentaje === 'number' ? formatoPorcentaje(punto.porcentaje) : cantidad}</b>
+            {typeof punto.porcentaje === 'number' ? <small>{cantidad}</small> : null}
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -109,10 +108,14 @@ function GraficaCircular({
   puntos,
   dona,
   totalCentro,
+  unidad,
+  animar,
 }: {
   puntos: PuntoGrafica[]
   dona: boolean
   totalCentro?: string | null
+  unidad: string
+  animar: boolean
 }) {
   const visibles = puntos.filter((punto) => punto.valor !== null && punto.valor > 0)
   if (!visibles.length) {
@@ -136,23 +139,24 @@ function GraficaCircular({
               paddingAngle={visibles.length > 1 ? 3 : 0}
               cornerRadius={dona ? 6 : 2}
               stroke="none"
-              isAnimationActive={false}
+              isAnimationActive={animar}
+              animationDuration={DURACION_ANIMACION}
             >
               {visibles.map((punto) => (
                 <Cell key={punto.clave} fill={punto.color} />
               ))}
             </Pie>
-            <Tooltip content={<TooltipEmisiones />} />
+            <Tooltip content={<TooltipEmisiones unidad={unidad} />} />
           </PieChart>
         </ResponsiveContainer>
         {dona ? (
           <div className="est-dona-centro" aria-hidden="true">
             <b>{total}</b>
-            <span>t CO₂e</span>
+            <span>{unidad}</span>
           </div>
         ) : null}
       </div>
-      <LeyendaPuntos puntos={visibles} />
+      <LeyendaPuntos puntos={visibles} unidad={unidad} />
     </div>
   )
 }
@@ -164,12 +168,18 @@ export function GraficaDinamica({
   color,
   totalCentro,
   ariaLabel,
+  unidad = UNIDAD_CARBONO,
+  nombreSerie = 'Emisiones',
+  animar = false,
 }: {
   puntos: PuntoGrafica[]
   tipo: TipoGrafica
   color?: string
   totalCentro?: string | null
   ariaLabel?: string
+  unidad?: string
+  nombreSerie?: string
+  animar?: boolean
 }) {
   const gradiente = useId().replace(/:/g, '')
   const circular = esCircular(tipo)
@@ -186,20 +196,27 @@ export function GraficaDinamica({
   if (circular) {
     return (
       <div role={ariaLabel ? 'img' : undefined} aria-label={ariaLabel}>
-        <GraficaCircular puntos={preparados} dona={tipo === 'dona'} totalCentro={totalCentro} />
+        <GraficaCircular
+          puntos={preparados}
+          dona={tipo === 'dona'}
+          totalCentro={totalCentro}
+          unidad={unidad}
+          animar={animar}
+        />
       </div>
     )
   }
 
   const inclinar = tipo === 'barras' && preparados.some((punto) => punto.nombreEje.length > 12)
   const alto = Math.max(200, preparados.length * 42 + 28)
+  const tooltip = <TooltipEmisiones unidad={unidad} />
   const ejes =
     tipo === 'horizontal'
       ? [
           <CartesianGrid key="rejilla" stroke={REJILLA} vertical horizontal={false} />,
           <XAxis key="x" type="number" tickFormatter={(valor) => formatoDecimal(String(valor))} tick={TICK} tickLine={false} axisLine={false} />,
           <YAxis key="y" type="category" dataKey="nombreEje" width={168} tick={{ ...TICK, fontSize: 11 }} tickLine={false} axisLine={false} />,
-          <Tooltip key="tooltip" content={<TooltipEmisiones />} cursor={{ fill: 'var(--est-cursor)' }} />,
+          <Tooltip key="tooltip" content={tooltip} cursor={{ fill: 'var(--est-cursor)' }} />,
         ]
       : [
           <CartesianGrid key="rejilla" stroke={REJILLA} vertical={false} />,
@@ -215,8 +232,9 @@ export function GraficaDinamica({
             axisLine={false}
           />,
           <YAxis key="y" tickFormatter={(valor) => formatoDecimal(String(valor))} tick={TICK} tickLine={false} axisLine={false} width={56} />,
-          <Tooltip key="tooltip" content={<TooltipEmisiones />} cursor={{ fill: 'var(--est-cursor)' }} />,
+          <Tooltip key="tooltip" content={tooltip} cursor={{ fill: 'var(--est-cursor)' }} />,
         ]
+  const trazo = color ?? preparados[0]?.color ?? colorSerie(0)
 
   return (
     <div
@@ -232,35 +250,37 @@ export function GraficaDinamica({
             <Line
               type="monotone"
               dataKey="valor"
-              name="Emisiones"
-              stroke={color ?? preparados[0]?.color ?? colorSerie(0)}
+              name={nombreSerie}
+              stroke={trazo}
               strokeWidth={2.6}
               connectNulls={false}
               dot={{ r: 4, strokeWidth: 0 }}
               activeDot={{ r: 6, strokeWidth: 0 }}
-              isAnimationActive={false}
+              isAnimationActive={animar}
+              animationDuration={DURACION_ANIMACION}
             />
           </LineChart>
         ) : tipo === 'area' ? (
           <AreaChart data={preparados} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}>
             <defs>
               <linearGradient id={gradiente} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={color ?? preparados[0]?.color ?? colorSerie(0)} stopOpacity={0.3} />
-                <stop offset="100%" stopColor={color ?? preparados[0]?.color ?? colorSerie(0)} stopOpacity={0.02} />
+                <stop offset="0%" stopColor={trazo} stopOpacity={0.3} />
+                <stop offset="100%" stopColor={trazo} stopOpacity={0.02} />
               </linearGradient>
             </defs>
             {ejes}
             <Area
               type="monotone"
               dataKey="valor"
-              name="Emisiones"
-              stroke={color ?? preparados[0]?.color ?? colorSerie(0)}
+              name={nombreSerie}
+              stroke={trazo}
               strokeWidth={2.6}
               fill={`url(#${gradiente})`}
               connectNulls={false}
               dot={{ r: 4, strokeWidth: 0 }}
               activeDot={{ r: 6, strokeWidth: 0 }}
-              isAnimationActive={false}
+              isAnimationActive={animar}
+              animationDuration={DURACION_ANIMACION}
             />
           </AreaChart>
         ) : (
@@ -272,10 +292,11 @@ export function GraficaDinamica({
             {ejes}
             <Bar
               dataKey="valor"
-              name="Emisiones"
+              name={nombreSerie}
               radius={tipo === 'horizontal' ? [0, 8, 8, 0] : [8, 8, 0, 0]}
               maxBarSize={tipo === 'horizontal' ? 22 : 48}
-              isAnimationActive={false}
+              isAnimationActive={animar}
+              animationDuration={DURACION_ANIMACION}
             >
               {preparados.map((punto) => (
                 <Cell key={punto.clave} fill={punto.color} />
@@ -319,11 +340,15 @@ export function GraficaComparativa({
   series,
   tipo,
   ariaLabel,
+  unidad = UNIDAD_CARBONO,
+  animar = false,
 }: {
   filas: FilaGrafica[]
   series: SerieGrafica[]
   tipo: TipoComparativa
   ariaLabel?: string
+  unidad?: string
+  animar?: boolean
 }) {
   if (esCircular(tipo)) {
     const puntos: PuntoGrafica[] = series.map((serie) => {
@@ -338,7 +363,7 @@ export function GraficaComparativa({
     })
     return (
       <div role={ariaLabel ? 'img' : undefined} aria-label={ariaLabel}>
-        <GraficaCircular puntos={puntos} dona={tipo === 'dona'} />
+        <GraficaCircular puntos={puntos} dona={tipo === 'dona'} unidad={unidad} animar={animar} />
       </div>
     )
   }
@@ -359,7 +384,7 @@ export function GraficaComparativa({
       axisLine={false}
     />,
     <YAxis key="y" tickFormatter={(valor) => formatoDecimal(String(valor))} tick={TICK} tickLine={false} axisLine={false} width={56} />,
-    <Tooltip key="tooltip" content={<TooltipEmisiones />} cursor={{ fill: 'var(--est-cursor)' }} />,
+    <Tooltip key="tooltip" content={<TooltipEmisiones unidad={unidad} />} cursor={{ fill: 'var(--est-cursor)' }} />,
     <Legend key="leyenda" wrapperStyle={{ fontSize: 12 }} iconType="circle" />,
   ]
 
@@ -379,7 +404,8 @@ export function GraficaComparativa({
                 strokeWidth={2.4}
                 connectNulls={false}
                 dot={{ r: 3, strokeWidth: 0, fill: serie.color }}
-                isAnimationActive={false}
+                isAnimationActive={animar}
+                animationDuration={DURACION_ANIMACION}
               />
             ))}
           </LineChart>
@@ -398,7 +424,8 @@ export function GraficaComparativa({
                 stackId="comparativa"
                 strokeWidth={2}
                 connectNulls={false}
-                isAnimationActive={false}
+                isAnimationActive={animar}
+                animationDuration={DURACION_ANIMACION}
               />
             ))}
           </AreaChart>
@@ -413,7 +440,8 @@ export function GraficaComparativa({
                 fill={serie.color}
                 stackId={tipo === 'apiladas' ? 'comparativa' : undefined}
                 maxBarSize={tipo === 'apiladas' ? 56 : 28}
-                isAnimationActive={false}
+                isAnimationActive={animar}
+                animationDuration={DURACION_ANIMACION}
               />
             ))}
           </BarChart>

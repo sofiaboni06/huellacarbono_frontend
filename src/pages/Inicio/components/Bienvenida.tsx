@@ -29,7 +29,7 @@ export default function Bienvenida(props: Props) {
   return (
     <section className="ini-bienvenida" aria-label="Bienvenida">
       <div className="ini-bienvenida-texto">
-        <p className="ini-bienvenida-badge">Bienvenido a GEOVA</p>
+        <p className="ini-bienvenida-badge">Bienvenido a SIGECA</p>
         <h1 className="ini-bienvenida-saludo">
           Hola, <span className="ini-bienvenida-nombre">{nombre}</span>
           <span className="ini-bienvenida-mano" aria-hidden="true">
@@ -39,7 +39,7 @@ export default function Bienvenida(props: Props) {
         <p className="ini-bienvenida-subtitulo">
           {veCalculo
             ? 'Aquí tienes un resumen de tu impacto ambiental y el camino para reducirlo.'
-            : 'Explora tu espacio en GEOVA y lo que tu perfil habilita hoy.'}
+            : 'Explora tu espacio en SIGECA y lo que tu perfil habilita hoy.'}
         </p>
 
         {muestraCentro ? (
